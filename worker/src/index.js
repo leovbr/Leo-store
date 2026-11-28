@@ -288,10 +288,33 @@ async function handleCreateOrderUnsafe(request,env){
 }
 async function handleCreateOrder(request,env){try{return await handleCreateOrderUnsafe(request,env);}catch(error){console.error("Create order unhandled exception",error);return json({ok:false,error:"Terjadi kesalahan saat membuat pesanan.",stage:"create-order-exception",message:String(error?.message||error)},500);}}
 
-async function handleWebhook(request,env){if(!env.DB||!env.MIDTRANS_SERVER_KEY)return json({ok:false,error:"Payment backend belum dikonfigurasi."},503);let body;try{body=await request.json();}catch{return json({ok:false,error:"JSON tidak valid."},400);}if(!await verifyNotification(body,env.MIDTRANS_SERVER_KEY))return json({ok:false,error:"Signature tidak valid."},403);const orderId=normalizeOrderId(body.order_id);if(!orderId)return json({ok:false,error:"Order ID tidak valid."},400);const order=await env.DB.prepare("SELECT id,total,status,customer_name,customer_email,customer_whatsapp,product_name,denomination_name FROM orders WHERE id = ?").bind(orderId).first();if(!order)return json({ok:true,ignored:true});const notifiedGross=Math.round(Number(body.gross_amount));if(!Number.isFinite(notifiedGross)||notifiedGross!==Number(order.total))return json({ok:false,error:"Nominal transaksi tidak cocok."},400);const tx=String(body.transaction_status||"").toLowerCase(),fraud=String(body.fraud_status||"").toLowerCase();let status="Menunggu Pembayaran";if(isPaid(tx,fraud))status="Pembayaran Berhasil";else if(tx==="expire")status="Kadaluarsa";else if(tx==="cancel"||tx==="deny")status="Dibatalkan";const now=new Date().toISOString();
-// Never downgrade a confirmed payment when an older/retried pending or failure webhook arrives.
-if(order.status==="Pembayaran Berhasil"&&status!=="Pembayaran Berhasil"&&tx!=="refund"&&tx!=="chargeback")return json({ok:true,preservedPaidStatus:true});
-await env.DB.prepare("UPDATE orders SET status=?,midtrans_transaction_id=?,midtrans_status=?,updated_at=? WHERE id=?").bind(status,body.transaction_id||null,tx,now,orderId).run();await ensurePromoUsageTable(env.DB);if(status==="Pembayaran Berhasil"){await env.DB.prepare("UPDATE promo_redemptions SET status='paid',updated_at=? WHERE order_id=? AND status='reserved'").bind(now,orderId).run();if(order.status!=="Pembayaran Berhasil"){await notifyOrderEmail(env,{...order,total:order.total,status}, "paid_admin");await notifyOrderEmail(env,{...order,total:order.total,status}, "paid");await sendPushToCustomer(env,order.customer_email,{title:"Pembayaran berhasil",body:"Pesanan "+order.id+" kamu sudah berhasil dibayar.",url:"/Leo-store/order.html?order="+encodeURIComponent(order.id),tag:"order-"+order.id}).catch(error=>console.error("Customer payment push failed",String(error?.message||error)));}}else if(status==="Kadaluarsa"||status==="Dibatalkan")await releasePromoUsage(env.DB,orderId,now);return json({ok:true});}
+async function handleWebhook(request,env){
+  if(!env.DB||!env.MIDTRANS_SERVER_KEY)return json({ok:false,error:"Payment backend belum dikonfigurasi."},503);
+  let body;try{body=await request.json();}catch{return json({ok:false,error:"JSON tidak valid."},400);}
+  if(!await verifyNotification(body,env.MIDTRANS_SERVER_KEY))return json({ok:false,error:"Signature tidak valid."},403);
+  const orderId=normalizeOrderId(body.order_id);if(!orderId)return json({ok:false,error:"Order ID tidak valid."},400);
+  const order=await env.DB.prepare("SELECT id,total,status,customer_name,customer_email,customer_whatsapp,product_name,denomination_name FROM orders WHERE id = ?").bind(orderId).first();
+  if(!order)return json({ok:true,ignored:true});
+  const notifiedGross=Math.round(Number(body.gross_amount));
+  if(!Number.isFinite(notifiedGross)||notifiedGross!==Number(order.total))return json({ok:false,error:"Nominal transaksi tidak cocok."},400);
+  const tx=String(body.transaction_status||"").toLowerCase(),fraud=String(body.fraud_status||"").toLowerCase();
+  let status="Menunggu Pembayaran";
+  if(isPaid(tx,fraud))status="Pembayaran Berhasil";
+  else if(tx==="expire")status="Kadaluarsa";
+  else if(tx==="cancel"||tx==="deny")status="Dibatalkan";
+  const now=new Date().toISOString();
+  // Never downgrade a confirmed payment because an older/retried pending or failure webhook arrives.
+  if(order.status==="Pembayaran Berhasil"&&status!=="Pembayaran Berhasil")return json({ok:true,preservedPaidStatus:true});
+  await env.DB.prepare("UPDATE orders SET status=?,midtrans_transaction_id=?,midtrans_status=?,updated_at=? WHERE id=?").bind(status,body.transaction_id||null,tx,now,orderId).run();
+  // Keep webhook acknowledgement independent from optional promo/email/push integrations.
+  if(status==="Pembayaran Berhasil"&&order.status!=="Pembayaran Berhasil"){
+    await notifyOrderEmail(env,{...order,total:order.total,status},"paid_admin");
+    await notifyOrderEmail(env,{...order,total:order.total,status},"paid");
+    try{await sendPushToCustomer(env,order.customer_email,{title:"Pembayaran berhasil",body:"Pesanan "+order.id+" kamu sudah berhasil dibayar.",url:"/Leo-store/order.html?order="+encodeURIComponent(order.id),tag:"order-"+order.id});}
+    catch(error){console.error("Customer payment push failed",String(error?.message||error));}
+  }
+  return json({ok:true});
+}
 
 
 async function ensureAdminSettingsTable(db){
