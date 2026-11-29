@@ -666,7 +666,7 @@ function renderHistoryPage(
           </h2>
 
           <p>
-            Berikut ini adalah data pesanan masuk terbaru LEOOSTORE.
+            Berikut ini adalah data pesanan masuk terbaru LEOOSTORE.id.
           </p>
 
         </div>
