@@ -4955,3 +4955,32 @@ body.shop-page #productList .product-info::after{
     letter-spacing:-.045em!important;
   }
 }
+
+
+/* Fix: start the checkmark draw when the hidden confirmation modal actually opens. */
+.checkout-page .checkout-confirm-icon svg path{
+  stroke-dasharray:44!important;
+  stroke-dashoffset:0!important;
+  animation:none!important;
+}
+.checkout-page .checkout-confirm-icon.is-animating{
+  animation:leoConfirmBadgePopFix .5s cubic-bezier(.18,.89,.32,1.25) both!important;
+}
+.checkout-page .checkout-confirm-icon.is-animating svg path{
+  stroke-dasharray:44!important;
+  stroke-dashoffset:44!important;
+  animation:leoConfirmCheckDrawFix .62s cubic-bezier(.22,.8,.3,1) .18s forwards!important;
+}
+@keyframes leoConfirmBadgePopFix{
+  0%{transform:scale(.72);opacity:.65}
+  68%{transform:scale(1.1);opacity:1}
+  100%{transform:scale(1);opacity:1}
+}
+@keyframes leoConfirmCheckDrawFix{
+  from{stroke-dashoffset:44}
+  to{stroke-dashoffset:0}
+}
+@media(prefers-reduced-motion:reduce){
+  .checkout-page .checkout-confirm-icon,
+  .checkout-page .checkout-confirm-icon svg path{animation:none!important;opacity:1!important;stroke-dashoffset:0!important;transform:none!important}
+}
