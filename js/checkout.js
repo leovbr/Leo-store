@@ -12,6 +12,20 @@ document.addEventListener("DOMContentLoaded", async () => {
   const checkoutNoticeTitle = $("checkoutNoticeTitle");
   const checkoutNoticeMessage = $("checkoutNoticeMessage");
   const checkoutNoticeClose = $("checkoutNoticeClose");
+
+  const checkoutConfirmModal = $("checkoutConfirmModal");
+  const checkoutConfirmSubmit = $("checkoutConfirmSubmit");
+  const confirmEmail = $("confirmEmail");
+  const confirmWhatsapp = $("confirmWhatsapp");
+  const confirmGame = $("confirmGame");
+  const confirmAccount = $("confirmAccount");
+  const confirmProduct = $("confirmProduct");
+  const confirmQuantity = $("confirmQuantity");
+  const confirmPayment = $("confirmPayment");
+  const confirmPromoRow = $("confirmPromoRow");
+  const confirmPromo = $("confirmPromo");
+  const confirmTotal = $("confirmTotal");
+
   let checkoutNoticePreviousFocus = null;
 
   function showCheckoutNotice(message, title = "Periksa Pesanan") {
@@ -915,6 +929,50 @@ document.addEventListener("DOMContentLoaded", async () => {
       return;
     }
     if (!selectedPayment) return showCheckoutNotice("Silakan pilih metode pembayaran.", "Metode Pembayaran Belum Dipilih");
+
+    const email = String(contactEmail?.value || "").trim();
+    const phone = String(contactWhatsapp?.value || "").replace(/\D/g, "");
+    if (!email) {
+      showCheckoutNotice("Silakan masukkan email aktif untuk menerima bukti transaksi.", "Email Wajib Diisi");
+      contactEmail?.focus();
+      return;
+    }
+    if (!contactEmail.checkValidity()) {
+      showCheckoutNotice("Format email belum benar. Periksa kembali alamat email kamu.", "Email Tidak Valid");
+      contactEmail?.focus();
+      return;
+    }
+    if (!phone || phone.length < 7 || phone.length > 15) {
+      showCheckoutNotice("Silakan masukkan nomor WhatsApp aktif dengan 7–15 digit.", "Nomor WhatsApp Tidak Valid");
+      contactWhatsapp?.focus();
+      return;
+    }
+    const fullWhatsapp = (countryCode?.value || "+62") + phone;
+    const accountDetails = isRoblox
+      ? "Username: " + (robloxUsername?.value.trim() || "—")
+      : [
+          playerIdInput?.value.trim() ? (selectedProduct.accountConfig?.idLabel || "Player ID") + ": " + playerIdInput.value.trim() : "",
+          selectedServerValue ? (selectedProduct.accountConfig?.serverLabel || "Server") + ": " + selectedServerValue : ""
+        ].filter(Boolean).join(" · ") || "—";
+    const setConfirmText = (element, value) => { if (element) element.textContent = String(value || "—"); };
+    setConfirmText(confirmEmail, email);
+    setConfirmText(confirmWhatsapp, fullWhatsapp);
+    setConfirmText(confirmGame, selectedProduct.name);
+    setConfirmText(confirmAccount, accountDetails);
+    setConfirmText(confirmProduct, selectedDenomination.amount);
+    setConfirmText(confirmQuantity, getQuantity());
+    setConfirmText(confirmPayment, selectedPayment.name);
+    setConfirmText(confirmTotal, rupiah(getTotal()));
+    if (confirmPromoRow) confirmPromoRow.hidden = !(promoApplied && appliedPromo?.code);
+    setConfirmText(confirmPromo, appliedPromo?.code || "—");
+    checkoutConfirmModal.hidden = false;
+    checkoutConfirmModal.setAttribute("aria-hidden", "false");
+    document.body.classList.add("checkout-confirm-open");
+    checkoutConfirmSubmit?.focus();
+  }
+
+  async function submitConfirmedOrder() {
+    const isRoblox = selectedProduct?.id === "roblox-via-login" || selectedProduct?.id === "roblox-via-username";
     const orderId = "LEO-" + Date.now().toString(36).toUpperCase();
     const order = {
       id: orderId,
@@ -1053,7 +1111,24 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
   summaryEmptyButton?.addEventListener("click", () => gameSelect?.focus());
 
+
   checkoutButton?.addEventListener("click", createOrder);
+  function closeCheckoutConfirm() {
+    if (!checkoutConfirmModal || checkoutConfirmModal.hidden) return;
+    checkoutConfirmModal.hidden = true;
+    checkoutConfirmModal.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("checkout-confirm-open");
+    checkoutButton?.focus();
+  }
+  checkoutConfirmModal?.querySelectorAll("[data-confirm-close]").forEach((button) => button.addEventListener("click", closeCheckoutConfirm));
+  checkoutConfirmSubmit?.addEventListener("click", async () => {
+    closeCheckoutConfirm();
+    await submitConfirmedOrder();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && checkoutConfirmModal && !checkoutConfirmModal.hidden) closeCheckoutConfirm();
+  });
+
   robloxInfoButton?.addEventListener("click", () => {
     if (robloxInfoPanel) robloxInfoPanel.hidden = false;
   });
