@@ -54,7 +54,7 @@ async function sha512Hex(value){const d=await crypto.subtle.digest("SHA-512",new
 
 async function verifyNotification(body,key){if(!key||!body?.signature_key)return false;const raw=String(body.order_id||"")+String(body.status_code||"")+String(body.gross_amount||"")+key;return (await sha512Hex(raw))===String(body.signature_key).toLowerCase();}
 
-async function ensureOrderTable(db){await db.prepare("CREATE TABLE IF NOT EXISTS orders (id TEXT PRIMARY KEY, customer_name TEXT, customer_email TEXT, customer_whatsapp TEXT, product_id TEXT NOT NULL, product_name TEXT NOT NULL, denomination_id TEXT NOT NULL, denomination_name TEXT NOT NULL, player_id TEXT, server_id TEXT, payment_method TEXT NOT NULL, subtotal INTEGER NOT NULL, fee INTEGER NOT NULL, discount INTEGER NOT NULL, total INTEGER NOT NULL, status TEXT NOT NULL, midtrans_transaction_id TEXT, midtrans_status TEXT, snap_token TEXT, snap_redirect_url TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)").run();}
+async function ensureOrderTable(db){await db.prepare("CREATE TABLE IF NOT EXISTS orders (id TEXT PRIMARY KEY, customer_name TEXT, customer_email TEXT, customer_whatsapp TEXT, product_id TEXT NOT NULL, product_name TEXT NOT NULL, denomination_id TEXT NOT NULL, denomination_name TEXT NOT NULL, player_id TEXT, server_id TEXT, payment_method TEXT NOT NULL, subtotal INTEGER NOT NULL, fee INTEGER NOT NULL, discount INTEGER NOT NULL, total INTEGER NOT NULL, status TEXT NOT NULL, midtrans_transaction_id TEXT, midtrans_status TEXT, snap_token TEXT, snap_redirect_url TEXT, qris_url TEXT, qris_expiry_time TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)").run();await db.prepare("ALTER TABLE orders ADD COLUMN qris_url TEXT").run().catch(()=>{});await db.prepare("ALTER TABLE orders ADD COLUMN qris_expiry_time TEXT").run().catch(()=>{});}
 async function ensureOrderReviewTable(db){
   await db.prepare("CREATE TABLE IF NOT EXISTS order_reviews (order_id TEXT PRIMARY KEY REFERENCES orders(id) ON DELETE CASCADE, rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 5), comment TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL, CHECK(length(comment)<=1000))").run();
   await db.prepare("ALTER TABLE order_reviews ADD COLUMN reviewer_id INTEGER").run().catch(()=>{});
@@ -265,10 +265,9 @@ async function handleCreateOrderUnsafe(request,env){
     }
     if(!promoReserved)return json({ok:false,error:"Kuota promo habis atau batas penggunaan per pelanggan tercapai."},400);
   }
-  const snapPaymentMap={qris:"other_qris",dana:"dana",ovo:"ovo",gopay:"gopay",shopeepay:"shopeepay","bca-va":"bca_va","bri-va":"bri_va","bni-va":"bni_va","mandiri-va":"echannel","permata-va":"permata_va","cimb-va":"cimb_va","danamon-va":"danamon_va","btn-va":"other_va"};
-  const snapPayment=snapPaymentMap[paymentId]||paymentId;
-  // Midtrans Snap limits item_details.name length. Keep the label short and derive gross_amount from the exact item total.
-  const midtransItemName=(String(product.name||"Game")+" - "+String(denomination.amount||denomination.id)).replace(/\s+/g," ").trim().slice(0,50);
+  // QRIS uses Midtrans Core API so the genuine QR image can be shown on our own payment page.
+  // Other payment methods keep the existing Snap checkout flow.
+  const midtransItemName=(String(product.name||"Game")+" - "+String(denomination.amount||denomination.id)).replace(/\\s+/g," ").trim().slice(0,50);
   const midtransItemPrice=Number(total);
   if(!Number.isSafeInteger(midtransItemPrice)||midtransItemPrice<1){
     if(promoReserved) await releasePromoUsage(env.DB,orderId,new Date().toISOString());
@@ -276,15 +275,70 @@ async function handleCreateOrderUnsafe(request,env){
   }
   const itemDetails=[{id:String(denomination.id).slice(0,50),price:midtransItemPrice,quantity:1,name:midtransItemName}];
   const midtransGrossAmount=itemDetails.reduce((sum,item)=>sum+(item.price*item.quantity),0);
-  const snapPayload={transaction_details:{order_id:orderId,gross_amount:midtransGrossAmount},item_details:itemDetails,enabled_payments:[snapPayment],callbacks:{finish:"https://leovbr.github.io/Leo-store/order.html?id="+encodeURIComponent(orderId)},custom_field1:product.id,custom_field2:denomination.id,custom_field3:paymentId};
-  if(email||whatsapp)snapPayload.customer_details={email:email||undefined,phone:whatsapp||undefined};
-  let response;let midtrans={};
-  try{const auth=btoa(env.MIDTRANS_SERVER_KEY+":");response=await fetch(MIDTRANS_SANDBOX_URL,{method:"POST",headers:{"Accept":"application/json","Content-Type":"application/json","Authorization":"Basic "+auth},body:JSON.stringify(snapPayload)});midtrans=await response.json().catch(()=>({}));}
-  catch(error){console.error("Midtrans fetch exception",error);if(promoReserved)await releasePromoUsage(env.DB,orderId,new Date().toISOString());return json({ok:false,error:"Tidak dapat terhubung ke Midtrans Sandbox.",stage:"midtrans-fetch"},502);}
-  if(!response.ok||!midtrans.token){console.error("Midtrans create transaction failed",response.status,midtrans);if(promoReserved)await releasePromoUsage(env.DB,orderId,new Date().toISOString());return json({ok:false,error:"Gagal membuat transaksi pembayaran.",stage:"midtrans-response",midtransStatus:response.status},502);}
-  try{const orderInsert=env.DB.prepare("INSERT INTO orders (id,customer_name,customer_email,customer_whatsapp,product_id,product_name,denomination_id,denomination_name,player_id,server_id,payment_method,subtotal,fee,discount,total,status,snap_token,snap_redirect_url,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(orderId,String(body.customerName||"").trim().slice(0,160)||"Customer",email||null,whatsapp||null,product.id,product.name,denomination.id,denomination.amount,playerId||null,server||null,paymentId,subtotal,fee,promoDiscount,total,"Menunggu Pembayaran",midtrans.token,midtrans.redirect_url||null,now,now);if(isRobloxOrder){const expiresAt=new Date(Date.now()+2*60*60*1000).toISOString();const credentialInsert=env.DB.prepare("INSERT INTO roblox_order_credentials (order_id,iv,ciphertext,expires_at,created_at) VALUES (?,?,?,?,?)").bind(orderId,robloxEncrypted.iv,robloxEncrypted.ciphertext,expiresAt,now);await env.DB.batch([orderInsert,credentialInsert]);}else await orderInsert.run();}catch(error){console.error("D1 order insert failed",error);if(promoReserved)await releasePromoUsage(env.DB,orderId,new Date().toISOString());return json({ok:false,error:"Gagal menyimpan pesanan ke database.",stage:"d1-insert"} ,500);}
+  let response,midtrans={},token=null,redirectUrl=null,qrisUrl=null,qrisExpiryTime=null;
+  try{
+    const auth=btoa(env.MIDTRANS_SERVER_KEY+":");
+    if(paymentId==="qris"){
+      const corePayload={
+        payment_type:"qris",
+        transaction_details:{order_id:orderId,gross_amount:midtransGrossAmount},
+        item_details:itemDetails,
+        custom_expiry:{expiry_duration:15,unit:"minute"},
+        custom_field1:product.id,
+        custom_field2:denomination.id,
+        custom_field3:paymentId
+      };
+      if(email||whatsapp)corePayload.customer_details={email:email||undefined,phone:whatsapp||undefined};
+      response=await fetch("https://api.sandbox.midtrans.com/v2/charge",{
+        method:"POST",
+        headers:{"Accept":"application/json","Content-Type":"application/json","Authorization":"Basic "+auth},
+        body:JSON.stringify(corePayload)
+      });
+      midtrans=await response.json().catch(()=>({}));
+      const qrAction=Array.isArray(midtrans.actions)?midtrans.actions.find(action=>action?.name==="generate-qr-code"):null;
+      qrisUrl=typeof qrAction?.url==="string"?qrAction.url:null;
+      qrisExpiryTime=midtrans.expiry_time||null;
+      if(!qrisExpiryTime&&midtrans.transaction_time){
+        const transactionTime=new Date(String(midtrans.transaction_time).replace(" ","T")+"+07:00");
+        if(Number.isFinite(transactionTime.getTime()))qrisExpiryTime=new Date(transactionTime.getTime()+15*60*1000).toISOString();
+      }
+      if(!response.ok||!midtrans.transaction_id||!qrisUrl){
+        console.error("Midtrans QRIS charge failed",response.status,midtrans);
+        if(promoReserved)await releasePromoUsage(env.DB,orderId,new Date().toISOString());
+        return json({ok:false,error:"Gagal membuat QRIS dari Midtrans.",stage:"midtrans-qris",midtransStatus:response.status},502);
+      }
+    }else{
+      const snapPaymentMap={dana:"dana",ovo:"ovo",gopay:"gopay",shopeepay:"shopeepay","bca-va":"bca_va","bri-va":"bri_va","bni-va":"bni_va","mandiri-va":"echannel","permata-va":"permata_va","cimb-va":"cimb_va","danamon-va":"danamon_va","btn-va":"other_va"};
+      const snapPayment=snapPaymentMap[paymentId]||paymentId;
+      const snapPayload={transaction_details:{order_id:orderId,gross_amount:midtransGrossAmount},item_details:itemDetails,enabled_payments:[snapPayment],callbacks:{finish:"https://leovbr.github.io/Leo-store/order.html?id="+encodeURIComponent(orderId)},custom_field1:product.id,custom_field2:denomination.id,custom_field3:paymentId};
+      if(email||whatsapp)snapPayload.customer_details={email:email||undefined,phone:whatsapp||undefined};
+      response=await fetch(MIDTRANS_SANDBOX_URL,{method:"POST",headers:{"Accept":"application/json","Content-Type":"application/json","Authorization":"Basic "+auth},body:JSON.stringify(snapPayload)});
+      midtrans=await response.json().catch(()=>({}));
+      if(!response.ok||!midtrans.token){
+        console.error("Midtrans Snap create transaction failed",response.status,midtrans);
+        if(promoReserved)await releasePromoUsage(env.DB,orderId,new Date().toISOString());
+        return json({ok:false,error:"Gagal membuat transaksi pembayaran.",stage:"midtrans-response",midtransStatus:response.status},502);
+      }
+      token=midtrans.token;
+      redirectUrl=midtrans.redirect_url||null;
+    }
+  }catch(error){
+    console.error("Midtrans create transaction exception",error);
+    if(promoReserved)await releasePromoUsage(env.DB,orderId,new Date().toISOString());
+    return json({ok:false,error:"Tidak dapat terhubung ke Midtrans.",stage:"midtrans-fetch"},502);
+  }
+  try{
+    const orderInsert=env.DB.prepare("INSERT INTO orders (id,customer_name,customer_email,customer_whatsapp,product_id,product_name,denomination_id,denomination_name,player_id,server_id,payment_method,subtotal,fee,discount,total,status,snap_token,snap_redirect_url,midtrans_transaction_id,qris_url,qris_expiry_time,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(orderId,String(body.customerName||"").trim().slice(0,160)||"Customer",email||null,whatsapp||null,product.id,product.name,denomination.id,denomination.amount,playerId||null,server||null,paymentId,subtotal,fee,promoDiscount,total,"Menunggu Pembayaran",token,redirectUrl,midtrans.transaction_id||null,qrisUrl,qrisExpiryTime,now,now);
+    if(isRobloxOrder){const expiresAt=new Date(Date.now()+2*60*60*1000).toISOString();const credentialInsert=env.DB.prepare("INSERT INTO roblox_order_credentials (order_id,iv,ciphertext,expires_at,created_at) VALUES (?,?,?,?,?)").bind(orderId,robloxEncrypted.iv,robloxEncrypted.ciphertext,expiresAt,now);await env.DB.batch([orderInsert,credentialInsert]);}
+    else await orderInsert.run();
+  }catch(error){
+    console.error("D1 order insert failed",error);
+    if(promoReserved)await releasePromoUsage(env.DB,orderId,new Date().toISOString());
+    return json({ok:false,error:"Gagal menyimpan pesanan ke database.",stage:"d1-insert"},500);
+  }
   await notifyOrderEmail(env,{id:orderId,customer_name:String(body.customerName||"").trim().slice(0,160)||"Customer",customer_email:email,customer_whatsapp:whatsapp,product_name:product.name,denomination_name:denomination.amount,total,status:"Menunggu Pembayaran"},"created");
-  return json({ok:true,orderId,token:midtrans.token,redirectUrl:midtrans.redirect_url||null,total,status:"Menunggu Pembayaran"});
+  return json({ok:true,orderId,token,redirectUrl,total,status:"Menunggu Pembayaran",transactionId:midtrans.transaction_id||null,qrisExpiryTime,qrisUrl:qrisUrl?("/api/orders/"+encodeURIComponent(orderId)+"/qris"):null});
+
 }
 async function handleCreateOrder(request,env){try{return await handleCreateOrderUnsafe(request,env);}catch(error){console.error("Create order unhandled exception",error);return json({ok:false,error:"Terjadi kesalahan saat membuat pesanan.",stage:"create-order-exception",message:String(error?.message||error)},500);}}
 
@@ -375,7 +429,32 @@ async function handleAdminReviewDelete(request,env){
   if(Number(deleted?.meta?.changes||0)!==1)return json({ok:false,error:"Ulasan tidak ditemukan atau sudah dihapus."},404);
   return json({ok:true,deleted:true,orderId});
 }
-async function handleGetOrder(env,orderId){if(!env.DB)return json({ok:false,error:"Database belum dikonfigurasi."},503);const id=normalizeOrderId(orderId);if(!id)return json({ok:false,error:"Order ID tidak valid."},400);await ensureOrderTable(env.DB);await ensureOrderReviewTable(env.DB);const order=await env.DB.prepare("SELECT id AS orderId,product_id AS productId,product_name AS productName,denomination_id AS denominationId,denomination_name AS denomination,player_id AS playerId,server_id AS server,payment_method AS paymentId,subtotal,fee,discount,total,status,midtrans_transaction_id AS transactionId,midtrans_status AS rawStatus,snap_token AS token,snap_redirect_url AS redirectUrl,customer_email AS email,customer_whatsapp AS whatsapp,created_at AS createdAt,updated_at AS updatedAt FROM orders WHERE id=?").bind(id).first();if(!order)return json({ok:false,error:"Order tidak ditemukan."},404);order.review=await env.DB.prepare("SELECT rating,comment,created_at AS createdAt FROM order_reviews WHERE order_id=?").bind(id).first()||null;return json({ok:true,order,reviewEnabled:true});}
+async function handleGetQrisImage(request,env,orderId){
+  if(!env.DB||!env.MIDTRANS_SERVER_KEY)return json({ok:false,error:"Payment backend belum dikonfigurasi."},503);
+  const id=normalizeOrderId(orderId);if(!id)return json({ok:false,error:"Order ID tidak valid."},400);
+  await ensureOrderTable(env.DB);
+  const order=await env.DB.prepare("SELECT payment_method,status,qris_url,qris_expiry_time FROM orders WHERE id=?").bind(id).first();
+  if(!order)return json({ok:false,error:"Pesanan tidak ditemukan."},404);
+  if(order.payment_method!=="qris"||!order.qris_url)return json({ok:false,error:"QRIS tidak tersedia untuk pesanan ini."},404);
+  if(order.status!=="Menunggu Pembayaran")return json({ok:false,error:"QRIS tidak lagi aktif untuk pesanan ini."},410);
+  if(order.qris_expiry_time&&Date.now()>=new Date(order.qris_expiry_time).getTime())return json({ok:false,error:"Masa berlaku QRIS sudah berakhir."},410);
+  let qrUrl;try{qrUrl=new URL(order.qris_url);}catch{return json({ok:false,error:"Alamat QRIS tidak valid."},502);}
+  if(qrUrl.protocol!=="https:"||!["api.sandbox.midtrans.com","api.midtrans.com"].includes(qrUrl.hostname))return json({ok:false,error:"Sumber QRIS tidak valid."},502);
+  const auth=btoa(env.MIDTRANS_SERVER_KEY+":");
+  let imageResponse;
+  try{imageResponse=await fetch(qrUrl.toString(),{headers:{"Accept":"image/png","Authorization":"Basic "+auth}});}
+  catch(error){console.error("Midtrans QRIS image fetch failed",String(error?.message||error));return json({ok:false,error:"Gambar QRIS belum dapat dimuat."},502);}
+  if(!imageResponse.ok){console.error("Midtrans QRIS image returned",imageResponse.status);return json({ok:false,error:"Gambar QRIS dari Midtrans gagal dimuat."},502);}
+  const download=new URL(request.url).searchParams.get("download")==="1";
+  const filename="LEOOSTORE-"+id+"-QRIS.png";
+  return new Response(imageResponse.body,{status:200,headers:{
+    ...corsHeaders(ALLOWED_ORIGIN),
+    "content-type":imageResponse.headers.get("content-type")||"image/png",
+    "content-disposition":(download?"attachment":"inline")+'; filename="'+filename+'"',
+    "cache-control":"no-store"
+  }});
+}
+async function handleGetOrder(env,orderId){if(!env.DB)return json({ok:false,error:"Database belum dikonfigurasi."},503);const id=normalizeOrderId(orderId);if(!id)return json({ok:false,error:"Order ID tidak valid."},400);await ensureOrderTable(env.DB);await ensureOrderReviewTable(env.DB);const order=await env.DB.prepare("SELECT id AS orderId,product_id AS productId,product_name AS productName,denomination_id AS denominationId,denomination_name AS denomination,player_id AS playerId,server_id AS server,payment_method AS paymentId,subtotal,fee,discount,total,status,midtrans_transaction_id AS transactionId,midtrans_status AS rawStatus,snap_token AS token,snap_redirect_url AS redirectUrl,qris_expiry_time AS qrisExpiryTime,customer_email AS email,customer_whatsapp AS whatsapp,created_at AS createdAt,updated_at AS updatedAt FROM orders WHERE id=?").bind(id).first();if(!order)return json({ok:false,error:"Order tidak ditemukan."},404);if(order.paymentId==="qris")order.qrisUrl="/api/orders/"+encodeURIComponent(id)+"/qris";order.review=await env.DB.prepare("SELECT rating,comment,created_at AS createdAt FROM order_reviews WHERE order_id=?").bind(id).first()||null;return json({ok:true,order,reviewEnabled:true});}
 
 
 function getJakartaPeriodStart(period,now=new Date()){
@@ -612,4 +691,4 @@ if(url.pathname==="/api/push/event"&&request.method==="POST")return handlePushEv
 if(url.pathname==="/health"&&request.method==="GET")return json({ok:true,service:"LEOOSTORE Payment API",environment:"sandbox"});if(url.pathname==="/api/orders"&&request.method==="GET")return json({ok:true,service:"LEOOSTORE Payment API",endpoint:"orders",method:"POST",message:"Endpoint aktif. Gunakan POST untuk membuat pembayaran."});if(url.pathname==="/api/leaderboard"&&request.method==="GET")return handleLeaderboard(env,url);if(url.pathname==="/api/reviews"&&request.method==="GET")return handlePublicReviews(env,url);
 
 
-if(url.pathname==="/api/admin/roblox-credentials/reveal"&&request.method==="POST")return handleRevealRobloxCredential(request,env);if(url.pathname==="/api/admin/orders/reset"&&request.method==="POST")return handleAdminOrderReset(request,env);if(url.pathname==="/api/admin/reviews"&&request.method==="GET")return handleAdminReviews(request,env);if(url.pathname==="/api/admin/reviews/delete"&&request.method==="POST")return handleAdminReviewDelete(request,env);if(url.pathname==="/api/admin/orders"&&request.method==="GET")return handleAdminOrders(request,env);if(url.pathname==="/api/orders"&&request.method==="POST")return handleCreateOrder(request,env);if(url.pathname==="/api/midtrans/webhook"&&request.method==="POST")return handleWebhook(request,env);const reviewMatch=url.pathname.match(/^\/api\/orders\/([^/]+)\/review$/);if(reviewMatch&&request.method==="POST")return handleSubmitOrderReview(request,env,decodeURIComponent(reviewMatch[1]));const m=url.pathname.match(/^\/api\/orders\/([^/]+)$/);if(m&&request.method==="GET")return handleGetOrder(env,decodeURIComponent(m[1]));return json({ok:false,error:"Endpoint tidak ditemukan."},404);}catch(error){console.error("Worker error",error);return json({ok:false,error:"Terjadi kesalahan server."},500);}}};
+if(url.pathname==="/api/admin/roblox-credentials/reveal"&&request.method==="POST")return handleRevealRobloxCredential(request,env);if(url.pathname==="/api/admin/orders/reset"&&request.method==="POST")return handleAdminOrderReset(request,env);if(url.pathname==="/api/admin/reviews"&&request.method==="GET")return handleAdminReviews(request,env);if(url.pathname==="/api/admin/reviews/delete"&&request.method==="POST")return handleAdminReviewDelete(request,env);if(url.pathname==="/api/admin/orders"&&request.method==="GET")return handleAdminOrders(request,env);if(url.pathname==="/api/orders"&&request.method==="POST")return handleCreateOrder(request,env);if(url.pathname==="/api/midtrans/webhook"&&request.method==="POST")return handleWebhook(request,env);const reviewMatch=url.pathname.match(/^\/api\/orders\/([^/]+)\/review$/);if(reviewMatch&&request.method==="POST")return handleSubmitOrderReview(request,env,decodeURIComponent(reviewMatch[1]));const qrisMatch=url.pathname.match(/^\/api\/orders\/([^/]+)\/qris$/);if(qrisMatch&&request.method==="GET")return handleGetQrisImage(request,env,decodeURIComponent(qrisMatch[1]));const m=url.pathname.match(/^\/api\/orders\/([^/]+)$/);if(m&&request.method==="GET")return handleGetOrder(env,decodeURIComponent(m[1]));return json({ok:false,error:"Endpoint tidak ditemukan."},404);}catch(error){console.error("Worker error",error);return json({ok:false,error:"Terjadi kesalahan server."},500);}}};
