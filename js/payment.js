@@ -161,6 +161,31 @@ const LAST_ORDER_KEY =
     order
   );
 
+  // Live countdown follows the expiry timestamp supplied by Midtrans.
+  const qrisCountdown = document.getElementById("qrisCountdown");
+  if (qrisCountdown) {
+    const expiryMs = Date.parse(qrisCountdown.dataset.expiry || "");
+    const updateQrisCountdown = () => {
+      if (!Number.isFinite(expiryMs)) {
+        qrisCountdown.textContent = "";
+        qrisCountdown.hidden = true;
+        return;
+      }
+      const remaining = expiryMs - Date.now();
+      if (remaining <= 0) {
+        qrisCountdown.textContent = "QR sudah kedaluwarsa";
+        qrisCountdown.classList.add("is-expired");
+        return;
+      }
+      const minutes = Math.floor(remaining / 60000);
+      const seconds = Math.floor((remaining % 60000) / 1000);
+      qrisCountdown.textContent = "Berlaku " + minutes + ":" + String(seconds).padStart(2, "0") + " lagi";
+    };
+    updateQrisCountdown();
+    const qrisTimer = setInterval(updateQrisCountdown, 1000);
+    window.addEventListener("pagehide", () => clearInterval(qrisTimer), { once: true });
+  }
+
   const paidButton =
     document.getElementById(
       "paidButton"
@@ -369,12 +394,8 @@ function renderPayment(
               <div class="leo-real-qris">
                 <img src="${escapeHTML(order.qrisImageUrl || "")}" alt="Kode QR pembayaran" loading="eager">
               </div>
-              ${
-                qrisExpired
-                  ? '<p class="leo-qris-expired" role="status">QR sudah kedaluwarsa</p>'
-                  : ''
-              }
-              <a class="leo-qris-download" href="${escapeHTML(order.qrisDownloadUrl || "")}" download>Download QRIS</a>
+              <p class="leo-qris-countdown" id="qrisCountdown" data-expiry="${escapeHTML(order.qrisExpiryTime || "")}" role="timer" aria-live="off"></p>
+              <a class="leo-qris-download" href="${escapeHTML(order.qrisDownloadUrl || "")}" download><span>Download QRIS</span></a>
             `
             : `
               <div class="payment-method-info">
