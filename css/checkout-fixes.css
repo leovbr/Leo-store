@@ -4846,3 +4846,28 @@ body.shop-page #productList .product-info::after{
 /* Roblox preorder: remember dismissal preference */
 .checkout-page .roblox-preorder-skip{display:flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;margin:18px auto 0!important;color:var(--text-muted)!important;font-size:12px!important;line-height:1.4!important;cursor:pointer!important;user-select:none!important}
 .checkout-page .roblox-preorder-skip input{width:17px!important;height:17px!important;margin:0!important;accent-color:#7950f2!important;cursor:pointer!important;flex:0 0 auto!important}
+
+
+/* ===== ORDER CONFIRMATION — CONTACT DATA IS REUSED FROM CHECKOUT ===== */
+.checkout-page .checkout-confirm-modal[hidden]{display:none!important}
+.checkout-page .checkout-confirm-modal{position:fixed;inset:0;z-index:2147482000;display:grid;place-items:center;padding:16px;overflow-y:auto}
+.checkout-page .checkout-confirm-backdrop{position:fixed;inset:0;width:100%;height:100%;border:0;background:rgba(2,6,16,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.checkout-page .checkout-confirm-panel{position:relative;z-index:1;width:min(100%,540px);max-height:min(88dvh,900px);overflow-y:auto;padding:24px;border:1px solid rgba(167,139,250,.3);border-radius:24px;background:linear-gradient(155deg,#17243a,#0b1424 68%);box-shadow:0 28px 90px rgba(0,0,0,.58);color:#eef3ff;animation:leoConfirmIn .24s ease-out both}
+@keyframes leoConfirmIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.checkout-page .checkout-confirm-icon{display:grid;place-items:center;width:54px;height:54px;margin:0 auto 13px;border-radius:17px;background:linear-gradient(135deg,#7652f5,#9b6bff);color:#fff;font-size:27px;font-weight:900;box-shadow:0 10px 28px #7046ed55}
+.checkout-page .checkout-confirm-panel h2{margin:0;text-align:center;font-size:23px;font-weight:800;letter-spacing:-.03em}
+.checkout-page .checkout-confirm-intro{max-width:410px;margin:9px auto 20px;color:#aebbd0;text-align:center;font-size:13px;line-height:1.65}
+.checkout-page .checkout-confirm-section{margin-top:13px;padding:16px;border:1px solid rgba(148,163,184,.15);border-radius:16px;background:rgba(5,12,25,.55)}
+.checkout-page .checkout-confirm-section h3{margin:0 0 11px;color:#c6b4ff;font-size:14px;font-weight:800}
+.checkout-page .checkout-confirm-row{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:7px 0;color:#9eacc2;font-size:12px;line-height:1.5}
+.checkout-page .checkout-confirm-row strong{max-width:68%;color:#f0f4ff;text-align:right;font-size:12px;font-weight:700;overflow-wrap:anywhere}
+.checkout-page .checkout-confirm-note{margin:11px 0 0;padding:11px 12px;border:1px solid rgba(124,92,255,.2);border-radius:11px;background:rgba(124,92,255,.09);color:#c8d2e4;font-size:11px;line-height:1.65}
+.checkout-page .checkout-confirm-total{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:9px;padding-top:14px;border-top:1px solid rgba(148,163,184,.2);color:#eef3ff;font-size:13px;font-weight:800}
+.checkout-page .checkout-confirm-total strong{color:#b99aff;font-size:20px;white-space:nowrap}
+.checkout-page .checkout-confirm-actions{display:grid;gap:9px;margin-top:18px}
+.checkout-page .checkout-confirm-actions button{width:100%;min-height:49px;border-radius:13px;font:800 13px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+.checkout-page .checkout-confirm-submit{border:1px solid #8b6bff;background:linear-gradient(110deg,#8058ff,#6844e8);color:#fff;box-shadow:0 10px 26px #6947f244}
+.checkout-page .checkout-confirm-cancel{border:1px solid rgba(139,112,219,.45);background:rgba(124,92,255,.1);color:#c5b4ff}
+.checkout-page.checkout-confirm-open{overflow:hidden}
+@media(max-width:520px){.checkout-page .checkout-confirm-modal{padding:10px;align-items:center}.checkout-page .checkout-confirm-panel{padding:19px 16px;border-radius:20px;max-height:90dvh}.checkout-page .checkout-confirm-panel h2{font-size:20px}.checkout-page .checkout-confirm-section{padding:13px}.checkout-page .checkout-confirm-row{gap:10px}.checkout-page .checkout-confirm-row strong{max-width:65%}}
+@media(prefers-reduced-motion:reduce){.checkout-page .checkout-confirm-panel{animation:none!important}}
