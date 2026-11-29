@@ -125,7 +125,7 @@ const LAST_ORDER_KEY =
         status: backendOrder.status || order.status,
         transactionId: backendOrder.transactionId || order.transactionId || null,
         qrisExpiryTime: backendOrder.qrisExpiryTime || order.qrisExpiryTime || null,
-        qrisImageUrl: backendOrder.qrisImageUrl || "",
+        qrisImageUrl: backendOrder.qrisUrl ? "https://spring-surf-a6a7.leovbriansyh791.workers.dev" + backendOrder.qrisUrl : "",
         qrisDownloadUrl: backendOrder.qrisDownloadUrl ? "https://spring-surf-a6a7.leovbriansyh791.workers.dev" + backendOrder.qrisDownloadUrl : ""
       };
       saveOrder(order);
