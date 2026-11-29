@@ -6707,3 +6707,41 @@ body.shop-page #productList .product-image-wrap .product-game-image{
     color: #fdba74 !important;
   }
 }
+
+
+/* ORDER HISTORY — MOBILE TYPOGRAPHY CONTRAST */
+@media (max-width: 680px) {
+  body.order-page .order-table-row > div {
+    color: #e6edf8 !important;
+    font-size: 14px !important;
+    line-height: 1.45 !important;
+  }
+
+  body.order-page .order-table-row > div::before {
+    color: #b7c4d8 !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    letter-spacing: .02em !important;
+  }
+
+  body.order-page .order-table-id a {
+    color: #a995ff !important;
+    font-size: 15px !important;
+    font-weight: 750 !important;
+    line-height: 1.4 !important;
+  }
+
+  body.order-page .order-table-date,
+  body.order-page .order-table-phone,
+  body.order-page .order-table-price {
+    color: #e6edf8 !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+  }
+
+  body.order-page .order-table-status-badge {
+    font-size: 12px !important;
+    font-weight: 750 !important;
+    line-height: 1.3 !important;
+  }
+}
