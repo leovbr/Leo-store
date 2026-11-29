@@ -100,12 +100,14 @@ html body.payment-page #sideMenu:not(.active){
 <link rel="stylesheet" href="css/page-entrance.css?v=20261127-global-drop1">
 <link rel="stylesheet" href="css/site-search.css?v=20261127-glass2">
 <style id="leo-real-qris-style">
-.payment-box:has(.leo-real-qris){display:flex;flex-direction:column;align-items:center;text-align:center}
-.leo-real-qris{width:min(100%,280px);margin:16px auto 18px;padding:12px;border:1px solid rgba(148,163,184,.22);border-radius:20px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 32px rgba(0,0,0,.2)}
+.payment-box:has(.leo-real-qris){display:flex;flex-direction:column;align-items:center;text-align:center;gap:0}
+.payment-box:has(.leo-real-qris)>*{max-width:100%}
+.leo-real-qris{width:min(100%,276px);margin:14px auto 18px;padding:10px;border:1px solid rgba(148,163,184,.2);border-radius:18px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 26px rgba(0,0,0,.16);overflow:hidden}
 .leo-real-qris img{display:block;width:100%;max-width:252px;height:auto;aspect-ratio:1/1;object-fit:contain;background:#fff}
-.leo-qris-download{display:flex;width:min(100%,340px);min-height:48px;margin:0 auto 8px;align-items:center;justify-content:center;border:1px solid rgba(167,139,250,.42);border-radius:13px;background:linear-gradient(110deg,rgba(124,58,237,.2),rgba(168,85,247,.12));color:#e9ddff;text-decoration:none;font-size:14px;font-weight:800;letter-spacing:.01em;transition:background .2s ease,border-color .2s ease}
+.leo-real-qris img:not([src]),.leo-real-qris img[src=""]{display:none}
+.leo-qris-download{display:flex;box-sizing:border-box;width:min(100%,340px);min-height:48px;margin:0 auto 12px;padding:0 18px;align-items:center;justify-content:center;text-align:center;border:1px solid rgba(167,139,250,.42);border-radius:13px;background:linear-gradient(110deg,rgba(124,58,237,.2),rgba(168,85,247,.12));color:#e9ddff;text-decoration:none;font-size:14px;font-weight:800;letter-spacing:.01em;transition:background .2s ease,border-color .2s ease}
 .leo-qris-download:active{background:rgba(124,58,237,.3);border-color:rgba(196,181,253,.7)}
-@media(max-width:480px){.leo-real-qris{width:min(100%,270px);padding:10px;margin:12px auto 16px}.leo-real-qris img{max-width:244px}.leo-qris-download{width:100%;max-width:340px}}
+@media(max-width:480px){.payment-box:has(.leo-real-qris){padding-left:0;padding-right:0}.leo-real-qris{width:min(100%,260px);padding:9px;margin:10px auto 16px}.leo-real-qris img{max-width:242px}.leo-qris-download{width:100%;max-width:340px;margin-bottom:10px}}
 </style>
 </head>
 
@@ -226,7 +228,7 @@ document.addEventListener("DOMContentLoaded",function(){
 <script src="js/header-auth.js?v=20261020-auth1" defer></script>
 <script src="js/floating-admin-drag.js?v=20261120-drag1" defer></script>
 
-<script src="js/payment.js?v=20261129-qris-clean2"></script>
+<script src="js/payment.js?v=20261129-qris-clean3"></script>
 
 <script src="js/supabase-catalog.js?v=20261127-shared-search1"></script>
 <script src="js/site-search.js?v=20261127-navbar-align2"></script>
