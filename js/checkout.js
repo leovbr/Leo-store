@@ -947,7 +947,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       contactWhatsapp?.focus();
       return;
     }
-    const fullWhatsapp = (countryCode?.value || "+62") + phone;
+    const dialCode = countryCode?.value || "+62";
+    const normalizedPhone = dialCode === "+62" && phone.startsWith("0") ? phone.slice(1) : phone;
+    const fullWhatsapp = dialCode + normalizedPhone;
     const accountDetails = isRoblox
       ? "Username: " + (robloxUsername?.value.trim() || "—")
       : [
@@ -991,7 +993,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       payment: selectedPayment.name,
       paymentName: selectedPayment.name,
       email: contactEmail.value.trim(),
-      whatsapp: (countryCode?.value || "+62") + contactWhatsapp.value.trim(),
+      whatsapp: (countryCode?.value || "+62") + ((countryCode?.value || "+62") === "+62" && contactWhatsapp.value.replace(/\\D/g, "").startsWith("0") ? contactWhatsapp.value.replace(/\\D/g, "").slice(1) : contactWhatsapp.value.replace(/\\D/g, "")),
       subtotal: getBaseTotal(),
       price: getTotal(),
       fee: getPaymentFee(),
