@@ -6615,3 +6615,95 @@ body.shop-page #productList .product-image-wrap .product-game-image{
   border:0!important;
   border-radius:0!important;
 }
+
+
+/* =========================================================
+   ORDER HISTORY — MOBILE CARD LAYOUT
+   ========================================================= */
+@media (max-width: 680px) {
+  body.order-page .order-table-head {
+    display: none !important;
+  }
+
+  body.order-page .order-table-row {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 14px 12px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    margin: 0 0 12px !important;
+    padding: 16px !important;
+    border: 1px solid rgba(148,163,184,.18) !important;
+    border-radius: 14px !important;
+    background: rgba(15,27,43,.72) !important;
+    box-sizing: border-box !important;
+    align-items: start !important;
+  }
+
+  body.order-page .order-table-row > div {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    gap: 5px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow: visible !important;
+    font-size: 12px !important;
+    line-height: 1.35 !important;
+    text-align: left !important;
+  }
+
+  body.order-page .order-table-row > div::before {
+    content: attr(data-label);
+    display: block;
+    color: #8998ad;
+    font-size: 10px;
+    font-weight: 650;
+    line-height: 1.2;
+    letter-spacing: .025em;
+  }
+
+  body.order-page .order-table-row .order-table-id {
+    grid-column: 1 / -1 !important;
+  }
+
+  body.order-page .order-table-id a {
+    font-size: 13px !important;
+    line-height: 1.35 !important;
+  }
+
+  body.order-page .order-table-date,
+  body.order-page .order-table-phone,
+  body.order-page .order-table-price {
+    font-size: 12px !important;
+    white-space: normal !important;
+  }
+
+  body.order-page .order-table-status {
+    align-items: flex-start !important;
+  }
+
+  body.order-page .order-table-status-badge {
+    max-width: 100% !important;
+    min-height: 27px !important;
+    padding: 6px 9px !important;
+    border-radius: 8px !important;
+    font-size: 10px !important;
+    line-height: 1.2 !important;
+    white-space: normal !important;
+    text-align: left !important;
+  }
+
+  body.order-page .order-table-status-badge.expired {
+    background: rgba(248,113,113,.14) !important;
+    color: #ff9b9b !important;
+  }
+
+  body.order-page .order-table-status-badge.cancelled {
+    background: rgba(251,146,60,.14) !important;
+    color: #fdba74 !important;
+  }
+}
