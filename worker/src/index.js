@@ -298,6 +298,7 @@ async function handleCreateOrderUnsafe(request,env){
       const qrAction=Array.isArray(midtrans.actions)?midtrans.actions.find(action=>action?.name==="generate-qr-code"):null;
       qrisUrl=typeof qrAction?.url==="string"?qrAction.url:null;
       qrisExpiryTime=midtrans.expiry_time||null;
+      if(qrisExpiryTime&&/^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}$/.test(String(qrisExpiryTime)))qrisExpiryTime=String(qrisExpiryTime).replace(" ","T")+"+07:00";
       if(!qrisExpiryTime&&midtrans.transaction_time){
         const transactionTime=new Date(String(midtrans.transaction_time).replace(" ","T")+"+07:00");
         if(Number.isFinite(transactionTime.getTime()))qrisExpiryTime=new Date(transactionTime.getTime()+15*60*1000).toISOString();
