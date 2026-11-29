@@ -125,7 +125,8 @@ const LAST_ORDER_KEY =
         status: backendOrder.status || order.status,
         transactionId: backendOrder.transactionId || order.transactionId || null,
         qrisExpiryTime: backendOrder.qrisExpiryTime || order.qrisExpiryTime || null,
-        qrisImageUrl: backendOrder.qrisUrl ? "https://spring-surf-a6a7.leovbriansyh791.workers.dev" + backendOrder.qrisUrl : (order.qrisUrl ? "https://spring-surf-a6a7.leovbriansyh791.workers.dev" + order.qrisUrl : "")
+        qrisImageUrl: backendOrder.qrisImageUrl || "",
+        qrisDownloadUrl: backendOrder.qrisDownloadUrl ? "https://spring-surf-a6a7.leovbriansyh791.workers.dev" + backendOrder.qrisDownloadUrl : ""
       };
       saveOrder(order);
     }
@@ -159,30 +160,6 @@ const LAST_ORDER_KEY =
     container,
     order
   );
-
-  // Countdown uses the expiry timestamp returned by Midtrans.
-  const qrisCountdown = document.getElementById("qrisCountdown");
-  if (qrisCountdown) {
-    const expiryRaw = qrisCountdown.dataset.expiry || "";
-    const normalizedExpiry = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(expiryRaw) ? expiryRaw.replace(" ", "T") + "+07:00" : expiryRaw;
-    const expiryMs = Date.parse(normalizedExpiry);
-    const updateCountdown = () => {
-      if (!Number.isFinite(expiryMs)) { qrisCountdown.textContent = "Masa berlaku mengikuti informasi transaksi Midtrans."; return; }
-      const remaining = expiryMs - Date.now();
-      if (remaining <= 0) {
-        qrisCountdown.textContent = "QRIS telah kedaluwarsa. Buat pesanan baru untuk mendapatkan QRIS aktif."; 
-        const image = container.querySelector(".leo-real-qris img"); if (image) image.hidden = true;
-        const download = container.querySelector(".leo-qris-download"); if (download) download.hidden = true;
-        return;
-      }
-      const minutes = Math.floor(remaining / 60000);
-      const seconds = Math.floor((remaining % 60000) / 1000);
-      qrisCountdown.textContent = "Berlaku " + minutes + " menit " + String(seconds).padStart(2, "0") + " detik lagi";
-    };
-    updateCountdown();
-    const countdownTimer = setInterval(updateCountdown, 1000);
-    window.addEventListener("pagehide", () => clearInterval(countdownTimer), { once: true });
-  }
 
   const paidButton =
     document.getElementById(
@@ -385,12 +362,9 @@ function renderPayment(
           order.payment === "qris"
             ? `
               <div class="leo-real-qris">
-                <img src="${escapeHTML(order.qrisImageUrl || "")}" alt="QRIS resmi Midtrans untuk pesanan ${escapeHTML(order.orderId)}" loading="eager">
-                <p>QRIS RESMI MIDTRANS</p>
+                <img src="${escapeHTML(order.qrisImageUrl || "")}" alt="Kode QR pembayaran" loading="eager">
               </div>
-              <p class="leo-qris-instruction">Scan QRIS menggunakan aplikasi pembayaran yang mendukung QRIS.</p>
-              ${order.qrisExpiryTime ? '<p class="leo-qris-expiry" id="qrisCountdown" data-expiry="' + escapeHTML(order.qrisExpiryTime) + '">Memeriksa masa berlaku QRIS...</p>' : '<p class="leo-qris-expiry">Ikuti masa berlaku yang ditetapkan Midtrans.</p>'}
-              <a class="leo-qris-download" href="${escapeHTML((order.qrisImageUrl || "") + "?download=1")}" download>Download QRIS</a>
+              <a class="leo-qris-download" href="${escapeHTML(order.qrisDownloadUrl || "")}" download>Download QRIS</a>
             `
             : `
               <div class="payment-method-info">
