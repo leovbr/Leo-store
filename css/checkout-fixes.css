@@ -4984,3 +4984,69 @@ body.shop-page #productList .product-info::after{
   .checkout-page .checkout-confirm-icon,
   .checkout-page .checkout-confirm-icon svg path{animation:none!important;opacity:1!important;stroke-dashoffset:0!important;transform:none!important}
 }
+
+
+/* Local confetti burst around the success badge. */
+.checkout-page .checkout-confirm-icon{
+  position:relative!important;
+  overflow:visible!important;
+  isolation:isolate!important;
+}
+.checkout-page .checkout-confirm-icon > .checkout-confirm-confetti{
+  position:absolute!important;
+  left:50%!important;top:50%!important;
+  width:1px!important;height:1px!important;
+  transform:translate(-50%,-50%)!important;
+  z-index:5!important;
+  pointer-events:none!important;
+}
+.checkout-page .checkout-confirm-icon > .checkout-confirm-confetti i{
+  position:absolute!important;
+  left:0!important;top:0!important;
+  display:block!important;
+  width:6px!important;height:9px!important;
+  border-radius:2px!important;
+  opacity:0!important;
+  background:#a78bfa!important;
+  transform:translate(-50%,-50%) scale(.2) rotate(0)!important;
+}
+.checkout-page .checkout-confirm-icon > .checkout-confirm-confetti i:nth-child(4n+1){background:#fbbf24!important}
+.checkout-page .checkout-confirm-icon > .checkout-confirm-confetti i:nth-child(4n+2){background:#34d399!important}
+.checkout-page .checkout-confirm-icon > .checkout-confirm-confetti i:nth-child(4n+3){background:#fb7185!important}
+.checkout-page .checkout-confirm-icon.is-animating > .checkout-confirm-confetti i{
+  animation:leoLocalCheckConfetti .95s cubic-bezier(.12,.72,.24,1) both!important;
+}
+.checkout-page .checkout-confirm-icon.is-animating > .checkout-confirm-confetti i:nth-child(3n){animation-delay:.035s!important}
+.checkout-page .checkout-confirm-icon.is-animating > .checkout-confirm-confetti i:nth-child(3n+1){animation-delay:.07s!important}
+@keyframes leoLocalCheckConfetti{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(0)}
+  12%{opacity:1}
+  100%{opacity:0;transform:translate(calc(-50% + var(--cx)),calc(-50% + var(--cy))) scale(1) rotate(var(--cr))}
+}
+.checkout-page .checkout-confirm-confetti i:nth-child(1){--cx:-48px;--cy:-28px;--cr:130deg}
+.checkout-page .checkout-confirm-confetti i:nth-child(2){--cx:-25px;--cy:-55px;--cr:210deg}
+.checkout-page .checkout-confirm-confetti i:nth-child(3){--cx:0px;--cy:-62px;--cr:90deg}
+.checkout-page .checkout-confirm-confetti i:nth-child(4){--cx:28px;--cy:-52px;--cr:180deg}
+.checkout-page .checkout-confirm-confetti i:nth-child(5){--cx:50px;--cy:-25px;--cr:260deg}
+.checkout-page .checkout-confirm-confetti i:nth-child(6){--cx:62px;--cy:0px;--cr:120deg}
+.checkout-page .checkout-confirm-confetti i:nth-child(7){--cx:50px;--cy:28px;--cr:220deg}
+.checkout-page .checkout-confirm-confetti i:nth-child(8){--cx:28px;--cy:53px;--cr:70deg}
+.checkout-page .checkout-confirm-confetti i:nth-child(9){--cx:0px;--cy:62px;--cr:190deg}
+.checkout-page .checkout-confirm-confetti i:nth-child(10){--cx:-28px;--cy:52px;--cr:300deg}
+.checkout-page .checkout-confirm-confetti i:nth-child(11){--cx:-52px;--cy:25px;--cr:140deg}
+.checkout-page .checkout-confirm-confetti i:nth-child(12){--cx:-62px;--cy:0px;--cr:250deg}
+.checkout-page .checkout-confirm-confetti i:nth-child(13){--cx:-72px;--cy:-38px;--cr:100deg}
+.checkout-page .checkout-confirm-confetti i:nth-child(14){--cx:-42px;--cy:-76px;--cr:240deg}
+.checkout-page .checkout-confirm-confetti i:nth-child(15){--cx:5px;--cy:-82px;--cr:160deg}
+.checkout-page .checkout-confirm-confetti i:nth-child(16){--cx:48px;--cy:-72px;--cr:290deg}
+.checkout-page .checkout-confirm-confetti i:nth-child(17){--cx:76px;--cy:-35px;--cr:80deg}
+.checkout-page .checkout-confirm-confetti i:nth-child(18){--cx:82px;--cy:10px;--cr:210deg}
+.checkout-page .checkout-confirm-confetti i:nth-child(19){--cx:70px;--cy:48px;--cr:130deg}
+.checkout-page .checkout-confirm-confetti i:nth-child(20){--cx:35px;--cy:78px;--cr:270deg}
+.checkout-page .checkout-confirm-confetti i:nth-child(21){--cx:-8px;--cy:82px;--cr:170deg}
+.checkout-page .checkout-confirm-confetti i:nth-child(22){--cx:-48px;--cy:72px;--cr:320deg}
+.checkout-page .checkout-confirm-confetti i:nth-child(23){--cx:-78px;--cy:42px;--cr:110deg}
+.checkout-page .checkout-confirm-confetti i:nth-child(24){--cx:-82px;--cy:-12px;--cr:230deg}
+@media(prefers-reduced-motion:reduce){
+  .checkout-page .checkout-confirm-icon > .checkout-confirm-confetti{display:none!important}
+}
