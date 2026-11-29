@@ -4099,7 +4099,19 @@ body.order-page .order-container {
 
 .order-detail-status strong.waiting {
   background: rgba(148,163,184,.14);
-  color: var(--text-muted);
+  color: #d5dbea;
+}
+
+.order-detail-status strong.expired {
+  background: rgba(248,113,113,.14);
+  border: 1px solid rgba(248,113,113,.28);
+  color: #ff9b9b;
+}
+
+.order-detail-status strong.cancelled {
+  background: rgba(251,146,60,.14);
+  border: 1px solid rgba(251,146,60,.28);
+  color: #fdba74;
 }
 
 .order-detail-actions {
@@ -4127,9 +4139,18 @@ body.order-page .order-container {
 }
 
 .order-secondary-button {
-  border: 1px solid var(--border);
-  background: transparent;
-  color: var(--text);
+  border: 1px solid rgba(148,163,184,.34);
+  background: rgba(30,41,59,.42);
+  color: #edf0fa;
+  font-weight: 750;
+  transition: background .18s ease, border-color .18s ease, color .18s ease;
+}
+
+.order-secondary-button:hover,
+.order-secondary-button:focus-visible {
+  background: rgba(124,58,237,.16);
+  border-color: rgba(167,139,250,.58);
+  color: #fff;
 }
 
 
