@@ -4901,3 +4901,33 @@ body.shop-page #productList .product-info::after{
   .checkout-page .checkout-confirm-icon{animation:none!important}
   .checkout-page .checkout-confirm-icon svg path{animation:none!important;stroke-dashoffset:0!important}
 }
+
+
+/* Refined confirmation dialog proportions and checkmark. */
+.checkout-page .checkout-confirm-panel{padding:22px!important}
+.checkout-page .checkout-confirm-icon{
+  width:60px!important;height:60px!important;
+  margin:0 auto 12px!important;
+  border-radius:50%!important;
+}
+.checkout-page .checkout-confirm-icon svg{width:48px!important;height:48px!important}
+.checkout-page .checkout-confirm-icon svg path{
+  stroke-width:5.5!important;
+  stroke-dasharray:44!important;
+  stroke-dashoffset:44!important;
+  animation:leoConfirmCheck .62s cubic-bezier(.22,.8,.3,1) .12s forwards!important;
+}
+.checkout-page .checkout-confirm-panel h2{margin-top:0!important}
+.checkout-page .checkout-confirm-intro{margin:7px auto 15px!important;line-height:1.55!important}
+.checkout-page .checkout-confirm-section{margin-top:10px!important;padding:15px!important}
+.checkout-page .checkout-confirm-total{margin-top:7px!important;padding-top:12px!important}
+.checkout-page .checkout-confirm-actions{margin-top:14px!important}
+@media(max-width:520px){
+  .checkout-page .checkout-confirm-panel{padding:18px 15px!important}
+  .checkout-page .checkout-confirm-icon{width:58px!important;height:58px!important}
+  .checkout-page .checkout-confirm-icon svg{width:46px!important;height:46px!important}
+  .checkout-page .checkout-confirm-section{padding:13px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .checkout-page .checkout-confirm-icon svg path{animation:none!important;stroke-dashoffset:0!important}
+}
