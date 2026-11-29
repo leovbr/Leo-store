@@ -24,6 +24,7 @@ const orderCountEl = document.getElementById("orderCount");
 const adminSearchEl = document.getElementById("adminSearch");
 const gameFilterEl = document.getElementById("gameFilter");
 const adminStatusFilterEl = document.getElementById("adminStatusFilter");
+const orderSortFilterEl = document.getElementById("orderSortFilter");
 const adminOrderListEl = document.getElementById("adminOrderList");
 const refreshBtnEl = document.getElementById("refreshBtn");
 const resetOrdersBtnEl = document.getElementById("resetOrdersBtn");
@@ -265,7 +266,7 @@ function getFilteredOrders() {
   const statusFilter =
     adminStatusFilterEl?.value || "all";
 
-  return orders.filter(order => {
+  const filtered = orders.filter(order => {
 
     const searchableText = [
       getOrderId(order),
@@ -298,6 +299,17 @@ function getFilteredOrders() {
       matchesStatus
     );
   });
+
+  const direction = orderSortFilterEl?.value || "newest";
+  const timestamp = order => {
+    const value = order.createdAt || order.created_at || order.created;
+    const parsed = value ? new Date(value).getTime() : 0;
+    return Number.isFinite(parsed) ? parsed : 0;
+  };
+  return filtered.sort((a, b) => direction === "oldest"
+    ? timestamp(a) - timestamp(b)
+    : timestamp(b) - timestamp(a)
+  );
 }
 
 // ================================
@@ -643,8 +655,6 @@ function render() {
 
   adminOrderListEl.innerHTML =
     filteredOrders
-      .slice()
-      .reverse()
       .map(createOrderCard)
       .join("");
 
@@ -713,6 +723,10 @@ if (adminStatusFilterEl) {
     "change",
     render
   );
+}
+
+if (orderSortFilterEl) {
+  orderSortFilterEl.addEventListener("change", render);
 }
 
 if (refreshBtnEl) {
