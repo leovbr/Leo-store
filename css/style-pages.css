@@ -6922,3 +6922,100 @@ body.order-page .order-table-detail a span {
     font-size: 11px !important;
   }
 }
+
+
+/* ORDER HISTORY — FIELD LABELS WITH CONTENT-CENTERED RIGHT COLUMN */
+@media (max-width: 680px) {
+  body.order-page .order-table-row {
+    grid-template-columns: minmax(0,1fr) minmax(max-content,auto) !important;
+    grid-template-areas:
+      "date price"
+      "order status"
+      "phone detail" !important;
+    align-items: center !important;
+    column-gap: 12px !important;
+    row-gap: 12px !important;
+  }
+
+  body.order-page .order-table-row > .order-table-date,
+  body.order-page .order-table-row > .order-table-id,
+  body.order-page .order-table-row > .order-table-phone {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-self: start !important;
+    gap: 4px !important;
+    width: max-content !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  body.order-page .order-table-row > .order-table-price,
+  body.order-page .order-table-row > .order-table-status {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-self: end !important;
+    gap: 4px !important;
+    width: max-content !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    text-align: center !important;
+  }
+
+  body.order-page .order-table-row > .order-table-date::before,
+  body.order-page .order-table-row > .order-table-id::before,
+  body.order-page .order-table-row > .order-table-phone::before,
+  body.order-page .order-table-row > .order-table-price::before,
+  body.order-page .order-table-row > .order-table-status::before {
+    content: attr(data-label) !important;
+    display: block !important;
+    color: #91a0b5 !important;
+    font-size: 10px !important;
+    font-weight: 750 !important;
+    line-height: 1.2 !important;
+    letter-spacing: .045em !important;
+    text-transform: uppercase !important;
+    white-space: nowrap !important;
+  }
+
+  body.order-page .order-table-row > .order-table-price {
+    color: #ffffff !important;
+    font-size: 14px !important;
+    font-weight: 800 !important;
+    white-space: nowrap !important;
+  }
+
+  body.order-page .order-table-row > .order-table-status {
+    align-items: center !important;
+  }
+
+  body.order-page .order-table-row > .order-table-status .order-table-status-badge {
+    align-self: center !important;
+  }
+
+  body.order-page .order-table-row > .order-table-detail {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-self: end !important;
+    align-self: end !important;
+    width: max-content !important;
+    max-width: 100% !important;
+  }
+}
+
+@media (max-width: 360px) {
+  body.order-page .order-table-row {
+    column-gap: 7px !important;
+    row-gap: 10px !important;
+  }
+
+  body.order-page .order-table-row > .order-table-price {
+    font-size: 12px !important;
+  }
+
+  body.order-page .order-table-row > .order-table-row > div::before {
+    font-size: 9px !important;
+  }
+}
