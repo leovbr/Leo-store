@@ -961,6 +961,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     setConfirmText(confirmWhatsapp, fullWhatsapp);
     setConfirmText(confirmGame, selectedProduct.name);
     setConfirmText(confirmAccount, accountDetails);
+    const hasIdAndServer = !isRoblox && Boolean(playerIdInput?.value.trim() && selectedServerValue);
+    confirmAccount?.classList.toggle("is-id-server", hasIdAndServer);
     setConfirmText(confirmProduct, selectedDenomination.amount);
     setConfirmText(confirmQuantity, getQuantity());
     setConfirmText(confirmPayment, selectedPayment.name);
