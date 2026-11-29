@@ -443,7 +443,7 @@ async function handleGetQrisImage(request,env,orderId){
   if(qrUrl.protocol!=="https:"||!["api.sandbox.midtrans.com","api.midtrans.com"].includes(qrUrl.hostname))return json({ok:false,error:"Sumber QRIS tidak valid."},502);
   const auth=btoa(env.MIDTRANS_SERVER_KEY+":");
   let imageResponse;
-  try{imageResponse=await fetch(qrUrl.toString(),{headers:{"Accept":"image/png"}});}
+  try{imageResponse=await fetch(qrUrl.toString(),{headers:{"Accept":"image/png","Authorization":"Basic "+auth}});}
   catch(error){console.error("Midtrans QRIS image fetch failed",String(error?.message||error));return json({ok:false,error:"Gambar QRIS belum dapat dimuat."},502);}
   if(!imageResponse.ok){console.error("Midtrans QRIS image returned",imageResponse.status);return json({ok:false,error:"Gambar QRIS dari Midtrans gagal dimuat."},502);}
   const download=new URL(request.url).searchParams.get("download")==="1";
