@@ -261,6 +261,11 @@ function renderPayment(
       order.payment
     );
 
+  const qrisExpiryMs = order.qrisExpiryTime
+    ? Date.parse(order.qrisExpiryTime)
+    : NaN;
+  const qrisExpired = Number.isFinite(qrisExpiryMs) && Date.now() >= qrisExpiryMs;
+
 
   container.innerHTML = `
 
@@ -364,6 +369,11 @@ function renderPayment(
               <div class="leo-real-qris">
                 <img src="${escapeHTML(order.qrisImageUrl || "")}" alt="Kode QR pembayaran" loading="eager">
               </div>
+              ${
+                qrisExpired
+                  ? '<p class="leo-qris-expired" role="status">QR sudah kedaluwarsa</p>'
+                  : ''
+              }
               <a class="leo-qris-download" href="${escapeHTML(order.qrisDownloadUrl || "")}" download>Download QRIS</a>
             `
             : `
