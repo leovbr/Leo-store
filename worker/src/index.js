@@ -437,8 +437,7 @@ async function handleGetQrisImage(request,env,orderId){
   const order=await env.DB.prepare("SELECT payment_method,status,qris_url,qris_expiry_time FROM orders WHERE id=?").bind(id).first();
   if(!order)return json({ok:false,error:"Pesanan tidak ditemukan."},404);
   if(order.payment_method!=="qris"||!order.qris_url)return json({ok:false,error:"QRIS tidak tersedia untuk pesanan ini."},404);
-  if(order.status!=="Menunggu Pembayaran")return json({ok:false,error:"QRIS tidak lagi aktif untuk pesanan ini."},410);
-  if(order.qris_expiry_time&&Date.now()>=new Date(order.qris_expiry_time).getTime())return json({ok:false,error:"Masa berlaku QRIS sudah berakhir."},410);
+  // Keep the QR image accessible as a historical receipt after expiry or payment status changes.
   let qrUrl;try{qrUrl=new URL(order.qris_url);}catch{return json({ok:false,error:"Alamat QRIS tidak valid."},502);}
   if(qrUrl.protocol!=="https:"||!["api.sandbox.midtrans.com","api.midtrans.com"].includes(qrUrl.hostname))return json({ok:false,error:"Sumber QRIS tidak valid."},502);
   const auth=btoa(env.MIDTRANS_SERVER_KEY+":");
