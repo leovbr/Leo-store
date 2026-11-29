@@ -972,6 +972,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     checkoutConfirmModal.hidden = false;
     checkoutConfirmModal.setAttribute("aria-hidden", "false");
     document.body.classList.add("checkout-confirm-open");
+    const successIcon = checkoutConfirmModal.querySelector(".checkout-confirm-icon");
+    if (successIcon) {
+      successIcon.classList.remove("is-animating");
+      void successIcon.offsetWidth;
+      successIcon.classList.add("is-animating");
+    }
     checkoutConfirmSubmit?.focus();
   }
 
