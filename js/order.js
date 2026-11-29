@@ -1310,6 +1310,12 @@ function getStatusClass(
     case "Menunggu Pembayaran":
       return "waiting";
 
+    case "Kadaluarsa":
+      return "expired";
+
+    case "Dibatalkan":
+      return "cancelled";
+
     default:
       return "waiting";
 
