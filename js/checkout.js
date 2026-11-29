@@ -1001,6 +1001,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       order.midtransToken = result.token || "";
       order.paymentUrl = result.redirectUrl || "";
+      order.qrisUrl = result.qrisUrl || "";
+      order.qrisExpiryTime = result.qrisExpiryTime || null;
+      order.transactionId = result.transactionId || null;
       order.backendStatus = result.status || "Menunggu Pembayaran";
 
       let orders = [];
