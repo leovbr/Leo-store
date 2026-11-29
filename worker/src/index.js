@@ -267,7 +267,7 @@ async function handleCreateOrderUnsafe(request,env){
   }
   // QRIS uses Midtrans Core API so the genuine QR image can be shown on our own payment page.
   // Other payment methods keep the existing Snap checkout flow.
-  const midtransItemName=(String(product.name||"Game")+" - "+String(denomination.amount||denomination.id)).replace(/\\s+/g," ").trim().slice(0,50);
+  const midtransItemName=(String(product.name||"Game")+" - "+String(denomination.amount||denomination.id)).replace(/\s+/g," ").trim().slice(0,50);
   const midtransItemPrice=Number(total);
   if(!Number.isSafeInteger(midtransItemPrice)||midtransItemPrice<1){
     if(promoReserved) await releasePromoUsage(env.DB,orderId,new Date().toISOString());
