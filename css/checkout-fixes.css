@@ -5050,3 +5050,39 @@ body.shop-page #productList .product-info::after{
 @media(prefers-reduced-motion:reduce){
   .checkout-page .checkout-confirm-icon > .checkout-confirm-confetti{display:none!important}
 }
+
+
+/* FINAL HARDENING: force the success SVG and confetti above the badge background. */
+.checkout-page .checkout-confirm-icon{overflow:visible!important}
+.checkout-page .checkout-confirm-icon > svg{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  position:relative!important;z-index:6!important;flex:none!important;
+}
+.checkout-page .checkout-confirm-icon > svg path{
+  display:inline!important;visibility:visible!important;opacity:1!important;
+  fill:none!important;stroke:#fff!important;stroke-width:5.5!important;
+  stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+.checkout-page .checkout-confirm-icon:not(.is-animating) > svg path{
+  stroke-dasharray:none!important;stroke-dashoffset:0!important;
+}
+.checkout-page .checkout-confirm-icon.is-animating > svg path{
+  stroke-dasharray:44!important;stroke-dashoffset:44!important;
+  animation:leoConfirmCheckDrawFix .62s cubic-bezier(.22,.8,.3,1) .18s forwards!important;
+}
+.checkout-page .checkout-confirm-icon > .checkout-confirm-confetti{
+  display:block!important;visibility:visible!important;opacity:1!important;
+}
+.checkout-page .checkout-confirm-icon.is-animating > .checkout-confirm-confetti i{
+  animation:leoLocalCheckConfetti .95s cubic-bezier(.12,.72,.24,1) both!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .checkout-page .checkout-confirm-icon > svg path{
+    animation:none!important;stroke-dasharray:none!important;stroke-dashoffset:0!important;
+  }
+  .checkout-page .checkout-confirm-icon > .checkout-confirm-confetti{display:block!important}
+  .checkout-page .checkout-confirm-icon.is-animating > .checkout-confirm-confetti i{
+    animation:none!important;opacity:1!important;
+    transform:translate(calc(-50% + var(--cx)),calc(-50% + var(--cy)))!important;
+  }
+}
