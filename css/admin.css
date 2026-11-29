@@ -1183,3 +1183,83 @@ body {
 .admin-status-select{appearance:none;-webkit-appearance:none;display:block;width:100%;max-width:100%;min-height:44px;padding:10px 38px 10px 12px;border:1px solid rgba(148,163,184,.25);border-radius:12px;background-color:#101725;color:#edf2ff;font:600 13px/1.4 'Plus Jakarta Sans',system-ui,sans-serif;}
 .admin-status-control{max-width:100%;min-width:0;}
 .leo-shared-select{min-width:0;max-width:100%;}
+
+
+/* ADMIN DASHBOARD — BRIGHTER ORDER DETAILS + SORT FILTER */
+.admin-tools {
+  grid-template-columns: minmax(220px, 1fr) 180px 210px 190px;
+}
+
+.admin-detail .admin-detail-label {
+  color: #a8b5ca !important;
+  font-size: 11px !important;
+  font-weight: 750 !important;
+  letter-spacing: .055em;
+}
+
+.admin-detail .admin-detail-value {
+  color: #edf3ff !important;
+  font-size: 14px !important;
+  font-weight: 650 !important;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.admin-detail .admin-detail-value.order-id-value {
+  color: #b8a7ff !important;
+  font-weight: 750 !important;
+}
+
+.admin-detail .admin-detail-value.price-value {
+  color: #ffffff !important;
+  font-weight: 800 !important;
+}
+
+.admin-order-date {
+  color: #aab6ca !important;
+}
+
+.status-control-label {
+  color: #c2cde0 !important;
+  font-size: 12px !important;
+}
+
+.admin-filter {
+  color: #f0f4ff !important;
+  border-color: rgba(148,163,184,.3) !important;
+  background-color: #111b2a !important;
+  font-weight: 650;
+}
+
+.admin-filter option {
+  color: #f0f4ff;
+  background: #111b2a;
+}
+
+.admin-filter:hover {
+  border-color: rgba(167,139,250,.6) !important;
+}
+
+@media (max-width: 900px) {
+  .admin-tools {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .admin-detail .admin-detail-label {
+    font-size: 10px !important;
+  }
+
+  .admin-detail .admin-detail-value {
+    font-size: 13px !important;
+  }
+
+  .admin-order-date {
+    font-size: 11px !important;
+  }
+
+  .admin-tools {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
