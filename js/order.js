@@ -702,6 +702,10 @@ function renderHistoryPage(
                 Status
               </div>
 
+              <div>
+                Detail
+              </div>
+
             </div>
 
 
