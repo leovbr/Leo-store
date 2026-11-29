@@ -650,64 +650,7 @@ function renderHistoryPage(
     <div class="order-history-page">
 
 
-      <section class="order-lookup-section">
 
-
-        <div class="order-lookup-heading">
-
-          <h1>
-            Cek / Lihat Riwayat Pesanan
-          </h1>
-
-          <p>
-            Lihat detail pembelian kamu menggunakan nomor order.
-          </p>
-
-        </div>
-
-
-        <div class="order-lookup-card">
-
-          <h2>
-            Cari detail pesanan kamu disini
-          </h2>
-
-
-          <div class="order-search-box">
-
-            <input
-              type="text"
-              id="orderSearch"
-              placeholder="Masukkan Nomor Order Kamu (Contoh: LSXXXXX)"
-              autocomplete="off"
-              spellcheck="false"
-            >
-
-
-            <button
-              type="button"
-              id="orderPasteButton"
-              class="order-paste-button"
-              aria-label="Tempel nomor order"
-              title="Tempel"
-            >
-              📋
-            </button>
-
-          </div>
-
-
-          <button
-            type="button"
-            id="orderSearchButton"
-            class="order-search-button"
-          >
-            🔍 Cari Order
-          </button>
-
-        </div>
-
-      </section>
 
 
 
@@ -1181,6 +1124,11 @@ function renderHistoryList(
 
               </div>
 
+              <div class="order-table-detail">
+                <a href="order.html?id=${encodeURIComponent(order.orderId || "")}">
+                  Lihat Detail <span aria-hidden="true">→</span>
+                </a>
+              </div>
 
             </div>
 
