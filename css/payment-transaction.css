@@ -1,0 +1,12 @@
+/* Transaction account details: keep optional nickname compact on mobile. */
+.leo-account-details{min-width:0}
+.leo-account-row{min-width:0}
+.leo-account-row strong{min-width:0}
+.leo-account-row .leo-account-nickname{
+  display:block;
+  max-width:100%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.leo-account-product-caption span{display:none}
