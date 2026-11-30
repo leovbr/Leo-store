@@ -21,10 +21,10 @@ body.order-page{background:#080f1d!important;color:#eef2ff}
 .od-account-details h3{margin:0 0 2px;font-size:15px}
 .od-account-row{display:grid;grid-template-columns:minmax(58px,.55fr) 10px minmax(0,1fr);gap:5px;font-size:12px;line-height:1.45;min-width:0}
 .od-account-row span{color:#9aa9be}.od-account-row strong{overflow-wrap:anywhere;color:#f1f5ff}
-.od-payment-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;border:0;background:#050a13;color:#f1f5ff;border-radius:13px;padding:15px 16px;font:700 14px inherit;text-align:left;cursor:pointer}
+.od-payment-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;border:0;background:#050a13;color:#f1f5ff;border-radius:13px;padding:15px 16px;font-family:inherit;font-size:14px;font-weight:700;text-align:left;cursor:pointer}
 .od-payment-heading .od-chevron{transition:transform .2s}
 .od-payment-heading[aria-expanded="false"] .od-chevron{transform:rotate(-90deg)}
-.od-payment-breakdown{margin-top:10px;padding:17px;border-radius:15px;background:rgba(4,9,18,.72);display:grid;gap:17px}
+.od-payment-breakdown[hidden]{display:none!important}.od-payment-breakdown{margin-top:10px;padding:17px;border-radius:15px;background:rgba(4,9,18,.72);display:grid;gap:17px}
 .od-price-row{display:flex;justify-content:space-between;gap:14px;font-size:13px;color:#dbe4f2}
 .od-price-row span{color:#9eacc0}.od-price-divider{height:1px;background:rgba(148,163,184,.14)}
 .od-total-card{border:1px solid rgba(139,92,246,.65);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px}
