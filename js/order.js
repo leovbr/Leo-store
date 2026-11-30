@@ -399,7 +399,7 @@ function renderOrder(container, order) {
     (order.server ? '<div class="leo-account-row"><span>Server:</span><strong>' + escapeHTML(order.server) + '</strong></div>' : "");
   const purchasedProduct = order.amount || order.denomination || order.productName || "Produk digital";
   const imageMarkup = gameImage
-    ? '<img class="leo-account-image" src="' + escapeHTML(gameImage) + '" alt="' + escapeHTML(gameName) + '" loading="lazy" onerror="this.style.display=\\'none\\'">'
+    ? '<img class="leo-account-image" src="' + escapeHTML(gameImage) + '" alt="' + escapeHTML(gameName) + '" loading="lazy" onerror="this.style.display=\'none\'">'
     : '<div class="leo-account-image leo-account-placeholder">' + escapeHTML(gameName.slice(0, 1).toUpperCase()) + '</div>';
   const billingRows =
     '<div class="leo-billing-row"><span>Produk</span><strong>' + escapeHTML(purchasedProduct) + '</strong></div>' +
