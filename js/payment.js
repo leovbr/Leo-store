@@ -341,9 +341,10 @@ function renderTransactionPage(container, order, alreadyPaid) {
 
   const accountName = order.nickname || order.accountName || order.username || "";
   const accountRows =
-    (accountName ? '<div class="leo-account-row"><span>Nickname</span><strong>' + escapeHTML(accountName) + '</strong></div>' : "") +
+    (accountName ? '<div class="leo-account-row"><span>Username / Nickname</span><strong class="leo-account-nickname" title="' + escapeHTML(accountName) + '">' + escapeHTML(accountName) + '</strong></div>' : "") +
     '<div class="leo-account-row"><span>Player ID</span><strong>' + escapeHTML(order.playerId || "-") + '</strong></div>' +
     (order.server ? '<div class="leo-account-row"><span>Server</span><strong>' + escapeHTML(order.server) + '</strong></div>' : "");
+  const purchasedProduct = order.amount || order.denomination || order.productName || "Produk digital";
 
   const qrisMarkup = isQris && isWaiting
     ? '<section class="leo-payment-qr-section"><div class="leo-section-kicker">PEMBAYARAN QRIS</div><h2>Pindai QRIS untuk membayar</h2><div class="leo-real-qris"><img src="' + escapeHTML(order.qrisImageUrl || order.qrisUrl || "") + '" alt="Kode QR pembayaran Midtrans" loading="eager"></div><p class="leo-qris-countdown" id="qrisCountdown" data-expiry="' + escapeHTML(order.qrisExpiryTime || "") + '" role="timer" aria-live="off"></p>' +
@@ -351,8 +352,9 @@ function renderTransactionPage(container, order, alreadyPaid) {
     : "";
 
   const billingRows =
-    (hasSubtotal ? '<div class="leo-billing-row"><span>Subtotal</span><strong>' + formatPrice(subtotal) + '</strong></div>' : '<div class="leo-billing-row"><span>Subtotal</span><strong>' + formatPrice(total) + '</strong></div>') +
+    '<div class="leo-billing-row"><span>Produk</span><strong>' + escapeHTML(purchasedProduct) + '</strong></div>' +
     '<div class="leo-billing-row"><span>Jumlah</span><strong>' + Number(order.quantity || 1) + 'x</strong></div>' +
+    (hasSubtotal ? '<div class="leo-billing-row"><span>Subtotal</span><strong>' + formatPrice(subtotal) + '</strong></div>' : '<div class="leo-billing-row"><span>Subtotal</span><strong>' + formatPrice(total) + '</strong></div>') +
     (hasFee ? '<div class="leo-billing-divider"></div><div class="leo-billing-row"><span>Biaya pembayaran</span><strong>' + formatPrice(fee) + '</strong></div>' : "");
 
   const paymentStatus = isWaiting ? "MENUNGGU" : isExpired ? "EXPIRED" : isCancelled ? "CANCELLED" : "BERHASIL";
@@ -362,7 +364,7 @@ function renderTransactionPage(container, order, alreadyPaid) {
   container.innerHTML =
     '<div class="leo-transaction-page">' +
       '<section class="leo-transaction-progress"><div class="leo-section-title">Progress Transaksi</div><div class="leo-progress-track">' + progress + '</div><div class="leo-transaction-date">' + escapeHTML(formatPaymentDate(order.createdAt)) + '</div></section>' +
-      '<section class="leo-account-card"><div class="leo-account-product">' + image + '<div class="leo-account-product-caption"><strong>' + escapeHTML(gameName) + '</strong><span>' + escapeHTML(order.amount || order.denomination || "Produk digital") + '</span></div></div><div class="leo-account-details"><h2>Informasi Akun</h2>' + accountRows + '</div></section>' +
+      '<section class="leo-account-card"><div class="leo-account-product">' + image + '<div class="leo-account-product-caption"><strong>' + escapeHTML(gameName) + '</strong></div></div><div class="leo-account-details"><h2>Informasi Akun</h2>' + accountRows + '</div></section>' +
       '<section class="leo-billing-section"><details class="leo-billing-details" open><summary>Rincian Pembayaran</summary><div class="leo-billing-card">' + billingRows + '</div></details>' +
       '<div class="leo-total-card"><strong>Total Pembayaran</strong><div><strong>' + formatPrice(total) + '</strong><button type="button" class="leo-copy-button" data-copy="' + total + '" aria-label="Salin total pembayaran">▢</button></div></div></section>' +
       '<section class="leo-transaction-meta">' +
