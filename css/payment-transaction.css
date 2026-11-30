@@ -9,4 +9,36 @@
   text-overflow:ellipsis;
   white-space:nowrap;
 }
-.leo-account-product-caption span{display:none}
+
+
+/* First-stage order review and payment handoff */
+.payment-page .leo-account-product-caption span{
+  display:block;
+  color:#aab5c8;
+  font-size:11px;
+  line-height:1.4;
+  overflow-wrap:anywhere;
+}
+.payment-page .leo-start-payment{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  width:100%;
+  min-height:54px;
+  padding:14px 18px;
+  border:1px solid rgba(196,165,253,.55);
+  border-radius:15px;
+  background:linear-gradient(105deg,#7137d5,#914de8);
+  color:#fff;
+  font:800 15px/1.3 'Plus Jakarta Sans',Arial,sans-serif;
+  box-shadow:0 10px 26px rgba(124,58,237,.24);
+  cursor:pointer;
+}
+.payment-page .leo-start-payment span{font-size:21px;line-height:1}
+.payment-page .leo-start-payment:focus-visible,
+.payment-page .leo-payment-check:focus-visible,
+.payment-page .leo-back-order:focus-visible{outline:2px solid #ddd6fe;outline-offset:3px}
+.payment-page .leo-payment-stage{display:flex;flex-direction:column;gap:14px;scroll-margin-top:18px}
+.payment-page .leo-payment-stage[hidden],
+.payment-page .leo-start-payment[hidden]{display:none!important}
