@@ -367,7 +367,7 @@ function renderTransactionPage(container, order, alreadyPaid) {
       '<div class="leo-total-card"><strong>Total Pembayaran</strong><div><strong>' + formatPrice(total) + '</strong><button type="button" class="leo-copy-button" data-copy="' + total + '" aria-label="Salin total pembayaran">▢</button></div></div></section>' +
       '<section class="leo-transaction-meta">' +
         '<div class="leo-meta-item"><span>Metode Pembayaran</span><strong>' + escapeHTML(paymentName) + '</strong></div>' +
-        '<div class="leo-meta-item"><span>Nomor Invoice</span><strong class="leo-copy-value">' + escapeHTML(order.orderId || "-") + ' <button type="button" class="leo-copy-button" data-copy="' + escapeHTML(order.orderId || "") + '" aria-label="Salin nomor invoice">▢</button></strong></div>' +
+        '<div class="leo-meta-item"><span>Nomor Pesanan</span><strong class="leo-copy-value">' + escapeHTML(order.orderId || "-") + ' <button type="button" class="leo-copy-button" data-copy="' + escapeHTML(order.orderId || "") + '" aria-label="Salin nomor pesanan">▢</button></strong></div>' +
         '<div class="leo-meta-item"><span>Status Pembayaran</span><strong><span class="leo-status-pill ' + paymentStatusClass + '">' + paymentStatus + '</span></strong></div>' +
         '<div class="leo-meta-item"><span>Status Transaksi</span><strong><span class="leo-status-pill ' + transactionStatusClass + '">' + escapeHTML(status.toUpperCase()) + '</span></strong></div>' +
         '<div class="leo-meta-item leo-message-item"><span>Pesan</span><strong>' + escapeHTML(message) + '</strong></div>' +
