@@ -140,9 +140,9 @@ html body.payment-page #sideMenu:not(.active){
 .payment-page .leo-account-product-caption span{font-size:10px;color:#aab5c8;line-height:1.4}
 .payment-page .leo-account-details{min-width:0;padding:3px 0}
 .payment-page .leo-account-details h2{margin:0 0 12px;font-size:16px;font-weight:800}
-.payment-page .leo-account-row{display:flex;align-items:baseline;gap:10px;min-width:0;margin:0 0 11px;font-size:13px;line-height:1.45}
-.payment-page .leo-account-row span{flex:0 0 auto;color:#aab5c8}
-.payment-page .leo-account-row strong{display:block;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f4f2ff;font-weight:700}
+.payment-page .leo-account-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:baseline;gap:10px;min-width:0;margin:0 0 11px;font-size:13px;line-height:1.45}
+.payment-page .leo-account-row span{min-width:0;color:#aab5c8}
+.payment-page .leo-account-row strong{display:block;min-width:0;overflow:hidden;text-align:right;text-overflow:ellipsis;white-space:nowrap;color:#f4f2ff;font-weight:700}
 .payment-page .leo-billing-section{display:flex;flex-direction:column;gap:14px}
 .payment-page .leo-billing-details{border-radius:15px;overflow:hidden}
 .payment-page .leo-billing-details summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:11px 17px;background:#111a29;color:#f3f4fa;font-size:15px;font-weight:700;cursor:pointer;transition:background .2s ease}
@@ -157,7 +157,7 @@ html body.payment-page #sideMenu:not(.active){
 .payment-page .leo-total-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px;border:1px solid #a78bfa94;border-radius:17px;background:linear-gradient(110deg,#7c3aed1f,#111a29f2)}
 .payment-page .leo-total-card>strong{font-size:14px}
 .payment-page .leo-total-card>div{display:flex;align-items:center;gap:9px;color:#c4a5fd;font-size:18px;font-weight:900;font-variant-numeric:tabular-nums}
-.payment-page .leo-copy-button{display:inline-grid;place-items:center;width:30px;height:30px;border:0;border-radius:8px;background:#a78bfa1f;color:#d8c8ff;font-size:20px;cursor:pointer}
+.payment-page .leo-copy-button{display:inline-flex;align-items:center;justify-content:center;width:auto;min-width:30px;height:30px;padding:0 9px;border:0;border-radius:8px;background:#a78bfa1f;color:#d8c8ff;font-size:12px;font-weight:800;cursor:pointer}
 .payment-page .leo-transaction-meta{display:flex;flex-direction:column;gap:20px;padding:8px 0}
 .payment-page .leo-meta-item{display:flex;flex-direction:column;gap:7px;min-width:0}
 .payment-page .leo-meta-item>span{color:#b4bfd0;font-size:14px}
@@ -312,7 +312,7 @@ document.addEventListener("DOMContentLoaded",function(){
 <script src="js/header-auth.js?v=20261020-auth1" defer></script>
 <script src="js/floating-admin-drag.js?v=20261120-drag1" defer></script>
 
-<script src="js/payment.js?v=20261130-inline-id-memo1"></script>
+<script src="js/payment.js?v=20261130-right-align-copytext1"></script>
 
 <script src="js/supabase-catalog.js?v=20261127-shared-search1"></script>
 <script src="js/site-search.js?v=20261127-navbar-align2"></script>
