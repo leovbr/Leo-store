@@ -188,6 +188,10 @@ async function syncOrderFromBackend(order) {
       paymentId: backendOrder.paymentId || order.paymentId,
       payment: backendOrder.paymentName || order.payment,
       paymentName: backendOrder.paymentName || order.paymentName,
+      transactionId: backendOrder.transactionId || order.transactionId || null,
+      qrisUrl: backendOrder.qrisUrl || order.qrisUrl || order.qrisImageUrl || "",
+      qrisDownloadUrl: backendOrder.qrisDownloadUrl || order.qrisDownloadUrl || "",
+      qrisExpiryTime: backendOrder.qrisExpiryTime || order.qrisExpiryTime || null,
       price: Number(backendOrder.total ?? order.price ?? 0),
       total: Number(backendOrder.total ?? order.total ?? 0),
       createdAt: backendOrder.createdAt || order.createdAt,
@@ -348,278 +352,124 @@ function renderCurrentPage(
    ORDER DETAIL
    ========================================================= */
 
-function renderOrder(
-  container,
-  order
-) {
-
-  const status =
-    order.status ||
-    "Menunggu Pembayaran";
-
-
-  let paymentButton =
-    "";
-
-
-  if (
-    status ===
-    "Menunggu Pembayaran"
-  ) {
-
-    paymentButton = `
-
-      <a
-        href="payment.html?id=${encodeURIComponent(
-          order.orderId
-        )}"
-        class="order-detail-button order-primary-button"
-      >
-        Lanjut Pembayaran
-      </a>
-
-    `;
-
-  }
-
-
-  const gameName =
-    order.gameName ||
-    order.game ||
-    "Game";
-
-
-  const gameImage =
-    getGameImage(
-      order
-    );
-
-
-  const gameVisual =
-    gameImage
-      ? `
-
-        <img
-          src="${escapeHTML(gameImage)}"
-          alt="${escapeHTML(gameName)}"
-          class="order-detail-game-image"
-          onerror="this.style.display='none'"
-        >
-
-      `
-      : "";
-
+function renderOrder(container, order) {
+  const status = String(order.status || "Menunggu Pembayaran");
+  const isExpired = /kadaluarsa|kedaluwarsa|expired/i.test(status);
+  const isCancelled = /dibatalkan|cancelled|canceled/i.test(status);
+  const isDone = status === "Top Up Berhasil";
+  const isProcessing = status === "Pesanan Diproses";
+  const isPaid = status === "Pembayaran Berhasil";
+  const isWaiting = status === "Menunggu Pembayaran";
+  const step = isDone ? 3 : isProcessing ? 2 : (isPaid ? 2 : 1);
+  const gameName = order.gameName || order.game || "Game";
+  const gameImage = getGameImage(order);
+  const payment = order.payment || order.paymentId || "";
+  const paymentName = order.paymentName || getPaymentName(payment);
+  const total = Number(order.total ?? order.price ?? 0);
+  const subtotalRaw = order.subtotal ?? order.subTotal ?? order.productSubtotal;
+  const feeRaw = order.paymentFee ?? order.feeAmount ?? order.adminFee ?? order.fee;
+  const hasBreakdown = subtotalRaw != null || feeRaw != null;
+  const subtotal = Number(subtotalRaw ?? total);
+  const fee = Number(feeRaw ?? 0);
+  const invoice = order.transactionId || order.invoiceNumber || order.invoice || order.orderId;
+  const accountName = order.nickname || order.playerName || order.accountName || order.username || "";
+  const qrisUrlRaw = order.qrisImageUrl || order.qrisUrl || "";
+  const apiBase = PAYMENT_API.replace(/\/$/, "");
+  const qrisUrl = qrisUrlRaw && /^https?:\/\//i.test(qrisUrlRaw) ? qrisUrlRaw : (qrisUrlRaw ? apiBase + (qrisUrlRaw.startsWith("/") ? "" : "/") + qrisUrlRaw : "");
+  const qrisDownloadRaw = order.qrisDownloadUrl || "";
+  const qrisDownload = qrisDownloadRaw && /^https?:\/\//i.test(qrisDownloadRaw) ? qrisDownloadRaw : (qrisDownloadRaw ? apiBase + (qrisDownloadRaw.startsWith("/") ? "" : "/") + qrisDownloadRaw : "");
+  const message = order.message || (isWaiting ? "Menunggu pembayaran. Selesaikan pembayaran sebelum batas waktu." : isExpired ? "Batas waktu pembayaran telah berakhir. Buat pesanan baru jika masih ingin melanjutkan." : isCancelled ? "Transaksi ini telah dibatalkan." : isDone ? "Pesanan berhasil diselesaikan. Terima kasih telah berbelanja di LEOOSTORE.id." : isProcessing ? "Pembayaran berhasil diterima dan pesanan sedang diproses." : isPaid ? "Pembayaran berhasil diterima. Pesanan menunggu proses selanjutnya." : "Status transaksi diperbarui otomatis dari sistem.");
+  const statusClass = isDone || isPaid ? "is-success" : isExpired || isCancelled ? "is-danger" : "is-waiting";
+  const stepLabels = ["Pesanan", "Pembayaran", "Diproses", "Selesai"];
+  const stepIcons = ["▣", "◇", "▦", "✓"];
+  const progressMarkup = stepLabels.map((label, index) => {
+    const active = index < step;
+    const current = index === step && !isDone;
+    return '<div class="od-step ' + (active ? "is-done " : "") + (current ? "is-current" : "") + '"><span class="od-step-icon">' + stepIcons[index] + '</span><span>' + label + '</span></div>';
+  }).join("");
+  const progressWidth = Math.round((step / 3) * 100);
+  const playerRows = [
+    accountName ? '<div class="od-account-row"><span>Nickname</span><b>:</b><strong>' + escapeHTML(accountName) + '</strong></div>' : "",
+    '<div class="od-account-row"><span>Player ID</span><b>:</b><strong>' + escapeHTML(order.playerId || "-") + '</strong></div>',
+    order.server ? '<div class="od-account-row"><span>Server</span><b>:</b><strong>' + escapeHTML(order.server) + '</strong></div>' : ""
+  ].filter(Boolean).join("");
+  const imageMarkup = gameImage ? '<img src="' + escapeHTML(gameImage) + '" alt="' + escapeHTML(gameName) + '" onerror="this.style.display=\'none\'">' : '<div style="aspect-ratio:1;display:grid;place-items:center;color:#a78bfa;font-size:34px">🎮</div>';
+  const qrisMarkup = payment.toLowerCase() === "qris" && isWaiting ? (
+    qrisUrl
+      ? '<section class="od-qris-card"><h2 class="od-section-title">Pembayaran QRIS</h2><p class="od-empty-note">Pindai kode QR menggunakan aplikasi pembayaran yang mendukung QRIS.</p><a class="od-qris-image" href="' + escapeHTML(qrisUrl) + '" target="_blank" rel="noopener"><img src="' + escapeHTML(qrisUrl) + '" alt="QRIS pembayaran ' + escapeHTML(order.orderId) + '"></a><div id="od-qris-countdown" class="od-empty-note" data-expiry="' + escapeHTML(order.qrisExpiryTime || "") + '"></div><div class="od-qris-actions">' + (qrisDownload ? '<a class="od-action-link" href="' + escapeHTML(qrisDownload) + '" download>Unduh QRIS</a>' : '<a class="od-action-link" href="' + escapeHTML(qrisUrl) + '" target="_blank" rel="noopener">Buka QRIS</a>') + '</div></section>'
+      : '<section class="od-qris-card"><h2 class="od-section-title">Pembayaran QRIS</h2><p class="od-empty-note">QRIS tersedia melalui halaman pembayaran.</p><a class="od-action-link" href="payment.html?id=' + encodeURIComponent(order.orderId) + '">Buka Halaman Pembayaran</a></section>'
+  ) : "";
+  const payAction = isWaiting ? '<a href="payment.html?id=' + encodeURIComponent(order.orderId) + '" class="od-action-link">Lanjut Pembayaran</a>' : "";
+  const reviewArea = '<div id="orderReviewArea"></div>';
 
   container.innerHTML = `
-
     <div class="order-detail-page">
-
-      <div class="order-detail-card">
-
-
-        <div class="order-detail-header">
-
-          <span class="order-detail-label">
-            Order ID
-          </span>
-
-          <h1>
-            ${escapeHTML(
-              order.orderId
-            )}
-          </h1>
-
-          <span class="order-detail-date">
-            ${escapeHTML(
-              formatDate(
-                order.createdAt
-              )
-            )}
-          </span>
-
-        </div>
-
-
-        <div class="order-detail-divider"></div>
-
-
-        <div class="order-detail-game">
-
-          ${gameVisual}
-
-          <div>
-
-            <span>
-              Game
-            </span>
-
-            <strong>
-              ${escapeHTML(
-                gameName
-              )}
-            </strong>
-
+      <div class="order-detail-redesign">
+        <section class="od-progress-card">
+          <h2 class="od-section-title">Progress Transaksi</h2>
+          <div class="od-progress">${progressMarkup}</div>
+          <div class="od-progress-line"><div class="od-progress-fill" style="width:${progressWidth}%"></div></div>
+          ${(isExpired || isCancelled) ? '<div class="od-message">' + escapeHTML(status) + '</div>' : ''}
+        </section>
+        <div class="od-date">${escapeHTML(formatDate(order.createdAt))}</div>
+        <section class="od-account-card">
+          <div class="od-product-visual">${imageMarkup}<div class="od-product-caption">${escapeHTML(gameName)}<small>${escapeHTML(order.amount || order.denomination || "Detail produk")}</small></div></div>
+          <div class="od-account-details"><h3>Informasi Akun</h3>${playerRows}<div class="od-account-row"><span>Produk</span><b>:</b><strong>${escapeHTML(order.amount || order.denomination || "-")}</strong></div><div class="od-account-row"><span>Jumlah</span><b>:</b><strong>${Number(order.quantity || 1)}x</strong></div></div>
+        </section>
+        <section class="od-payment-card">
+          <button class="od-payment-heading" id="odPaymentToggle" type="button" aria-expanded="true" aria-controls="odPaymentBreakdown"><span>Rincian Pembayaran</span><span class="od-chevron">⌄</span></button>
+          <div class="od-payment-breakdown" id="odPaymentBreakdown">
+            ${hasBreakdown ? '<div class="od-price-row"><span>Harga</span><strong>' + formatPrice(subtotal) + '</strong></div><div class="od-price-row"><span>Jumlah</span><strong>' + Number(order.quantity || 1) + 'x</strong></div><div class="od-price-divider"></div><div class="od-price-row"><strong>Subtotal</strong><strong>' + formatPrice(subtotal * Number(order.quantity || 1)) + '</strong></div><div class="od-price-row"><span>Biaya pembayaran</span><strong>' + formatPrice(fee) + '</strong></div>' : '<div class="od-price-row"><span>Produk</span><strong>' + escapeHTML(order.amount || order.denomination || gameName) + '</strong></div><div class="od-price-row"><span>Jumlah</span><strong>' + Number(order.quantity || 1) + 'x</strong></div><div class="od-price-divider"></div><div class="od-price-row"><strong>Total pesanan</strong><strong>' + formatPrice(total) + '</strong></div>'}
           </div>
-
-        </div>
-
-
-        <div class="order-detail-info">
-
-
-          <div class="order-detail-info-item">
-
-            <span>
-              Player ID
-            </span>
-
-            <strong>
-              ${escapeHTML(
-                order.playerId || "-"
-              )}
-            </strong>
-
+        </section>
+        <section class="od-total-card"><strong>Total Pembayaran</strong><div class="od-total-value"><span>${formatPrice(total)}</span><button type="button" class="od-copy" data-copy="${total}" aria-label="Salin total pembayaran">▢</button></div></section>
+        <section class="od-meta-card">
+          <div class="od-meta-list">
+            <div class="od-meta-item"><span class="od-meta-label">Metode Pembayaran</span><strong class="od-meta-value">${escapeHTML(paymentName)}</strong></div>
+            <div class="od-meta-item"><span class="od-meta-label">Nomor Invoice</span><div class="od-meta-value" style="display:flex;align-items:center;gap:8px">${escapeHTML(invoice)}<button type="button" class="od-copy" data-copy="${escapeHTML(invoice)}" aria-label="Salin nomor invoice">▢</button></div></div>
+            <div class="od-meta-item"><span class="od-meta-label">Status Pembayaran</span><strong class="od-status ${statusClass}">${escapeHTML(status)}</strong></div>
+            <div class="od-meta-item"><span class="od-meta-label">Status Transaksi</span><strong class="od-status ${statusClass}">${isDone ? "SELESAI" : isCancelled ? "DIBATALKAN" : isExpired ? "EXPIRED" : isProcessing ? "DIPROSES" : isPaid ? "PEMBAYARAN BERHASIL" : "MENUNGGU"}</strong></div>
+            <div class="od-meta-item"><span class="od-meta-label">Pesan</span><strong class="od-meta-value">${escapeHTML(message)}</strong></div>
           </div>
-
-
-          ${
-            order.server
-              ? `
-
-                <div class="order-detail-info-item">
-
-                  <span>
-                    Server
-                  </span>
-
-                  <strong>
-                    ${escapeHTML(
-                      order.server
-                    )}
-                  </strong>
-
-                </div>
-
-              `
-              : ""
-          }
-
-
-          <div class="order-detail-info-item">
-
-            <span>
-              Produk
-            </span>
-
-            <strong>
-              ${escapeHTML(
-                order.amount || "-"
-              )}
-            </strong>
-
-          </div>
-
-
-          <div class="order-detail-info-item">
-
-            <span>
-              Jumlah
-            </span>
-
-            <strong>
-              ${Number(
-                order.quantity || 1
-              )}
-            </strong>
-
-          </div>
-
-
-          <div class="order-detail-info-item">
-
-            <span>
-              Pembayaran
-            </span>
-
-            <strong>
-              ${escapeHTML(
-                order.paymentName ||
-                getPaymentName(
-                  order.payment
-                )
-              )}
-            </strong>
-
-          </div>
-
-
-          <div class="order-detail-info-item total">
-
-            <span>
-              Total
-            </span>
-
-            <strong>
-              ${formatPrice(
-                order.price
-              )}
-            </strong>
-
-          </div>
-
-
-        </div>
-
-
-        <div class="order-detail-divider"></div>
-
-
-        <div class="order-detail-status">
-
-          <span>
-            Status Pesanan
-          </span>
-
-          <strong
-            class="${getStatusClass(status)}"
-          >
-            ${escapeHTML(
-              status
-            )}
-          </strong>
-
-        </div>
-
-        <div id="orderReviewArea"></div>
-
-        <div class="order-detail-actions">
-
-          ${paymentButton}
-
-
-          <a
-            href="order.html"
-            class="order-detail-button order-secondary-button"
-          >
-            ← Riwayat Pesanan
-          </a>
-
-
-          <a
-            href="shop.html"
-            class="order-detail-button order-secondary-button"
-          >
-            Top Up Lagi
-          </a>
-
-        </div>
-
-
+        </section>
+        ${qrisMarkup}
+        ${reviewArea}
+        <div class="od-actions">${payAction}<a href="order.html" class="od-action-link secondary">← Riwayat Pesanan</a><a href="shop.html" class="od-action-link secondary">Top Up Lagi</a></div>
       </div>
-
     </div>
-
   `;
+
+  const toggle = container.querySelector("#odPaymentToggle");
+  const breakdown = container.querySelector("#odPaymentBreakdown");
+  toggle?.addEventListener("click", () => {
+    const expanded = toggle.getAttribute("aria-expanded") === "true";
+    toggle.setAttribute("aria-expanded", String(!expanded));
+    breakdown.hidden = expanded;
+  });
+  container.querySelectorAll("[data-copy]").forEach(button => {
+    button.addEventListener("click", async () => {
+      const value = button.getAttribute("data-copy") || "";
+      try {
+        await navigator.clipboard.writeText(value);
+        button.textContent = "✓";
+        setTimeout(() => { button.textContent = "▢"; }, 1300);
+      } catch (_) {
+        button.textContent = "Salin manual";
+      }
+    });
+  });
+  const countdown = container.querySelector("#od-qris-countdown");
+  if (countdown?.dataset.expiry) {
+    const expiry = Date.parse(countdown.dataset.expiry);
+    const update = () => {
+      if (!Number.isFinite(expiry)) return;
+      const remaining = expiry - Date.now();
+      countdown.textContent = remaining <= 0 ? "QRIS mungkin sudah kedaluwarsa. Periksa status pembayaran." : "Sisa waktu pembayaran: " + Math.floor(remaining / 60000) + ":" + String(Math.floor((remaining % 60000) / 1000)).padStart(2, "0");
+    };
+    update();
+    const timer = setInterval(update, 1000);
+    window.addEventListener("pagehide", () => clearInterval(timer), { once: true });
+  }
   if (window.LEOOrderReview) window.LEOOrderReview(order);
 }
 
