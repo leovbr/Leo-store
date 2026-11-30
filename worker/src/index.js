@@ -54,7 +54,7 @@ async function sha512Hex(value){const d=await crypto.subtle.digest("SHA-512",new
 
 async function verifyNotification(body,key){if(!key||!body?.signature_key)return false;const raw=String(body.order_id||"")+String(body.status_code||"")+String(body.gross_amount||"")+key;return (await sha512Hex(raw))===String(body.signature_key).toLowerCase();}
 
-async function ensureOrderTable(db){await db.prepare("CREATE TABLE IF NOT EXISTS orders (id TEXT PRIMARY KEY, customer_name TEXT, customer_email TEXT, customer_whatsapp TEXT, product_id TEXT NOT NULL, product_name TEXT NOT NULL, denomination_id TEXT NOT NULL, denomination_name TEXT NOT NULL, player_id TEXT, server_id TEXT, payment_method TEXT NOT NULL, subtotal INTEGER NOT NULL, fee INTEGER NOT NULL, discount INTEGER NOT NULL, total INTEGER NOT NULL, status TEXT NOT NULL, midtrans_transaction_id TEXT, midtrans_status TEXT, snap_token TEXT, snap_redirect_url TEXT, qris_url TEXT, qris_expiry_time TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)").run();await db.prepare("ALTER TABLE orders ADD COLUMN qris_url TEXT").run().catch(()=>{});await db.prepare("ALTER TABLE orders ADD COLUMN qris_expiry_time TEXT").run().catch(()=>{});}
+async function ensureOrderTable(db){await db.prepare("CREATE TABLE IF NOT EXISTS orders (id TEXT PRIMARY KEY, customer_name TEXT, customer_email TEXT, customer_whatsapp TEXT, product_id TEXT NOT NULL, product_name TEXT NOT NULL, denomination_id TEXT NOT NULL, denomination_name TEXT NOT NULL, player_id TEXT, server_id TEXT, payment_method TEXT NOT NULL, subtotal INTEGER NOT NULL, fee INTEGER NOT NULL, discount INTEGER NOT NULL, total INTEGER NOT NULL, status TEXT NOT NULL, midtrans_transaction_id TEXT, midtrans_status TEXT, snap_token TEXT, snap_redirect_url TEXT, qris_url TEXT, qris_expiry_time TEXT, payment_data TEXT, payment_expiry_time TEXT, payment_redirect_url TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)").run();await db.prepare("ALTER TABLE orders ADD COLUMN qris_url TEXT").run().catch(()=>{});await db.prepare("ALTER TABLE orders ADD COLUMN qris_expiry_time TEXT").run().catch(()=>{});await db.prepare("ALTER TABLE orders ADD COLUMN payment_data TEXT").run().catch(()=>{});await db.prepare("ALTER TABLE orders ADD COLUMN payment_expiry_time TEXT").run().catch(()=>{});await db.prepare("ALTER TABLE orders ADD COLUMN payment_redirect_url TEXT").run().catch(()=>{});}
 async function ensureOrderReviewTable(db){
   await db.prepare("CREATE TABLE IF NOT EXISTS order_reviews (order_id TEXT PRIMARY KEY REFERENCES orders(id) ON DELETE CASCADE, rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 5), comment TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL, CHECK(length(comment)<=1000))").run();
   await db.prepare("ALTER TABLE order_reviews ADD COLUMN reviewer_id INTEGER").run().catch(()=>{});
@@ -189,6 +189,31 @@ async function notifyOrderEmail(env,order,type){
   catch(error){console.error("Order email failed; order processing continues",type,String(error?.message||error));}
 }
 
+function midtransExpiryIso(value){
+  if(!value)return null;
+  const raw=String(value).trim();
+  if(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(raw))return raw.replace(" ","T")+"+07:00";
+  const parsed=new Date(raw);
+  return Number.isFinite(parsed.getTime())?parsed.toISOString():null;
+}
+function getCoreApiPaymentConfig(paymentId){
+  const banks={"bca-va":"bca","bri-va":"bri","bni-va":"bni","permata-va":"permata","cimb-va":"cimb"};
+  if(["qris","gopay","shopeepay"].includes(paymentId))return {kind:paymentId};
+  if(banks[paymentId])return {kind:"bank_transfer",bank:banks[paymentId]};
+  if(paymentId==="mandiri-va")return {kind:"echannel"};
+  return null;
+}
+function extractCorePaymentData(paymentId,response){
+  const actions=Array.isArray(response?.actions)?response.actions:[];
+  const actionUrl=name=>{
+    const value=actions.find(item=>item?.name===name)?.url;
+    if(typeof value!=="string")return null;
+    try{const url=new URL(value);return url.protocol==="https:"?url.toString():null;}catch{return null;}
+  };
+  const vaNumbers=Array.isArray(response?.va_numbers)?response.va_numbers.map(item=>({bank:String(item?.bank||""),vaNumber:String(item?.va_number||"")})).filter(item=>item.vaNumber):[];
+  return {data:{bank:paymentId.endsWith("-va")?paymentId.replace("-va","").toUpperCase():null,vaNumbers,billKey:response?.bill_key?String(response.bill_key):null,billerCode:response?.biller_code?String(response.biller_code):null,qrUrl:paymentId==="qris"?actionUrl("generate-qr-code"):null,redirectUrl:["gopay","shopeepay"].includes(paymentId)?actionUrl("deeplink-redirect"):null},expiry:midtransExpiryIso(response?.expiry_time)};
+}
+
 async function handleCreateOrderUnsafe(request,env){
   console.log("POST /api/orders received",{contentType:request.headers.get("Content-Type")||"",origin:request.headers.get("Origin")||""});
   if(!env.DB||!env.MIDTRANS_SERVER_KEY)return json({ok:false,error:"Payment backend belum dikonfigurasi."},503);
@@ -265,71 +290,45 @@ async function handleCreateOrderUnsafe(request,env){
     }
     if(!promoReserved)return json({ok:false,error:"Kuota promo habis atau batas penggunaan per pelanggan tercapai."},400);
   }
-  // QRIS uses Midtrans Core API so the genuine QR image can be shown on our own payment page.
-  // Other payment methods keep the existing Snap checkout flow.
+  // Core API is used for QRIS, GoPay, ShopeePay and supported VA banks.
+  // DANA stays on Snap; OVO Core API needs the customer's registered OVO phone number.
   const midtransItemName=(String(product.name||"Game")+" - "+String(denomination.amount||denomination.id)).replace(/\s+/g," ").trim().slice(0,50);
   const midtransItemPrice=Number(total);
-  if(!Number.isSafeInteger(midtransItemPrice)||midtransItemPrice<1){
-    if(promoReserved) await releasePromoUsage(env.DB,orderId,new Date().toISOString());
-    return json({ok:false,error:"Total pembayaran tidak valid.",stage:"midtrans-amount"},400);
-  }
+  if(!Number.isSafeInteger(midtransItemPrice)||midtransItemPrice<1){if(promoReserved)await releasePromoUsage(env.DB,orderId,new Date().toISOString());return json({ok:false,error:"Total pembayaran tidak valid.",stage:"midtrans-amount"},400);}
   const itemDetails=[{id:String(denomination.id).slice(0,50),price:midtransItemPrice,quantity:1,name:midtransItemName}];
   const midtransGrossAmount=itemDetails.reduce((sum,item)=>sum+(item.price*item.quantity),0);
-  let response,midtrans={},token=null,redirectUrl=null,qrisUrl=null,qrisExpiryTime=null;
+  let response,midtrans={},token=null,redirectUrl=null,qrisUrl=null,qrisExpiryTime=null,paymentData=null,paymentExpiryTime=null,paymentRedirectUrl=null;
   try{
     const auth=btoa(env.MIDTRANS_SERVER_KEY+":");
-    if(paymentId==="qris"){
-      const corePayload={
-        payment_type:"qris",
-        transaction_details:{order_id:orderId,gross_amount:midtransGrossAmount},
-        item_details:itemDetails,
-        custom_expiry:{expiry_duration:15,unit:"minute"},
-        custom_field1:product.id,
-        custom_field2:denomination.id,
-        custom_field3:paymentId
-      };
-      if(email||whatsapp)corePayload.customer_details={email:email||undefined,phone:whatsapp||undefined};
-      response=await fetch("https://api.sandbox.midtrans.com/v2/charge",{
-        method:"POST",
-        headers:{"Accept":"application/json","Content-Type":"application/json","Authorization":"Basic "+auth},
-        body:JSON.stringify(corePayload)
-      });
+    const coreConfig=getCoreApiPaymentConfig(paymentId);
+    if(coreConfig){
+      const payload={payment_type:coreConfig.kind,transaction_details:{order_id:orderId,gross_amount:midtransGrossAmount},item_details:itemDetails,custom_field1:product.id,custom_field2:denomination.id,custom_field3:paymentId};
+      if(email||whatsapp)payload.customer_details={email:email||undefined,phone:whatsapp||undefined};
+      if(["qris","gopay","shopeepay"].includes(paymentId))payload.custom_expiry={expiry_duration:60,unit:"minute"};
+      if(paymentId==="gopay")payload.gopay={enable_callback:true,callback_url:"https://leovbr.github.io/Leo-store/order.html?id="+encodeURIComponent(orderId)};
+      if(paymentId==="shopeepay")payload.shopeepay={callback_url:"https://leovbr.github.io/Leo-store/order.html?id="+encodeURIComponent(orderId)};
+      if(coreConfig.kind==="bank_transfer")payload.bank_transfer={bank:coreConfig.bank};
+      if(coreConfig.kind==="echannel")payload.echannel={bill_info1:"Payment",bill_info2:"LEOOSTORE"};
+      response=await fetch("https://api.sandbox.midtrans.com/v2/charge",{method:"POST",headers:{"Accept":"application/json","Content-Type":"application/json","Authorization":"Basic "+auth},body:JSON.stringify(payload)});
       midtrans=await response.json().catch(()=>({}));
-      const qrAction=Array.isArray(midtrans.actions)?midtrans.actions.find(action=>action?.name==="generate-qr-code"):null;
-      qrisUrl=typeof qrAction?.url==="string"?qrAction.url:null;
-      qrisExpiryTime=midtrans.expiry_time||null;
-      if(qrisExpiryTime&&/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(String(qrisExpiryTime)))qrisExpiryTime=String(qrisExpiryTime).replace(" ","T")+"+07:00";
-      if(!qrisExpiryTime&&midtrans.transaction_time){
-        const transactionTime=new Date(String(midtrans.transaction_time).replace(" ","T")+"+07:00");
-        if(Number.isFinite(transactionTime.getTime()))qrisExpiryTime=new Date(transactionTime.getTime()+15*60*1000).toISOString();
-      }
-      if(!response.ok||!midtrans.transaction_id||!qrisUrl){
-        console.error("Midtrans QRIS charge failed",response.status,midtrans);
-        if(promoReserved)await releasePromoUsage(env.DB,orderId,new Date().toISOString());
-        return json({ok:false,error:"Gagal membuat QRIS dari Midtrans.",stage:"midtrans-qris",midtransStatus:response.status},502);
-      }
+      if(!response.ok||!midtrans.transaction_id){console.error("Midtrans Core API charge failed",paymentId,response.status,midtrans);if(promoReserved)await releasePromoUsage(env.DB,orderId,new Date().toISOString());return json({ok:false,error:"Gagal membuat pembayaran melalui Midtrans.",stage:"midtrans-core-"+paymentId,midtransStatus:response.status},502);}
+      const extracted=extractCorePaymentData(paymentId,midtrans);paymentData=extracted.data;paymentExpiryTime=extracted.expiry;paymentRedirectUrl=paymentData.redirectUrl;
+      if(paymentId==="qris"){qrisUrl=paymentData.qrUrl;qrisExpiryTime=paymentExpiryTime;if(!qrisUrl){if(promoReserved)await releasePromoUsage(env.DB,orderId,new Date().toISOString());return json({ok:false,error:"Midtrans belum mengembalikan gambar QRIS.",stage:"midtrans-qris-response"},502);}}
+      if(["gopay","shopeepay"].includes(paymentId)&&!paymentRedirectUrl){if(promoReserved)await releasePromoUsage(env.DB,orderId,new Date().toISOString());return json({ok:false,error:"Tautan aplikasi pembayaran belum tersedia dari Midtrans.",stage:"midtrans-ewallet-response"},502);}
+      if(paymentId.endsWith("-va")&&paymentId!=="mandiri-va"&&!paymentData.vaNumbers.length){if(promoReserved)await releasePromoUsage(env.DB,orderId,new Date().toISOString());return json({ok:false,error:"Nomor Virtual Account belum dikembalikan Midtrans.",stage:"midtrans-va-response"},502);}
+      if(paymentId==="mandiri-va"&&(!paymentData.billKey||!paymentData.billerCode)){if(promoReserved)await releasePromoUsage(env.DB,orderId,new Date().toISOString());return json({ok:false,error:"Kode pembayaran Mandiri belum dikembalikan Midtrans.",stage:"midtrans-mandiri-response"},502);}
     }else{
-      const snapPaymentMap={dana:"dana",ovo:"ovo",gopay:"gopay",shopeepay:"shopeepay","bca-va":"bca_va","bri-va":"bri_va","bni-va":"bni_va","mandiri-va":"echannel","permata-va":"permata_va","cimb-va":"cimb_va","danamon-va":"danamon_va","btn-va":"other_va"};
-      const snapPayment=snapPaymentMap[paymentId]||paymentId;
-      const snapPayload={transaction_details:{order_id:orderId,gross_amount:midtransGrossAmount},item_details:itemDetails,enabled_payments:[snapPayment],callbacks:{finish:"https://leovbr.github.io/Leo-store/order.html?id="+encodeURIComponent(orderId)},custom_field1:product.id,custom_field2:denomination.id,custom_field3:paymentId};
+      const snapMap={dana:"dana",ovo:"ovo","danamon-va":"danamon_va","btn-va":"other_va"};
+      const snapPayload={transaction_details:{order_id:orderId,gross_amount:midtransGrossAmount},item_details:itemDetails,enabled_payments:[snapMap[paymentId]||paymentId],callbacks:{finish:"https://leovbr.github.io/Leo-store/order.html?id="+encodeURIComponent(orderId)},custom_field1:product.id,custom_field2:denomination.id,custom_field3:paymentId};
       if(email||whatsapp)snapPayload.customer_details={email:email||undefined,phone:whatsapp||undefined};
       response=await fetch(MIDTRANS_SANDBOX_URL,{method:"POST",headers:{"Accept":"application/json","Content-Type":"application/json","Authorization":"Basic "+auth},body:JSON.stringify(snapPayload)});
       midtrans=await response.json().catch(()=>({}));
-      if(!response.ok||!midtrans.token){
-        console.error("Midtrans Snap create transaction failed",response.status,midtrans);
-        if(promoReserved)await releasePromoUsage(env.DB,orderId,new Date().toISOString());
-        return json({ok:false,error:"Gagal membuat transaksi pembayaran.",stage:"midtrans-response",midtransStatus:response.status},502);
-      }
-      token=midtrans.token;
-      redirectUrl=midtrans.redirect_url||null;
+      if(!response.ok||!midtrans.token){console.error("Midtrans Snap create transaction failed",response.status,midtrans);if(promoReserved)await releasePromoUsage(env.DB,orderId,new Date().toISOString());return json({ok:false,error:"Gagal membuat transaksi pembayaran.",stage:"midtrans-snap-response",midtransStatus:response.status},502);}
+      token=midtrans.token;redirectUrl=midtrans.redirect_url||null;
     }
-  }catch(error){
-    console.error("Midtrans create transaction exception",error);
-    if(promoReserved)await releasePromoUsage(env.DB,orderId,new Date().toISOString());
-    return json({ok:false,error:"Tidak dapat terhubung ke Midtrans.",stage:"midtrans-fetch"},502);
-  }
+  }catch(error){console.error("Midtrans create transaction exception",error);if(promoReserved)await releasePromoUsage(env.DB,orderId,new Date().toISOString());return json({ok:false,error:"Tidak dapat terhubung ke Midtrans.",stage:"midtrans-fetch"},502);}
   try{
-    const orderInsert=env.DB.prepare("INSERT INTO orders (id,customer_name,customer_email,customer_whatsapp,product_id,product_name,denomination_id,denomination_name,player_id,server_id,payment_method,subtotal,fee,discount,total,status,snap_token,snap_redirect_url,midtrans_transaction_id,qris_url,qris_expiry_time,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(orderId,String(body.customerName||"").trim().slice(0,160)||"Customer",email||null,whatsapp||null,product.id,product.name,denomination.id,denomination.amount,playerId||null,server||null,paymentId,subtotal,fee,promoDiscount,total,"Menunggu Pembayaran",token,redirectUrl,midtrans.transaction_id||null,qrisUrl,qrisExpiryTime,now,now);
+    const orderInsert=env.DB.prepare("INSERT INTO orders (id,customer_name,customer_email,customer_whatsapp,product_id,product_name,denomination_id,denomination_name,player_id,server_id,payment_method,subtotal,fee,discount,total,status,snap_token,snap_redirect_url,midtrans_transaction_id,qris_url,qris_expiry_time,payment_data,payment_expiry_time,payment_redirect_url,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(orderId,String(body.customerName||"").trim().slice(0,160)||"Customer",email||null,whatsapp||null,product.id,product.name,denomination.id,denomination.amount,playerId||null,server||null,paymentId,subtotal,fee,promoDiscount,total,"Menunggu Pembayaran",token,redirectUrl,midtrans.transaction_id||null,qrisUrl,qrisExpiryTime,paymentData?JSON.stringify(paymentData):null,paymentExpiryTime,paymentRedirectUrl,now,now);
     if(isRobloxOrder){const expiresAt=new Date(Date.now()+2*60*60*1000).toISOString();const credentialInsert=env.DB.prepare("INSERT INTO roblox_order_credentials (order_id,iv,ciphertext,expires_at,created_at) VALUES (?,?,?,?,?)").bind(orderId,robloxEncrypted.iv,robloxEncrypted.ciphertext,expiresAt,now);await env.DB.batch([orderInsert,credentialInsert]);}
     else await orderInsert.run();
   }catch(error){
@@ -338,7 +337,7 @@ async function handleCreateOrderUnsafe(request,env){
     return json({ok:false,error:"Gagal menyimpan pesanan ke database.",stage:"d1-insert"},500);
   }
   await notifyOrderEmail(env,{id:orderId,customer_name:String(body.customerName||"").trim().slice(0,160)||"Customer",customer_email:email,customer_whatsapp:whatsapp,product_name:product.name,denomination_name:denomination.amount,total,status:"Menunggu Pembayaran"},"created");
-  return json({ok:true,orderId,token,redirectUrl,total,status:"Menunggu Pembayaran",transactionId:midtrans.transaction_id||null,qrisExpiryTime,qrisUrl:qrisUrl?("/api/orders/"+encodeURIComponent(orderId)+"/qris"):null});
+  return json({ok:true,orderId,token,redirectUrl,total,status:"Menunggu Pembayaran",transactionId:midtrans.transaction_id||null,qrisExpiryTime,qrisUrl:qrisUrl?("/api/orders/"+encodeURIComponent(orderId)+"/qris"):null,paymentData,paymentExpiryTime,paymentRedirectUrl});
 
 }
 async function handleCreateOrder(request,env){try{return await handleCreateOrderUnsafe(request,env);}catch(error){console.error("Create order unhandled exception",error);return json({ok:false,error:"Terjadi kesalahan saat membuat pesanan.",stage:"create-order-exception",message:String(error?.message||error)},500);}}
@@ -454,7 +453,7 @@ async function handleGetQrisImage(request,env,orderId){
     "cache-control":"no-store"
   }});
 }
-async function handleGetOrder(env,orderId){if(!env.DB)return json({ok:false,error:"Database belum dikonfigurasi."},503);const id=normalizeOrderId(orderId);if(!id)return json({ok:false,error:"Order ID tidak valid."},400);await ensureOrderTable(env.DB);await ensureOrderReviewTable(env.DB);const order=await env.DB.prepare("SELECT id AS orderId,product_id AS productId,product_name AS productName,denomination_id AS denominationId,denomination_name AS denomination,player_id AS playerId,server_id AS server,payment_method AS paymentId,subtotal,fee,discount,total,status,midtrans_transaction_id AS transactionId,midtrans_status AS rawStatus,snap_token AS token,snap_redirect_url AS redirectUrl,qris_expiry_time AS qrisExpiryTime,qris_url AS qrisImageUrl,customer_email AS email,customer_whatsapp AS whatsapp,created_at AS createdAt,updated_at AS updatedAt FROM orders WHERE id=?").bind(id).first();if(!order)return json({ok:false,error:"Order tidak ditemukan."},404);try{const catalog=await getLiveCatalog();for(const game of catalog.values()){if(game.denominations.some(item=>String(item.id)===String(order.denominationId||order.productId))){order.gameImage=game.image||game.icon||"";order.gameName=game.name||order.productName;break;}}}catch(error){console.warn("Order game image lookup skipped",String(error?.message||error));}if(order.paymentId==="qris"){order.qrisUrl="/api/orders/"+encodeURIComponent(id)+"/qris";order.qrisDownloadUrl=order.qrisUrl+"?download=1";}order.review=await env.DB.prepare("SELECT rating,comment,created_at AS createdAt FROM order_reviews WHERE order_id=?").bind(id).first()||null;return json({ok:true,order,reviewEnabled:true});}
+async function handleGetOrder(env,orderId){if(!env.DB)return json({ok:false,error:"Database belum dikonfigurasi."},503);const id=normalizeOrderId(orderId);if(!id)return json({ok:false,error:"Order ID tidak valid."},400);await ensureOrderTable(env.DB);await ensureOrderReviewTable(env.DB);const order=await env.DB.prepare("SELECT id AS orderId,product_id AS productId,product_name AS productName,denomination_id AS denominationId,denomination_name AS denomination,player_id AS playerId,server_id AS server,payment_method AS paymentId,subtotal,fee,discount,total,status,midtrans_transaction_id AS transactionId,midtrans_status AS rawStatus,snap_token AS token,snap_redirect_url AS redirectUrl,qris_expiry_time AS qrisExpiryTime,qris_url AS qrisImageUrl,payment_data AS paymentDataRaw,payment_expiry_time AS paymentExpiryTime,payment_redirect_url AS paymentRedirectUrl,customer_email AS email,customer_whatsapp AS whatsapp,created_at AS createdAt,updated_at AS updatedAt FROM orders WHERE id=?").bind(id).first();if(!order)return json({ok:false,error:"Order tidak ditemukan."},404);try{order.paymentData=order.paymentDataRaw?JSON.parse(order.paymentDataRaw):null;}catch{order.paymentData=null;}delete order.paymentDataRaw;try{const catalog=await getLiveCatalog();for(const game of catalog.values()){if(game.denominations.some(item=>String(item.id)===String(order.denominationId||order.productId))){order.gameImage=game.image||game.icon||"";order.gameName=game.name||order.productName;break;}}}catch(error){console.warn("Order game image lookup skipped",String(error?.message||error));}if(order.paymentId==="qris"){order.qrisUrl="/api/orders/"+encodeURIComponent(id)+"/qris";order.qrisDownloadUrl=order.qrisUrl+"?download=1";}order.review=await env.DB.prepare("SELECT rating,comment,created_at AS createdAt FROM order_reviews WHERE order_id=?").bind(id).first()||null;return json({ok:true,order,reviewEnabled:true});}
 
 
 function getJakartaPeriodStart(period,now=new Date()){
