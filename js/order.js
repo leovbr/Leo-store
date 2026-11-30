@@ -383,7 +383,7 @@ function renderOrder(container, order) {
   const stepLabels = ["Pesanan", "Pembayaran", "Diproses", "Selesai"];
   const stepIcons = ["▣", "◇", "▦", "✓"];
   const progressMarkup = stepLabels.map((label, index) => {
-    const active = index < step;
+    const active = isDone ? index <= step : index < step;
     const current = index === step && !isDone;
     return '<div class="od-step ' + (active ? "is-done " : "") + (current ? "is-current" : "") + '"><span class="od-step-icon">' + stepIcons[index] + '</span><span>' + label + '</span></div>';
   }).join("");
@@ -419,7 +419,7 @@ function renderOrder(container, order) {
         <section class="od-payment-card">
           <button class="od-payment-heading" id="odPaymentToggle" type="button" aria-expanded="true" aria-controls="odPaymentBreakdown"><span>Rincian Pembayaran</span><span class="od-chevron">⌄</span></button>
           <div class="od-payment-breakdown" id="odPaymentBreakdown">
-            ${hasBreakdown ? '<div class="od-price-row"><span>Harga</span><strong>' + formatPrice(subtotal) + '</strong></div><div class="od-price-row"><span>Jumlah</span><strong>' + Number(order.quantity || 1) + 'x</strong></div><div class="od-price-divider"></div><div class="od-price-row"><strong>Subtotal</strong><strong>' + formatPrice(subtotal * Number(order.quantity || 1)) + '</strong></div><div class="od-price-row"><span>Biaya pembayaran</span><strong>' + formatPrice(fee) + '</strong></div>' : '<div class="od-price-row"><span>Produk</span><strong>' + escapeHTML(order.amount || order.denomination || gameName) + '</strong></div><div class="od-price-row"><span>Jumlah</span><strong>' + Number(order.quantity || 1) + 'x</strong></div><div class="od-price-divider"></div><div class="od-price-row"><strong>Total pesanan</strong><strong>' + formatPrice(total) + '</strong></div>'}
+            ${hasBreakdown ? '<div class="od-price-row"><span>Harga</span><strong>' + formatPrice(subtotal) + '</strong></div><div class="od-price-row"><span>Jumlah</span><strong>' + Number(order.quantity || 1) + 'x</strong></div><div class="od-price-divider"></div><div class="od-price-row"><strong>Subtotal</strong><strong>' + formatPrice(subtotal) + '</strong></div><div class="od-price-row"><span>Biaya pembayaran</span><strong>' + formatPrice(fee) + '</strong></div>' : '<div class="od-price-row"><span>Produk</span><strong>' + escapeHTML(order.amount || order.denomination || gameName) + '</strong></div><div class="od-price-row"><span>Jumlah</span><strong>' + Number(order.quantity || 1) + 'x</strong></div><div class="od-price-divider"></div><div class="od-price-row"><strong>Total pesanan</strong><strong>' + formatPrice(total) + '</strong></div>'}
           </div>
         </section>
         <section class="od-total-card"><strong>Total Pembayaran</strong><div class="od-total-value"><span>${formatPrice(total)}</span><button type="button" class="od-copy" data-copy="${total}" aria-label="Salin total pembayaran">▢</button></div></section>
