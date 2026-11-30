@@ -121,6 +121,12 @@ const LAST_ORDER_KEY =
       order = {
         ...order,
         payment: backendOrder.paymentId || order.payment,
+        gameImage: backendOrder.gameImage || order.gameImage || order.image || "",
+        gameName: backendOrder.gameName || backendOrder.productName || order.gameName || order.game || "Game",
+        playerId: backendOrder.playerId || order.playerId || "",
+        server: backendOrder.server || order.server || "",
+        subtotal: Number(backendOrder.subtotal ?? order.subtotal ?? 0),
+        fee: Number(backendOrder.fee ?? order.fee ?? 0),
         price: Number(backendOrder.total ?? order.price),
         status: backendOrder.status || order.status,
         transactionId: backendOrder.transactionId || order.transactionId || null,
