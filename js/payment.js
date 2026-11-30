@@ -163,7 +163,7 @@ const LAST_ORDER_KEY =
 
   // Live countdown follows the expiry timestamp supplied by Midtrans.
   const qrisCountdown = document.getElementById("qrisCountdown");
-  if (qrisCountdown) {
+  if (qrisCountdown && qrisCountdown.dataset.expiry) {
     const expiryMs = Date.parse(qrisCountdown.dataset.expiry || "");
     const updateQrisCountdown = () => {
       if (!Number.isFinite(expiryMs)) {
@@ -275,245 +275,117 @@ function showPaymentAlert(message) {
    RENDER PAYMENT
 ========================================================= */
 
-function renderPayment(
-  container,
-  order
-) {
-
-  const paymentName =
-    order.paymentName ||
-    getPaymentName(
-      order.payment
-    );
-
-  const qrisExpiryMs = order.qrisExpiryTime
-    ? Date.parse(order.qrisExpiryTime)
-    : NaN;
-  const qrisExpired = Number.isFinite(qrisExpiryMs) && Date.now() >= qrisExpiryMs;
-
-
-  container.innerHTML = `
-
-    <div class="order-card">
-
-      <div class="order-header">
-
-        <p>
-          Order ID
-        </p>
-
-        <h1>
-          ${escapeHTML(
-            order.orderId
-          )}
-        </h1>
-
-        <span>
-          Menunggu Pembayaran
-        </span>
-
-      </div>
-
-
-      <hr>
-
-
-      <div class="order-info">
-
-        <p>
-          <strong>Game:</strong>
-          ${escapeHTML(
-            order.gameName ||
-            order.game
-          )}
-        </p>
-
-        <p>
-          <strong>Player ID:</strong>
-          ${escapeHTML(
-            order.playerId
-          )}
-        </p>
-
-        ${
-          order.server
-            ? `
-              <p>
-                <strong>Server:</strong>
-                ${escapeHTML(
-                  order.server
-                )}
-              </p>
-            `
-            : ""
-        }
-
-        <p>
-          <strong>Produk:</strong>
-          ${escapeHTML(
-            order.amount
-          )}
-        </p>
-
-        <p>
-          <strong>Jumlah:</strong>
-          ${Number(
-            order.quantity || 1
-          )}
-        </p>
-
-        <p>
-          <strong>Pembayaran:</strong>
-          ${escapeHTML(
-            paymentName
-          )}
-        </p>
-
-      </div>
-
-
-      <hr>
-
-
-      <div class="payment-box">
-
-        <p>
-          Total pembayaran
-        </p>
-
-        <h2>
-          ${formatPrice(
-            order.price
-          )}
-        </h2>
-
-
-        ${
-          order.payment === "qris"
-            ? `
-              <div class="leo-real-qris">
-                <img src="${escapeHTML(order.qrisImageUrl || "")}" alt="Kode QR pembayaran" loading="eager">
-              </div>
-              <p class="leo-qris-countdown" id="qrisCountdown" data-expiry="${escapeHTML(order.qrisExpiryTime || "")}" role="timer" aria-live="off"></p>
-              <a class="leo-qris-download" href="${escapeHTML(order.qrisDownloadUrl || "")}" download><span>Download QRIS</span></a>
-            `
-            : `
-              <div class="payment-method-info">
-
-                <strong>
-                  ${escapeHTML(
-                    paymentName
-                  )}
-                </strong>
-
-                <p>
-                  Lakukan pembayaran melalui
-                  metode yang dipilih.
-                </p>
-
-              </div>
-            `
-        }
-
-
-        <button
-          id="paidButton"
-          type="button"
-        >
-          Cek Status Pembayaran
-        </button>
-
-
-        <a
-          href="order.html?id=${encodeURIComponent(
-            order.orderId
-          )}"
-        >
-          <button
-            type="button"
-            class="secondary-button"
-          >
-            Kembali ke Pesanan
-          </button>
-        </a>
-
-      </div>
-
-    </div>
-
-  `;
-
+function renderPayment(container, order) {
+  renderTransactionPage(container, order, false);
 }
 
-
-/* =========================================================
-   ALREADY PAID
-========================================================= */
-
-function renderAlreadyPaid(
-  container,
-  order
-) {
-
-  container.innerHTML = `
-
-    <div class="order-card">
-
-      <div class="order-header">
-
-        <p>
-          Order ID
-        </p>
-
-        <h1>
-          ${escapeHTML(
-            order.orderId
-          )}
-        </h1>
-
-        <span>
-          ${escapeHTML(
-            order.status
-          )}
-        </span>
-
-      </div>
-
-
-      <hr>
-
-
-      <div class="payment-box">
-
-        <h2>
-          Pembayaran Sudah Diproses
-        </h2>
-
-        <p>
-          Pesanan ini sudah melewati tahap pembayaran.
-        </p>
-
-
-        <a
-          href="order.html?id=${encodeURIComponent(
-            order.orderId
-          )}"
-        >
-
-          <button type="button">
-            Lihat Status Pesanan
-          </button>
-
-        </a>
-
-      </div>
-
-    </div>
-
-  `;
-
+function renderAlreadyPaid(container, order) {
+  renderTransactionPage(container, order, true);
 }
 
+function formatPaymentDate(value) {
+  if (!value) return "Tanggal transaksi tidak tersedia";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Tanggal transaksi tidak tersedia";
+  return new Intl.DateTimeFormat("id-ID", {
+    day: "2-digit", month: "short", year: "numeric",
+    hour: "2-digit", minute: "2-digit", second: "2-digit"
+  }).format(date);
+}
+
+function renderTransactionPage(container, order, alreadyPaid) {
+  const status = String(order.status || "Menunggu Pembayaran");
+  const paymentName = order.paymentName || getPaymentName(order.payment);
+  const paymentKey = String(order.payment || order.paymentId || "").toLowerCase();
+  const isQris = paymentKey === "qris";
+  const isWaiting = status === "Menunggu Pembayaran";
+  const isProcessing = status === "Pesanan Diproses" || status === "Pembayaran Berhasil";
+  const isComplete = status === "Top Up Berhasil";
+  const isExpired = status === "Kadaluarsa" || status === "Expired";
+  const isCancelled = status === "Dibatalkan";
+  const step = isComplete ? 4 : isProcessing ? 3 : isWaiting ? 2 : 1;
+  const gameName = order.gameName || order.game || "Game";
+  const gameImage = order.gameImage || order.image || order.gameImg || order.gameLogo || "";
+  const subtotal = Number(order.subtotal);
+  const fee = Number(order.fee);
+  const total = Number(order.price ?? order.total ?? 0);
+  const hasSubtotal = Number.isFinite(subtotal) && subtotal >= 0;
+  const hasFee = Number.isFinite(fee) && fee > 0;
+  const message = isExpired
+    ? "Batas waktu pembayaran telah berakhir. Buat pesanan baru untuk melanjutkan."
+    : isCancelled
+      ? "Transaksi ini dibatalkan dan tidak dapat dilanjutkan."
+      : isComplete
+        ? "Pesanan berhasil diselesaikan. Terima kasih sudah berbelanja di LEOOSTORE.id!"
+        : isProcessing || alreadyPaid
+          ? "Pembayaran diterima. Pesanan sedang diproses."
+          : "Silakan selesaikan pembayaran sebelum batas waktu berakhir.";
+
+  const steps = [
+    ["Pesanan", "▣"], ["Pembayaran", "◇"], ["Diproses", "▤"], ["Selesai", "✓"]
+  ];
+  const progress = steps.map((item, index) =>
+    '<div class="leo-progress-step ' + (index + 1 <= step ? "is-active" : "") + (index + 1 === step ? " is-current" : "") + '">' +
+    '<span class="leo-progress-icon">' + item[1] + '</span><span class="leo-progress-label">' + item[0] + '</span></div>'
+  ).join("");
+
+  const image = gameImage
+    ? '<img class="leo-account-image" src="' + escapeHTML(gameImage) + '" alt="' + escapeHTML(gameName) + '" loading="lazy" onerror="this.style.display=\'none\'">'
+    : '<div class="leo-account-image leo-account-placeholder">' + escapeHTML(gameName.slice(0, 1).toUpperCase()) + '</div>';
+
+  const accountName = order.nickname || order.accountName || order.username || "";
+  const accountRows =
+    (accountName ? '<div class="leo-account-row"><span>Nickname</span><strong>' + escapeHTML(accountName) + '</strong></div>' : "") +
+    '<div class="leo-account-row"><span>Player ID</span><strong>' + escapeHTML(order.playerId || "-") + '</strong></div>' +
+    (order.server ? '<div class="leo-account-row"><span>Server</span><strong>' + escapeHTML(order.server) + '</strong></div>' : "");
+
+  const qrisMarkup = isQris && isWaiting
+    ? '<section class="leo-payment-qr-section"><div class="leo-section-kicker">PEMBAYARAN QRIS</div><h2>Pindai QRIS untuk membayar</h2><div class="leo-real-qris"><img src="' + escapeHTML(order.qrisImageUrl || order.qrisUrl || "") + '" alt="Kode QR pembayaran Midtrans" loading="eager"></div><p class="leo-qris-countdown" id="qrisCountdown" data-expiry="' + escapeHTML(order.qrisExpiryTime || "") + '" role="timer" aria-live="off"></p>' +
+      (order.qrisDownloadUrl ? '<a class="leo-qris-download" href="' + escapeHTML(order.qrisDownloadUrl) + '" download><span>Unduh QRIS</span></a>' : "") + '</section>'
+    : "";
+
+  const billingRows =
+    (hasSubtotal ? '<div class="leo-billing-row"><span>Subtotal</span><strong>' + formatPrice(subtotal) + '</strong></div>' : '<div class="leo-billing-row"><span>Subtotal</span><strong>' + formatPrice(total) + '</strong></div>') +
+    '<div class="leo-billing-row"><span>Jumlah</span><strong>' + Number(order.quantity || 1) + 'x</strong></div>' +
+    (hasFee ? '<div class="leo-billing-divider"></div><div class="leo-billing-row"><span>Biaya pembayaran</span><strong>' + formatPrice(fee) + '</strong></div>' : "");
+
+  const paymentStatus = isWaiting ? "MENUNGGU" : isExpired ? "EXPIRED" : isCancelled ? "CANCELLED" : "BERHASIL";
+  const paymentStatusClass = isWaiting ? "waiting" : (isExpired || isCancelled ? "cancelled" : "success");
+  const transactionStatusClass = isComplete ? "success" : (isExpired || isCancelled ? "cancelled" : (isProcessing ? "processing" : "waiting"));
+
+  container.innerHTML =
+    '<div class="leo-transaction-page">' +
+      '<section class="leo-transaction-progress"><div class="leo-section-title">Progress Transaksi</div><div class="leo-progress-track">' + progress + '</div><div class="leo-transaction-date">' + escapeHTML(formatPaymentDate(order.createdAt)) + '</div></section>' +
+      '<section class="leo-account-card"><div class="leo-account-product">' + image + '<div class="leo-account-product-caption"><strong>' + escapeHTML(gameName) + '</strong><span>' + escapeHTML(order.amount || order.denomination || "Produk digital") + '</span></div></div><div class="leo-account-details"><h2>Informasi Akun</h2>' + accountRows + '</div></section>' +
+      '<section class="leo-billing-section"><details class="leo-billing-details" open><summary>Rincian Pembayaran</summary><div class="leo-billing-card">' + billingRows + '</div></details>' +
+      '<div class="leo-total-card"><strong>Total Pembayaran</strong><div><strong>' + formatPrice(total) + '</strong><button type="button" class="leo-copy-button" data-copy="' + total + '" aria-label="Salin total pembayaran">▢</button></div></div></section>' +
+      '<section class="leo-transaction-meta">' +
+        '<div class="leo-meta-item"><span>Metode Pembayaran</span><strong>' + escapeHTML(paymentName) + '</strong></div>' +
+        '<div class="leo-meta-item"><span>Nomor Invoice</span><strong class="leo-copy-value">' + escapeHTML(order.orderId || "-") + ' <button type="button" class="leo-copy-button" data-copy="' + escapeHTML(order.orderId || "") + '" aria-label="Salin nomor invoice">▢</button></strong></div>' +
+        '<div class="leo-meta-item"><span>Status Pembayaran</span><strong><span class="leo-status-pill ' + paymentStatusClass + '">' + paymentStatus + '</span></strong></div>' +
+        '<div class="leo-meta-item"><span>Status Transaksi</span><strong><span class="leo-status-pill ' + transactionStatusClass + '">' + escapeHTML(status.toUpperCase()) + '</span></strong></div>' +
+        '<div class="leo-meta-item leo-message-item"><span>Pesan</span><strong>' + escapeHTML(message) + '</strong></div>' +
+      '</section>' +
+      (isQris && isWaiting ? '<div class="leo-payment-instruction">Pindai kode QR menggunakan aplikasi pembayaran yang mendukung QRIS.</div>' : (!isQris && isWaiting ? '<div class="leo-payment-instruction">Ikuti instruksi pembayaran dari ' + escapeHTML(paymentName) + ' untuk menyelesaikan transaksi.</div>' : "")) +
+      qrisMarkup +
+      (isWaiting ? '<button id="paidButton" class="leo-payment-check" type="button">Cek Status Pembayaran</button>' : "") +
+      '<a class="leo-back-order" href="order.html?id=' + encodeURIComponent(order.orderId || "") + '">Lihat Detail Pesanan</a>' +
+    '</div>';
+
+  container.querySelectorAll("[data-copy]").forEach(button => {
+    button.addEventListener("click", async () => {
+      const value = button.getAttribute("data-copy") || "";
+      try {
+        await navigator.clipboard.writeText(value);
+        const old = button.textContent;
+        button.textContent = "✓";
+        setTimeout(() => { button.textContent = old; }, 1200);
+      } catch (_) {
+        showPaymentAlert("Tidak dapat menyalin otomatis. Silakan salin secara manual.");
+      }
+    });
+  });
+}
 
 /* =========================================================
    SAVE ORDER
