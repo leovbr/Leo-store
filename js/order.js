@@ -380,20 +380,35 @@ function renderOrder(container, order) {
   const qrisDownload = qrisDownloadRaw && /^https?:\/\//i.test(qrisDownloadRaw) ? qrisDownloadRaw : (qrisDownloadRaw ? apiBase + (qrisDownloadRaw.startsWith("/") ? "" : "/") + qrisDownloadRaw : "");
   const message = order.message || (isWaiting ? "Menunggu pembayaran. Selesaikan pembayaran sebelum batas waktu." : isExpired ? "Batas waktu pembayaran telah berakhir. Buat pesanan baru jika masih ingin melanjutkan." : isCancelled ? "Transaksi ini telah dibatalkan." : isDone ? "Pesanan berhasil diselesaikan. Terima kasih telah berbelanja di LEOOSTORE.id." : isProcessing ? "Pembayaran berhasil diterima dan pesanan sedang diproses." : isPaid ? "Pembayaran berhasil diterima. Pesanan menunggu proses selanjutnya." : "Status transaksi diperbarui otomatis dari sistem.");
   const statusClass = isDone || isPaid ? "is-success" : isExpired || isCancelled ? "is-danger" : "is-waiting";
-  const stepLabels = ["Pesanan", "Pembayaran", "Diproses", "Selesai"];
-  const stepIcons = ["▣", "◇", "▦", "✓"];
-  const progressMarkup = stepLabels.map((label, index) => {
-    const active = isDone ? index <= step : index < step;
+  const steps = [
+    ["Pesanan", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>'],
+    ["Pembayaran", '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/></svg>'],
+    ["Diproses", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7 12 3l9 4v10l-9 4-9-4V7Z"/><path d="m3 7 9 4 9-4M12 11v10M8 5l9 4"/></svg>'],
+    ["Selesai", '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16.5 9"/></svg>']
+  ];
+  const progressMarkup = steps.map((item, index) => {
+    const completed = index < step || isDone;
     const current = index === step && !isDone;
-    return '<div class="od-step ' + (active ? "is-done " : "") + (current ? "is-current" : "") + '"><span class="od-step-icon">' + stepIcons[index] + '</span><span>' + label + '</span></div>';
+    const stateClass = completed ? "is-complete" : current ? "is-current" : "";
+    return '<div class="leo-progress-step ' + stateClass + '"><span class="leo-progress-icon">' + item[1] + '</span><span class="leo-progress-label">' + item[0] + '</span></div>';
   }).join("");
-  const progressWidth = Math.round((step / 3) * 100);
-  const playerRows = [
-    accountName ? '<div class="od-account-row"><span>Nickname</span><b>:</b><strong>' + escapeHTML(accountName) + '</strong></div>' : "",
-    '<div class="od-account-row"><span>Player ID</span><b>:</b><strong>' + escapeHTML(order.playerId || "-") + '</strong></div>',
-    order.server ? '<div class="od-account-row"><span>Server</span><b>:</b><strong>' + escapeHTML(order.server) + '</strong></div>' : ""
-  ].filter(Boolean).join("");
-  const imageMarkup = gameImage ? '<img src="' + escapeHTML(gameImage) + '" alt="' + escapeHTML(gameName) + '" onerror="this.style.display=\'none\'">' : '<div style="aspect-ratio:1;display:grid;place-items:center;color:#a78bfa;font-size:34px">🎮</div>';
+  const progressWidth = isDone ? 75 : Math.max(12.5, Math.min(62.5, step * 25 - 12.5));
+  const playerRows =
+    (accountName ? '<div class="leo-account-row"><span>Username / Nickname:</span><strong class="leo-account-nickname" title="' + escapeHTML(accountName) + '">' + escapeHTML(accountName) + '</strong></div>' : "") +
+    '<div class="leo-account-row"><span>Player ID:</span><strong>' + escapeHTML(order.playerId || "-") + '</strong></div>' +
+    (order.server ? '<div class="leo-account-row"><span>Server:</span><strong>' + escapeHTML(order.server) + '</strong></div>' : "");
+  const purchasedProduct = order.amount || order.denomination || order.productName || "Produk digital";
+  const imageMarkup = gameImage
+    ? '<img class="leo-account-image" src="' + escapeHTML(gameImage) + '" alt="' + escapeHTML(gameName) + '" loading="lazy" onerror="this.style.display=\\'none\\'">'
+    : '<div class="leo-account-image leo-account-placeholder">' + escapeHTML(gameName.slice(0, 1).toUpperCase()) + '</div>';
+  const billingRows =
+    '<div class="leo-billing-row"><span>Produk</span><strong>' + escapeHTML(purchasedProduct) + '</strong></div>' +
+    '<div class="leo-billing-row"><span>Jumlah</span><strong>' + Number(order.quantity || 1) + 'x</strong></div>' +
+    '<div class="leo-billing-row"><span>Subtotal</span><strong>' + formatPrice(subtotal) + '</strong></div>' +
+    '<div class="leo-billing-divider"></div><div class="leo-billing-row"><span>Biaya pembayaran</span><strong>' + formatPrice(fee) + '</strong></div>';
+  const paymentStatusText = isWaiting ? "MENUNGGU" : isExpired ? "EXPIRED" : isCancelled ? "CANCELLED" : "BERHASIL";
+  const paymentStatusClass = isWaiting ? "waiting" : (isExpired || isCancelled ? "cancelled" : "success");
+  const transactionStatusClass = isDone ? "success" : (isExpired || isCancelled ? "cancelled" : (isProcessing ? "processing" : isPaid ? "success" : "waiting"));
   const qrisMarkup = payment.toLowerCase() === "qris" && isWaiting ? (
     qrisUrl
       ? '<section class="od-qris-card"><h2 class="od-section-title">Pembayaran QRIS</h2><p class="od-empty-note">Pindai kode QR menggunakan aplikasi pembayaran yang mendukung QRIS.</p><a class="od-qris-image" href="' + escapeHTML(qrisUrl) + '" target="_blank" rel="noopener"><img src="' + escapeHTML(qrisUrl) + '" alt="QRIS pembayaran ' + escapeHTML(order.orderId) + '"></a><div id="od-qris-countdown" class="od-empty-note" data-expiry="' + escapeHTML(order.qrisExpiryTime || "") + '"></div><div class="od-qris-actions">' + (qrisDownload ? '<a class="od-action-link" href="' + escapeHTML(qrisDownload) + '" download>Unduh QRIS</a>' : '<a class="od-action-link" href="' + escapeHTML(qrisUrl) + '" target="_blank" rel="noopener">Buka QRIS</a>') + '</div></section>'
@@ -403,49 +418,44 @@ function renderOrder(container, order) {
   const reviewArea = '<div id="orderReviewArea"></div>';
 
   container.innerHTML = `
-    <div class="order-detail-page">
-      <div class="order-detail-redesign">
-        <section class="od-progress-card">
-          <h2 class="od-section-title">Progress Transaksi</h2>
-          <div class="od-progress">${progressMarkup}</div>
-          <div class="od-progress-line"><div class="od-progress-fill" style="width:${progressWidth}%"></div></div>
-          ${(isExpired || isCancelled) ? '<div class="od-message">' + escapeHTML(status) + '</div>' : ''}
-        </section>
-        <div class="od-date">${escapeHTML(formatDate(order.createdAt))}</div>
-        <section class="od-account-card">
-          <div class="od-product-visual">${imageMarkup}<div class="od-product-caption">${escapeHTML(gameName)}<small>${escapeHTML(order.amount || order.denomination || "Detail produk")}</small></div></div>
-          <div class="od-account-details"><h3>Informasi Akun</h3>${playerRows}<div class="od-account-row"><span>Produk</span><b>:</b><strong>${escapeHTML(order.amount || order.denomination || "-")}</strong></div><div class="od-account-row"><span>Jumlah</span><b>:</b><strong>${Number(order.quantity || 1)}x</strong></div></div>
-        </section>
-        <section class="od-payment-card">
-          <button class="od-payment-heading" id="odPaymentToggle" type="button" aria-expanded="true" aria-controls="odPaymentBreakdown"><span>Rincian Pembayaran</span><span class="od-chevron">⌄</span></button>
-          <div class="od-payment-breakdown" id="odPaymentBreakdown">
-            ${hasBreakdown ? '<div class="od-price-row"><span>Harga</span><strong>' + formatPrice(subtotal) + '</strong></div><div class="od-price-row"><span>Jumlah</span><strong>' + Number(order.quantity || 1) + 'x</strong></div><div class="od-price-divider"></div><div class="od-price-row"><strong>Subtotal</strong><strong>' + formatPrice(subtotal) + '</strong></div><div class="od-price-row"><span>Biaya pembayaran</span><strong>' + formatPrice(fee) + '</strong></div>' : '<div class="od-price-row"><span>Produk</span><strong>' + escapeHTML(order.amount || order.denomination || gameName) + '</strong></div><div class="od-price-row"><span>Jumlah</span><strong>' + Number(order.quantity || 1) + 'x</strong></div><div class="od-price-divider"></div><div class="od-price-row"><strong>Total pesanan</strong><strong>' + formatPrice(total) + '</strong></div>'}
-          </div>
-        </section>
-        <section class="od-total-card"><strong>Total Pembayaran</strong><div class="od-total-value"><span>${formatPrice(total)}</span><button type="button" class="od-copy" data-copy="${total}" aria-label="Salin total pembayaran">▢</button></div></section>
-        <section class="od-meta-card">
-          <div class="od-meta-list">
-            <div class="od-meta-item"><span class="od-meta-label">Metode Pembayaran</span><strong class="od-meta-value">${escapeHTML(paymentName)}</strong></div>
-            <div class="od-meta-item"><span class="od-meta-label">Nomor Invoice</span><div class="od-meta-value" style="display:flex;align-items:center;gap:8px">${escapeHTML(invoice)}<button type="button" class="od-copy" data-copy="${escapeHTML(invoice)}" aria-label="Salin nomor invoice">▢</button></div></div>
-            <div class="od-meta-item"><span class="od-meta-label">Status Pembayaran</span><strong class="od-status ${statusClass}">${escapeHTML(status)}</strong></div>
-            <div class="od-meta-item"><span class="od-meta-label">Status Transaksi</span><strong class="od-status ${statusClass}">${isDone ? "SELESAI" : isCancelled ? "DIBATALKAN" : isExpired ? "EXPIRED" : isProcessing ? "DIPROSES" : isPaid ? "PEMBAYARAN BERHASIL" : "MENUNGGU"}</strong></div>
-            <div class="od-meta-item"><span class="od-meta-label">Pesan</span><strong class="od-meta-value">${escapeHTML(message)}</strong></div>
-          </div>
-        </section>
-        ${qrisMarkup}
-        ${reviewArea}
-        <div class="od-actions">${payAction}<a href="order.html" class="od-action-link secondary">← Riwayat Pesanan</a><a href="shop.html" class="od-action-link secondary">Top Up Lagi</a></div>
+    <div class="leo-transaction-page">
+      <section class="leo-transaction-progress">
+        <div class="leo-section-title">Progress Transaksi</div>
+        <div class="leo-progress-track" style="--progress-width:${progressWidth}%"><span class="leo-progress-fill" aria-hidden="true"></span>${progressMarkup}</div>
+      </section>
+      <div class="leo-transaction-date">${escapeHTML(formatDate(order.createdAt))}</div>
+      <section class="leo-account-card">
+        <div class="product-card leo-account-product">
+          <div class="product-image-wrap">${imageMarkup.replace('class="leo-account-image"','class="product-game-image"').replace('class="leo-account-image leo-account-placeholder"','class="product-game-image game-icon-empty"')}</div>
+          <div class="product-info"><h3>${escapeHTML(gameName)}</h3><p class="product-publisher">${escapeHTML(purchasedProduct)}</p></div>
+        </div>
+        <div class="leo-account-details"><h2>Informasi Akun</h2>${playerRows}</div>
+      </section>
+      <section class="leo-billing-section">
+        <details class="leo-billing-details">
+          <summary>Rincian Pembayaran</summary>
+          <div class="leo-billing-card">${billingRows}</div>
+        </details>
+        <div class="leo-total-card"><strong>Total Pembayaran</strong><div><strong>${formatPrice(total)}</strong><button type="button" class="leo-copy-button" data-copy="${total}" aria-label="Salin total pembayaran">Salin</button></div></div>
+      </section>
+      <section class="leo-transaction-meta">
+        <div class="leo-meta-item"><span>Metode Pembayaran</span><strong>${escapeHTML(paymentName)}</strong></div>
+        <div class="leo-meta-item"><span>Nomor Invoice</span><strong class="leo-copy-value">${escapeHTML(invoice)} <button type="button" class="leo-copy-button" data-copy="${escapeHTML(invoice)}" aria-label="Salin nomor invoice">▢</button></strong></div>
+        <div class="leo-meta-item"><span>Status Pembayaran</span><strong><span class="leo-status-pill ${paymentStatusClass}">${paymentStatusText}</span></strong></div>
+        <div class="leo-meta-item"><span>Status Transaksi</span><strong><span class="leo-status-pill ${transactionStatusClass}">${escapeHTML(status.toUpperCase())}</span></strong></div>
+        <div class="leo-meta-item leo-message-item"><span>Pesan</span><strong>${escapeHTML(message)}</strong></div>
+      </section>
+      ${qrisMarkup}
+      ${reviewArea}
+      <div class="leo-order-actions">
+        ${payAction}
+        <a href="order.html" class="leo-back-order">← Riwayat Pesanan</a>
+        <a href="shop.html" class="leo-back-order">Top Up Lagi</a>
       </div>
     </div>
   `;
 
-  const toggle = container.querySelector("#odPaymentToggle");
-  const breakdown = container.querySelector("#odPaymentBreakdown");
-  toggle?.addEventListener("click", () => {
-    const expanded = toggle.getAttribute("aria-expanded") === "true";
-    toggle.setAttribute("aria-expanded", String(!expanded));
-    breakdown.hidden = expanded;
-  });
+
   container.querySelectorAll("[data-copy]").forEach(button => {
     button.addEventListener("click", async () => {
       const value = button.getAttribute("data-copy") || "";
