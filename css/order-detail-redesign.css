@@ -135,3 +135,34 @@ body.order-page{background:#080f1d!important;color:#eef2ff}
 .order-page .leo-order-actions{display:grid;gap:10px}
 .order-page .leo-order-actions .leo-back-order{display:flex;align-items:center;justify-content:center;min-height:46px;padding:0 16px;border:1px solid rgba(167,139,250,.22);border-radius:13px;background:rgba(148,163,184,.09);color:#e8ddff;text-decoration:none;font-weight:800;font-size:13px}
 .order-page .leo-order-actions .od-action-link{display:flex}
+
+/* ORDER DETAIL — compact game card, matching the storefront game tiles. */
+.order-page .leo-account-product .product-info{
+  min-width:0!important;
+  padding:7px 8px 7px!important;
+  text-align:center!important;
+}
+.order-page .leo-account-product .product-info h3{
+  display:block!important;
+  min-width:0!important;
+  margin:0!important;
+  overflow:hidden!important;
+  font-size:12px!important;
+  line-height:1.2!important;
+  font-weight:800!important;
+  white-space:nowrap!important;
+  text-overflow:ellipsis!important;
+}
+.order-page .leo-account-product .product-info .product-publisher{
+  display:block!important;
+  min-width:0!important;
+  margin:3px 0 0!important;
+  padding:0!important;
+  overflow:hidden!important;
+  color:#aebbd0!important;
+  font-size:10px!important;
+  font-weight:500!important;
+  line-height:1.2!important;
+  white-space:nowrap!important;
+  text-overflow:ellipsis!important;
+}
