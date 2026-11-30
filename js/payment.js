@@ -131,6 +131,9 @@ const LAST_ORDER_KEY =
         status: backendOrder.status || order.status,
         transactionId: backendOrder.transactionId || order.transactionId || null,
         paymentUrl: backendOrder.redirectUrl || order.paymentUrl || order.redirectUrl || "",
+        paymentData: backendOrder.paymentData || order.paymentData || null,
+        paymentExpiryTime: backendOrder.paymentExpiryTime || order.paymentExpiryTime || backendOrder.qrisExpiryTime || order.qrisExpiryTime || null,
+        paymentRedirectUrl: backendOrder.paymentRedirectUrl || order.paymentRedirectUrl || "",
         qrisExpiryTime: backendOrder.qrisExpiryTime || order.qrisExpiryTime || null,
         qrisImageUrl: backendOrder.qrisUrl ? "https://spring-surf-a6a7.leovbriansyh791.workers.dev" + backendOrder.qrisUrl : "",
         qrisDownloadUrl: backendOrder.qrisDownloadUrl ? "https://spring-surf-a6a7.leovbriansyh791.workers.dev" + backendOrder.qrisDownloadUrl : ""
@@ -169,7 +172,7 @@ const LAST_ORDER_KEY =
   );
 
   // Live countdown follows the expiry timestamp supplied by Midtrans.
-  const qrisCountdown = document.getElementById("qrisCountdown");
+  const qrisCountdown = document.getElementById("paymentCountdown");
   if (qrisCountdown && qrisCountdown.dataset.expiry) {
     const expiryMs = Date.parse(qrisCountdown.dataset.expiry || "");
     const updateQrisCountdown = () => {
@@ -305,6 +308,9 @@ function renderTransactionPage(container, order, alreadyPaid) {
   const paymentName = order.paymentName || getPaymentName(order.payment);
   const paymentKey = String(order.payment || order.paymentId || "").toLowerCase();
   const isQris = paymentKey === "qris";
+  const paymentData = order.paymentData && typeof order.paymentData === "object" ? order.paymentData : {};
+  const isCoreRedirect = ["gopay","shopeepay"].includes(paymentKey) && !!(order.paymentRedirectUrl || paymentData.redirectUrl);
+  const isVirtualAccount = paymentKey.endsWith("-va") && !!(paymentData.vaNumbers?.length || paymentData.billKey);
   const isWaiting = status === "Menunggu Pembayaran";
   const isProcessing = status === "Pesanan Diproses" || status === "Pembayaran Berhasil";
   const isComplete = status === "Top Up Berhasil";
@@ -354,8 +360,17 @@ function renderTransactionPage(container, order, alreadyPaid) {
   const purchasedProduct = order.amount || order.denomination || order.productName || "Produk digital";
 
   const qrisMarkup = isQris && isWaiting
-    ? '<section class="leo-payment-qr-section"><div class="leo-section-kicker">PEMBAYARAN QRIS</div><h2>Pindai QRIS untuk membayar</h2><div class="leo-real-qris"><img src="' + escapeHTML(order.qrisImageUrl || order.qrisUrl || "") + '" alt="Kode QR pembayaran Midtrans" loading="eager"></div><p class="leo-qris-countdown" id="qrisCountdown" data-expiry="' + escapeHTML(order.qrisExpiryTime || "") + '" role="timer" aria-live="off"></p>' +
+    ? '<section class="leo-payment-qr-section"><div class="leo-section-kicker">PEMBAYARAN QRIS</div><h2>Pindai QRIS untuk membayar</h2><div class="leo-real-qris"><img src="' + escapeHTML(order.qrisImageUrl || order.qrisUrl || "") + '" alt="Kode QR pembayaran Midtrans" loading="eager"></div><p class="leo-qris-countdown" id="paymentCountdown" data-expiry="' + escapeHTML(order.paymentExpiryTime || order.qrisExpiryTime || "") + '" role="timer" aria-live="off"></p>' +
       (order.qrisDownloadUrl ? '<a class="leo-qris-download" href="' + escapeHTML(order.qrisDownloadUrl) + '" download><span>Unduh QRIS</span></a>' : "") + '</section>'
+    : "";
+  const vaMarkup = isVirtualAccount && isWaiting
+    ? '<section class="leo-payment-qr-section"><div class="leo-section-kicker">VIRTUAL ACCOUNT</div><h2>Bayar melalui ' + escapeHTML(paymentData.bank || paymentKey.replace("-va","").toUpperCase()) + '</h2>' +
+      (paymentData.vaNumbers || []).map(item => '<div class="leo-va-number"><span>Nomor Virtual Account</span><strong>' + escapeHTML(item.vaNumber) + '</strong><button type="button" class="leo-copy-button" data-copy="' + escapeHTML(item.vaNumber) + '">Salin</button></div>').join("") +
+      (paymentData.billKey ? '<div class="leo-va-number"><span>Biller Code</span><strong>' + escapeHTML(paymentData.billerCode || "") + '</strong></div><div class="leo-va-number"><span>Bill Key</span><strong>' + escapeHTML(paymentData.billKey) + '</strong><button type="button" class="leo-copy-button" data-copy="' + escapeHTML(paymentData.billKey) + '">Salin</button></div>' : '') +
+      '<p class="leo-qris-countdown" id="paymentCountdown" data-expiry="' + escapeHTML(order.paymentExpiryTime || "") + '" role="timer" aria-live="off"></p></section>'
+    : "";
+  const ewalletMarkup = isCoreRedirect && isWaiting
+    ? '<section class="leo-payment-qr-section"><div class="leo-section-kicker">PEMBAYARAN EWALLET</div><h2>Lanjutkan di aplikasi ' + escapeHTML(paymentName) + '</h2><p class="leo-payment-instruction">Tekan tombol di bawah untuk membuka aplikasi pembayaran resmi.</p><a class="leo-qris-download" href="' + escapeHTML(order.paymentRedirectUrl || paymentData.redirectUrl || "") + '"><span>Buka ' + escapeHTML(paymentName) + '</span></a><p class="leo-qris-countdown" id="paymentCountdown" data-expiry="' + escapeHTML(order.paymentExpiryTime || "") + '" role="timer" aria-live="off"></p></section>'
     : "";
 
   const billingRows =
@@ -384,7 +399,7 @@ function renderTransactionPage(container, order, alreadyPaid) {
       (isWaiting ? '<button id="leo-start-payment" class="leo-start-payment" type="button">Lakukan Pembayaran <span aria-hidden="true">→</span></button>' : "") +
       '<section class="leo-payment-stage" id="leo-payment-stage" hidden>' +
         (isQris && isWaiting ? '<div class="leo-payment-instruction">Pindai kode QR menggunakan aplikasi pembayaran yang mendukung QRIS.</div>' : (!isQris && isWaiting ? '<div class="leo-payment-instruction">Ikuti instruksi pembayaran dari ' + escapeHTML(paymentName) + ' untuk menyelesaikan transaksi.</div>' : "")) +
-        qrisMarkup +
+        qrisMarkup + vaMarkup + ewalletMarkup +
         (isWaiting ? '<button id="paidButton" class="leo-payment-check" type="button">Cek Status Pembayaran</button>' : "") +
         '<a class="leo-back-order" href="order.html?id=' + encodeURIComponent(order.orderId || "") + '">Lihat Detail Pesanan</a>' +
       '</section>' +
@@ -395,10 +410,9 @@ function renderTransactionPage(container, order, alreadyPaid) {
   startPaymentButton?.addEventListener("click", () => {
     if (!paymentStage) return;
 
-    // Non-QRIS methods use the Midtrans Snap redirect URL.
-    // QRIS remains embedded on this page and reveals its generated QR code.
+    // Core API details render here; DANA/OVO retain the Snap redirect.
     const snapUrl = String(order.paymentUrl || order.redirectUrl || "").trim();
-    if (!isQris && !snapUrl) {
+    if (!isQris && !isVirtualAccount && !isCoreRedirect && !snapUrl) {
       showPaymentAlert("Tautan pembayaran Midtrans belum tersedia. Muat ulang halaman atau hubungi admin.");
       return;
     }
@@ -411,7 +425,7 @@ function renderTransactionPage(container, order, alreadyPaid) {
     const progressTrack = container.querySelector(".leo-progress-track");
     if (progressTrack) progressTrack.style.setProperty("--progress-width", "37.5%");
 
-    if (!isQris) {
+    if (!isQris && !isVirtualAccount && !isCoreRedirect) {
       startPaymentButton.disabled = true;
       startPaymentButton.textContent = "Membuka pembayaran...";
       window.location.assign(snapUrl);
