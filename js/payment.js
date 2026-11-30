@@ -130,6 +130,7 @@ const LAST_ORDER_KEY =
         price: Number(backendOrder.total ?? order.price),
         status: backendOrder.status || order.status,
         transactionId: backendOrder.transactionId || order.transactionId || null,
+        paymentUrl: backendOrder.redirectUrl || order.paymentUrl || order.redirectUrl || "",
         qrisExpiryTime: backendOrder.qrisExpiryTime || order.qrisExpiryTime || null,
         qrisImageUrl: backendOrder.qrisUrl ? "https://spring-surf-a6a7.leovbriansyh791.workers.dev" + backendOrder.qrisUrl : "",
         qrisDownloadUrl: backendOrder.qrisDownloadUrl ? "https://spring-surf-a6a7.leovbriansyh791.workers.dev" + backendOrder.qrisDownloadUrl : ""
@@ -393,8 +394,15 @@ function renderTransactionPage(container, order, alreadyPaid) {
   const paymentStage = container.querySelector("#leo-payment-stage");
   startPaymentButton?.addEventListener("click", () => {
     if (!paymentStage) return;
-    paymentStage.hidden = false;
-    startPaymentButton.hidden = true;
+
+    // Non-QRIS methods use the Midtrans Snap redirect URL.
+    // QRIS remains embedded on this page and reveals its generated QR code.
+    const snapUrl = String(order.paymentUrl || order.redirectUrl || "").trim();
+    if (!isQris && !snapUrl) {
+      showPaymentAlert("Tautan pembayaran Midtrans belum tersedia. Muat ulang halaman atau hubungi admin.");
+      return;
+    }
+
     const progressSteps = container.querySelectorAll(".leo-progress-step");
     progressSteps.forEach((item, index) => {
       item.classList.toggle("is-complete", index === 0);
@@ -402,6 +410,16 @@ function renderTransactionPage(container, order, alreadyPaid) {
     });
     const progressTrack = container.querySelector(".leo-progress-track");
     if (progressTrack) progressTrack.style.setProperty("--progress-width", "37.5%");
+
+    if (!isQris) {
+      startPaymentButton.disabled = true;
+      startPaymentButton.textContent = "Membuka pembayaran...";
+      window.location.assign(snapUrl);
+      return;
+    }
+
+    paymentStage.hidden = false;
+    startPaymentButton.hidden = true;
     paymentStage.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 
