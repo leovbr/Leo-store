@@ -369,7 +369,7 @@ function renderTransactionPage(container, order, alreadyPaid) {
 
   container.innerHTML =
     '<div class="leo-transaction-page">' +
-      '<section class="leo-transaction-progress"><div class="leo-section-title">Progress Transaksi</div><div class="leo-progress-track" style="--progress-fill:' + (isComplete ? 100 : Math.max(0, (step - 1) / 3 * 100)) + '%">' + progress + '</div><div class="leo-transaction-date">' + escapeHTML(formatPaymentDate(order.createdAt)) + '</div></section>' +
+      '<section class="leo-transaction-progress"><div class="leo-section-title">Progress Transaksi</div><div class="leo-progress-track" style="--progress-fill:' + (isComplete ? 100 : Math.min(100, (((step - 1) * 25 + 12.5) / 75) * 100)) + '%">' + progress + '</div><div class="leo-transaction-date">' + escapeHTML(formatPaymentDate(order.createdAt)) + '</div></section>' +
       '<section class="leo-account-card"><div class="product-card leo-account-product"><div class="product-image-wrap">' + image.replace('class="leo-account-image"','class="product-game-image"').replace('class="leo-account-image leo-account-placeholder"','class="product-game-image game-icon-empty"') + '</div><div class="product-info"><h3>' + escapeHTML(gameName) + '</h3><p class="product-publisher">' + escapeHTML(purchasedProduct) + '</p></div></div><div class="leo-account-details"><h2>Informasi Akun</h2>' + accountRows + '</div></section>' +
       '<section class="leo-billing-section"><details class="leo-billing-details"><summary>Rincian Pembayaran</summary><div class="leo-billing-card">' + billingRows + '</div></details>' +
       '<div class="leo-total-card"><strong>Total Pembayaran</strong><div><strong>' + formatPrice(total) + '</strong><button type="button" class="leo-copy-button" data-copy="' + total + '" aria-label="Salin total pembayaran">Salin</button></div></div></section>' +
@@ -401,7 +401,7 @@ function renderTransactionPage(container, order, alreadyPaid) {
       item.classList.toggle("is-current", index === 1);
     });
     const progressTrack = container.querySelector(".leo-progress-track");
-    if (progressTrack) progressTrack.style.setProperty("--progress-fill", "33.333%");
+    if (progressTrack) progressTrack.style.setProperty("--progress-fill", "50%");
     paymentStage.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 
