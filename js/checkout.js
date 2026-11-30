@@ -1088,11 +1088,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       localStorage.setItem("fidelis_orders", JSON.stringify(orders));
       localStorage.setItem("fidelis_last_order", JSON.stringify(order));
 
-      if (result.redirectUrl) {
-        window.location.href = result.redirectUrl;
-      } else {
-        window.location.href = "payment.html?id=" + encodeURIComponent(orderId);
-      }
+      // Keep every payment method on the LEOOSTORE order page first.
+      // Midtrans Snap opens only after the customer taps "Lakukan Pembayaran".
+      window.location.href = "payment.html?id=" + encodeURIComponent(orderId);
     } catch (error) {
       console.error("Payment creation failed:", error);
       if (checkoutButton) {
