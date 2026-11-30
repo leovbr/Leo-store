@@ -124,8 +124,9 @@ html body.payment-page #sideMenu:not(.active){
 .payment-page .leo-section-title{font-size:19px;font-weight:800;margin:0 0 18px}
 .payment-page .leo-progress-track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:relative;gap:4px;--progress-fill:16.6667%}
 .payment-page .leo-progress-track:before{content:"";position:absolute;top:19px;left:12.5%;right:12.5%;height:3px;border-radius:99px;background:#293044;}
-.payment-page .leo-progress-track:after{content:"";position:absolute;top:19px;left:12.5%;height:3px;width:75%;border-radius:99px;background:linear-gradient(90deg,#22c55e 0%,#4ade80 55%,#a78bfa 100%);transform:scaleX(calc(var(--progress-fill) / 100));transform-origin:left center;transition:transform .85s cubic-bezier(.22,.8,.25,1);box-shadow:0 0 9px #8b5cf688;animation:leoProgressLineIntro .85s cubic-bezier(.22,.8,.25,1) both;}
+.payment-page .leo-progress-track:after{content:"";position:absolute;top:19px;left:12.5%;height:3px;width:75%;border-radius:99px;background:linear-gradient(90deg,#22c55e 0%,#4ade80 48%,#a78bfa 100%),radial-gradient(circle at 100% 50%,#fff 0 1px,#c4b5fd 2px,#a78bfa88 5px,transparent 10px);background-size:200% 100%,100% 100%;background-position:0 0,center;transform:scaleX(calc(var(--progress-fill) / 100));transform-origin:left center;transition:transform .85s cubic-bezier(.22,.8,.25,1);box-shadow:0 0 9px #8b5cf688;animation:leoProgressLineIntro .85s cubic-bezier(.22,.8,.25,1) both,leoProgressLineGlow 2.4s ease-in-out .85s infinite;}
 @keyframes leoProgressLineIntro{from{transform:scaleX(0)}to{transform:scaleX(calc(var(--progress-fill) / 100))}}
+@media (prefers-reduced-motion:reduce){.payment-page .leo-progress-track:after{animation:none;transition:none}}\n@keyframes leoProgressLineGlow{0%,100%{background-position:0 0,center;filter:brightness(1);box-shadow:0 0 7px #8b5cf655,0 0 13px #8b5cf622}50%{background-position:100% 0,center;filter:brightness(1.45);box-shadow:0 0 11px #c4b5fdcc,0 0 22px #8b5cf677}}
 .payment-page .leo-progress-step{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:8px;color:#78839a;font-size:11px;font-weight:700}
 .payment-page .leo-progress-icon{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#151d2d;border:2px solid #343d50;color:#8590a5;font-size:19px;transition:background .3s ease,border-color .3s ease,color .3s ease,box-shadow .3s ease}.payment-page .leo-progress-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .payment-page .leo-progress-step.is-current .leo-progress-icon{background:linear-gradient(145deg,#7c3aed,#a855f7);border-color:#a78bfa;color:white;box-shadow:0 0 18px #8b5cf640}.payment-page .leo-progress-step.is-complete .leo-progress-icon{background:linear-gradient(145deg,#16a34a,#22c55e);border-color:#4ade80;color:white;box-shadow:0 0 16px #22c55e35}.payment-page .leo-progress-step.is-complete{color:#bbf7d0}
@@ -314,7 +315,7 @@ document.addEventListener("DOMContentLoaded",function(){
 <script src="js/header-auth.js?v=20261020-auth1" defer></script>
 <script src="js/floating-admin-drag.js?v=20261120-drag1" defer></script>
 
-<script src="js/payment.js?v=20261130-progress-line-motion1"></script>
+<script src="js/payment.js?v=20261130-progress-line-pulse1"></script>
 
 <script src="js/supabase-catalog.js?v=20261127-shared-search1"></script>
 <script src="js/site-search.js?v=20261127-navbar-align2"></script>
