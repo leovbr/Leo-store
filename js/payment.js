@@ -536,9 +536,17 @@ function getPaymentName(payment) {
 
     shopeepay: "ShopeePay",
 
+    gopay: "GoPay",
+
     linkaja: "LinkAja",
 
+    "bca-va": "BCA VA",
+
+    "bri-va": "BRI VA",
+
     "bni-va": "BNI VA",
+
+    "permata-va": "Permata VA",
 
     "maybank-va": "Maybank VA",
 
