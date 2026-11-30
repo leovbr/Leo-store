@@ -122,13 +122,13 @@ html body.payment-page #sideMenu:not(.active){
 .payment-page .order-section{padding:18px 0 70px}
 .payment-page .leo-transaction-page{display:flex;flex-direction:column;gap:18px;color:#f4f2ff;font-family:'Plus Jakarta Sans',Arial,sans-serif}
 .payment-page .leo-section-title{font-size:19px;font-weight:800;margin:0 0 18px}
-.payment-page .leo-progress-track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:relative;gap:4px}
-.payment-page .leo-progress-track:before{content:"";position:absolute;top:19px;left:12.5%;right:12.5%;height:3px;background:#293044}
+.payment-page .leo-progress-track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:relative;gap:4px}.payment-page .leo-progress-track{--progress-fill:0%}
+.payment-page .leo-progress-track:before{content:"";position:absolute;top:19px;left:12.5%;right:12.5%;height:3px;background:linear-gradient(to right,#22c55e 0%,#22c55e var(--progress-fill),#293044 var(--progress-fill),#293044 100%);transition:background .35s ease}
 .payment-page .leo-progress-step{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:8px;color:#78839a;font-size:11px;font-weight:700}
-.payment-page .leo-progress-icon{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#151d2d;border:2px solid #343d50;color:#8590a5;font-size:19px}
-.payment-page .leo-progress-step.is-active .leo-progress-icon{background:linear-gradient(145deg,#7c3aed,#a855f7);border-color:#a78bfa;color:white;box-shadow:0 0 18px #8b5cf640}
+.payment-page .leo-progress-icon{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#151d2d;border:2px solid #343d50;color:#8590a5;font-size:19px;transition:background .3s ease,border-color .3s ease,color .3s ease,box-shadow .3s ease}.payment-page .leo-progress-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.payment-page .leo-progress-step.is-current .leo-progress-icon{background:linear-gradient(145deg,#7c3aed,#a855f7);border-color:#a78bfa;color:white;box-shadow:0 0 18px #8b5cf640}.payment-page .leo-progress-step.is-complete .leo-progress-icon{background:linear-gradient(145deg,#16a34a,#22c55e);border-color:#4ade80;color:white;box-shadow:0 0 16px #22c55e35}.payment-page .leo-progress-step.is-complete{color:#bbf7d0}
 .payment-page .leo-progress-step.is-active{color:#d8c8ff}
-.payment-page .leo-progress-step.is-current .leo-progress-icon{box-shadow:0 0 0 5px #8b5cf622,0 0 22px #8b5cf659}
+.payment-page .leo-progress-step.is-current .leo-progress-icon{box-shadow:0 0 0 5px #8b5cf622,0 0 22px #8b5cf659}.payment-page .leo-progress-step.is-complete.is-current .leo-progress-icon{box-shadow:0 0 0 5px #22c55e20,0 0 22px #22c55e50}
 .payment-page .leo-progress-label{white-space:nowrap}
 .payment-page .leo-transaction-date{margin-top:24px;color:#c4c9d6;font-size:14px;font-weight:700}
 .payment-page .leo-account-card{display:grid;grid-template-columns:minmax(116px,160px) minmax(0,1fr);gap:16px;padding:15px;border:1px solid #94a3b824;border-radius:22px;background:linear-gradient(145deg,#17243a,#101a2b 75%);box-shadow:0 12px 30px #0003}
@@ -192,7 +192,7 @@ html body.payment-page #sideMenu:not(.active){
 }
 </style>
 
-<link rel="stylesheet" href="css/payment-transaction.css?v=20261130-account-inlinefix2">
+<link rel="stylesheet" href="css/payment-transaction.css?v=20261130-progress-lucide1">
 </head>
 
 
