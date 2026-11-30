@@ -44,30 +44,35 @@
 .payment-page .leo-start-payment[hidden]{display:none!important}
 
 /* Payment page game tile mirrors index.html All Games product-card. */
+/* Exact compact All Games tile treatment, scoped to the transaction card. */
 .payment-page .leo-account-card .leo-account-product{
-  display:flex;
-  flex-direction:column;
+  display:block;
   min-width:0;
+  padding:0;
   overflow:hidden;
-  background:var(--card);
-  border:1px solid var(--border);
-  border-radius:var(--radius-lg);
-  transition:
-    transform .2s ease,
-    background .2s ease,
-    border-color .2s ease;
+  background:linear-gradient(180deg,#101d31 0%,#30205f 58%,#4a2b91 100%);
+  border:1px solid var(--border,rgba(148,163,184,.14));
+  border-radius:var(--radius-lg,22px);
+  box-shadow:none;
+  text-decoration:none;
+  transition:transform .2s ease,background .2s ease,border-color .2s ease;
 }
 .payment-page .leo-account-card .leo-account-product:hover{
-  transform:translateY(-3px);
-  background:var(--card-hover);
-  border-color:var(--border-strong);
+  transform:translateY(-2px);
+  background:linear-gradient(180deg,#172a43 0%,#3a2677 58%,#5934a5 100%);
+  border-color:var(--border-strong,rgba(148,163,184,.24));
 }
 .payment-page .leo-account-card .leo-account-product .product-image-wrap{
   position:relative;
+  display:block;
   width:100%;
+  height:auto;
   aspect-ratio:1/1;
+  padding:0;
   overflow:hidden;
-  background:var(--card-2,#17243a);
+  border:0;
+  border-radius:0;
+  background:var(--card-2,#13243a);
 }
 .payment-page .leo-account-card .leo-account-product .product-game-image{
   display:block;
@@ -75,15 +80,22 @@
   height:100%;
   aspect-ratio:1/1;
   object-fit:cover;
+  transition:transform .3s ease;
+}
+.payment-page .leo-account-card .leo-account-product:hover .product-game-image{
+  transform:scale(1.04);
 }
 .payment-page .leo-account-card .leo-account-product .product-info{
+  display:block;
   min-width:0;
-  padding:7px 8px;
+  padding:7px 8px 7px;
+  background:transparent;
 }
 .payment-page .leo-account-card .leo-account-product .product-info h3{
+  display:block;
   margin:0;
   overflow:hidden;
-  color:var(--text,#f4f2ff);
+  color:var(--text,#f5f8ff);
   font-size:12px;
   font-weight:800;
   line-height:1.2;
@@ -102,4 +114,16 @@
   line-height:1.2;
   text-overflow:ellipsis;
   white-space:nowrap;
+}
+@media(prefers-reduced-motion:reduce){
+  .payment-page .leo-account-card .leo-account-product,
+  .payment-page .leo-account-card .leo-account-product .product-game-image{
+    transition:none;
+  }
+  .payment-page .leo-account-card .leo-account-product:hover{
+    transform:none;
+  }
+  .payment-page .leo-account-card .leo-account-product:hover .product-game-image{
+    transform:none;
+  }
 }
