@@ -1,0 +1,51 @@
+/* LEOOSTORE order detail redesign */
+body.order-page{background:#080f1d!important;color:#eef2ff}
+.order-detail-page{width:100%;max-width:760px;margin:0 auto;padding:8px 0 28px}
+.order-detail-redesign{display:grid;gap:16px}
+.od-section-title{margin:0 0 12px;font-size:16px;font-weight:800;color:#f5f3ff}
+.od-progress-card,.od-account-card,.od-payment-card,.od-total-card,.od-meta-card,.od-qris-card{border:1px solid rgba(148,163,184,.14);border-radius:19px;background:linear-gradient(145deg,rgba(20,32,53,.96),rgba(11,19,34,.98));padding:17px;box-shadow:0 12px 28px rgba(0,0,0,.16)}
+.od-progress{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;position:relative}
+.od-step{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;color:#718096;font-size:10px;font-weight:700;z-index:1}
+.od-step-icon{width:39px;height:39px;border:1px solid rgba(148,163,184,.24);border-radius:50%;display:grid;place-items:center;background:#0b1424;color:#8492a6;font-size:17px}
+.od-step.is-done .od-step-icon,.od-step.is-current .od-step-icon{background:linear-gradient(135deg,#7137d5,#9b5cf6);border-color:#b99aff;color:#fff;box-shadow:0 0 20px rgba(139,92,246,.25)}
+.od-step.is-done,.od-step.is-current{color:#d9c8ff}
+.od-progress-line{height:3px;background:rgba(148,163,184,.17);margin:-25px 12.5% 23px;position:relative;z-index:0;border-radius:9px}
+.od-progress-fill{height:100%;width:0;background:linear-gradient(90deg,#7c3aed,#c084fc);border-radius:9px;transition:width .3s ease}
+.od-date{color:#9baac0;font-size:12px;font-weight:650;padding:0 2px}
+.od-account-card{display:grid;grid-template-columns:116px minmax(0,1fr);gap:16px;align-items:center}
+.od-product-visual{min-width:0;overflow:hidden;border-radius:15px;background:#0a1220;text-align:center}
+.od-product-visual img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover}
+.od-product-caption{padding:9px 6px 10px;font-size:12px;font-weight:800;color:#f4efff;line-height:1.35}
+.od-product-caption small{display:block;margin-top:4px;color:#9eacc0;font-size:10px;font-weight:500}
+.od-account-details{display:grid;gap:10px;min-width:0}
+.od-account-details h3{margin:0 0 2px;font-size:15px}
+.od-account-row{display:grid;grid-template-columns:minmax(58px,.55fr) 10px minmax(0,1fr);gap:5px;font-size:12px;line-height:1.45;min-width:0}
+.od-account-row span{color:#9aa9be}.od-account-row strong{overflow-wrap:anywhere;color:#f1f5ff}
+.od-payment-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;border:0;background:#050a13;color:#f1f5ff;border-radius:13px;padding:15px 16px;font:700 14px inherit;text-align:left;cursor:pointer}
+.od-payment-heading .od-chevron{transition:transform .2s}
+.od-payment-heading[aria-expanded="false"] .od-chevron{transform:rotate(-90deg)}
+.od-payment-breakdown{margin-top:10px;padding:17px;border-radius:15px;background:rgba(4,9,18,.72);display:grid;gap:17px}
+.od-price-row{display:flex;justify-content:space-between;gap:14px;font-size:13px;color:#dbe4f2}
+.od-price-row span{color:#9eacc0}.od-price-divider{height:1px;background:rgba(148,163,184,.14)}
+.od-total-card{border:1px solid rgba(139,92,246,.65);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px}
+.od-total-card strong{font-size:14px}.od-total-value{display:flex;align-items:center;gap:9px;color:#c4a5ff;font-size:20px;font-weight:900;white-space:nowrap}
+.od-copy{border:0;background:transparent;color:#c4b5fd;padding:5px;min-width:34px;min-height:34px;font-size:17px;cursor:pointer}
+.od-meta-list{display:grid;gap:18px}
+.od-meta-item{display:grid;gap:6px;min-width:0}
+.od-meta-label{font-size:12px;color:#9eacc0}
+.od-meta-value{font-size:14px;font-weight:750;color:#f1f5ff;overflow-wrap:anywhere}
+.od-status{display:inline-flex;width:max-content;max-width:100%;padding:6px 11px;border-radius:999px;background:rgba(148,163,184,.15);color:#dbeafe;font-size:11px;font-weight:850}
+.od-status.is-waiting{background:rgba(245,158,11,.14);color:#fcd34d}
+.od-status.is-success{background:rgba(34,197,94,.14);color:#86efac}
+.od-status.is-danger{background:rgba(244,63,94,.15);color:#fda4af}
+.od-message{padding:13px 14px;border-radius:13px;background:rgba(124,58,237,.09);border:1px solid rgba(167,139,250,.16);color:#d6d2e8;font-size:12px;line-height:1.65}
+.od-qris-card{text-align:center}
+.od-qris-image{display:block;width:min(100%,280px);margin:13px auto;padding:12px;border-radius:16px;background:#fff}
+.od-qris-image img{display:block;width:100%;height:auto;object-fit:contain}
+.od-qris-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:9px}
+.od-action-link{display:inline-flex;align-items:center;justify-content:center;min-height:43px;padding:0 16px;border-radius:12px;background:linear-gradient(110deg,#7137d5,#9b5cf6);color:#fff;text-decoration:none;font-size:12px;font-weight:800}
+.od-action-link.secondary{background:rgba(148,163,184,.12);border:1px solid rgba(148,163,184,.2)}
+.od-actions{display:grid;gap:9px}
+.od-empty-note{color:#9eacc0;font-size:12px;line-height:1.6}
+@media(max-width:520px){.order-detail-page{padding-top:3px}.od-progress-card,.od-account-card,.od-payment-card,.od-total-card,.od-meta-card,.od-qris-card{padding:14px;border-radius:16px}.od-account-card{grid-template-columns:100px minmax(0,1fr);gap:12px}.od-account-row{grid-template-columns:54px 8px minmax(0,1fr);font-size:11px}.od-step{font-size:9px}.od-step-icon{width:35px;height:35px}.od-total-value{font-size:18px}.od-section-title{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.od-progress-fill,.od-step-icon,.od-chevron{transition:none}}
