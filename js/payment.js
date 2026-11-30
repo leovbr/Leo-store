@@ -309,7 +309,7 @@ function renderTransactionPage(container, order, alreadyPaid) {
   const isComplete = status === "Top Up Berhasil";
   const isExpired = status === "Kadaluarsa" || status === "Expired";
   const isCancelled = status === "Dibatalkan";
-  const step = isComplete ? 4 : isProcessing ? 3 : isWaiting ? 2 : 1;
+  const step = isComplete ? 4 : isProcessing ? 3 : isWaiting ? 1 : 1;
   const gameName = order.gameName || order.game || "Game";
   const gameImage = order.gameImage || order.image || order.gameImg || order.gameLogo || "";
   const subtotal = Number(order.subtotal);
@@ -364,8 +364,8 @@ function renderTransactionPage(container, order, alreadyPaid) {
   container.innerHTML =
     '<div class="leo-transaction-page">' +
       '<section class="leo-transaction-progress"><div class="leo-section-title">Progress Transaksi</div><div class="leo-progress-track">' + progress + '</div><div class="leo-transaction-date">' + escapeHTML(formatPaymentDate(order.createdAt)) + '</div></section>' +
-      '<section class="leo-account-card"><div class="leo-account-product">' + image + '<div class="leo-account-product-caption"><strong>' + escapeHTML(gameName) + '</strong></div></div><div class="leo-account-details"><h2>Informasi Akun</h2>' + accountRows + '</div></section>' +
-      '<section class="leo-billing-section"><details class="leo-billing-details" open><summary>Rincian Pembayaran</summary><div class="leo-billing-card">' + billingRows + '</div></details>' +
+      '<section class="leo-account-card"><div class="leo-account-product">' + image + '<div class="leo-account-product-caption"><strong>' + escapeHTML(gameName) + '</strong><span>' + escapeHTML(purchasedProduct) + '</span></div></div><div class="leo-account-details"><h2>Informasi Akun</h2>' + accountRows + '</div></section>' +
+      '<section class="leo-billing-section"><details class="leo-billing-details"><summary>Rincian Pembayaran</summary><div class="leo-billing-card">' + billingRows + '</div></details>' +
       '<div class="leo-total-card"><strong>Total Pembayaran</strong><div><strong>' + formatPrice(total) + '</strong><button type="button" class="leo-copy-button" data-copy="' + total + '" aria-label="Salin total pembayaran">▢</button></div></div></section>' +
       '<section class="leo-transaction-meta">' +
         '<div class="leo-meta-item"><span>Metode Pembayaran</span><strong>' + escapeHTML(paymentName) + '</strong></div>' +
@@ -374,11 +374,28 @@ function renderTransactionPage(container, order, alreadyPaid) {
         '<div class="leo-meta-item"><span>Status Transaksi</span><strong><span class="leo-status-pill ' + transactionStatusClass + '">' + escapeHTML(status.toUpperCase()) + '</span></strong></div>' +
         '<div class="leo-meta-item leo-message-item"><span>Pesan</span><strong>' + escapeHTML(message) + '</strong></div>' +
       '</section>' +
-      (isQris && isWaiting ? '<div class="leo-payment-instruction">Pindai kode QR menggunakan aplikasi pembayaran yang mendukung QRIS.</div>' : (!isQris && isWaiting ? '<div class="leo-payment-instruction">Ikuti instruksi pembayaran dari ' + escapeHTML(paymentName) + ' untuk menyelesaikan transaksi.</div>' : "")) +
-      qrisMarkup +
-      (isWaiting ? '<button id="paidButton" class="leo-payment-check" type="button">Cek Status Pembayaran</button>' : "") +
-      '<a class="leo-back-order" href="order.html?id=' + encodeURIComponent(order.orderId || "") + '">Lihat Detail Pesanan</a>' +
+      (isWaiting ? '<button id="leo-start-payment" class="leo-start-payment" type="button">Lakukan Pembayaran <span aria-hidden="true">→</span></button>' : "") +
+      '<section class="leo-payment-stage" id="leo-payment-stage" hidden>' +
+        (isQris && isWaiting ? '<div class="leo-payment-instruction">Pindai kode QR menggunakan aplikasi pembayaran yang mendukung QRIS.</div>' : (!isQris && isWaiting ? '<div class="leo-payment-instruction">Ikuti instruksi pembayaran dari ' + escapeHTML(paymentName) + ' untuk menyelesaikan transaksi.</div>' : "")) +
+        qrisMarkup +
+        (isWaiting ? '<button id="paidButton" class="leo-payment-check" type="button">Cek Status Pembayaran</button>' : "") +
+        '<a class="leo-back-order" href="order.html?id=' + encodeURIComponent(order.orderId || "") + '">Lihat Detail Pesanan</a>' +
+      '</section>' +
     '</div>';
+
+  const startPaymentButton = container.querySelector("#leo-start-payment");
+  const paymentStage = container.querySelector("#leo-payment-stage");
+  startPaymentButton?.addEventListener("click", () => {
+    if (!paymentStage) return;
+    paymentStage.hidden = false;
+    startPaymentButton.hidden = true;
+    const progressSteps = container.querySelectorAll(".leo-progress-step");
+    progressSteps.forEach((item, index) => {
+      item.classList.toggle("is-active", index < 2);
+      item.classList.toggle("is-current", index === 1);
+    });
+    paymentStage.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
 
   container.querySelectorAll("[data-copy]").forEach(button => {
     button.addEventListener("click", async () => {
