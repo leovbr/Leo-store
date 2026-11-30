@@ -123,13 +123,13 @@ html body.payment-page #sideMenu:not(.active){
 .payment-page .leo-transaction-page{display:flex;flex-direction:column;gap:18px;color:#f4f2ff;font-family:'Plus Jakarta Sans',Arial,sans-serif}
 .payment-page .leo-section-title{font-size:19px;font-weight:800;margin:0 0 18px}
 .payment-page .leo-progress-track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:relative;gap:4px;--progress-fill:16.6667%}
-.payment-page .leo-progress-track:before{content:"";position:absolute;top:19px;left:12.5%;right:12.5%;height:3px;border-radius:99px;background:#293044;}
-.payment-page .leo-progress-fill{position:absolute;z-index:0;top:19px;left:12.5%;width:var(--progress-width,12.5%);height:3px;border-radius:99px;background:linear-gradient(90deg,#22c55e 0%,#4ade80 48%,#a78bfa 100%);background-size:200% 100%;background-position:0 0;box-shadow:0 0 9px #8b5cf688;transition:width .85s cubic-bezier(.22,.8,.25,1);animation:leoProgressLineGlow 2.4s ease-in-out infinite;}
+.payment-page .leo-progress-track:before{content:"";position:absolute;z-index:0;top:19px;left:12.5%;right:12.5%;height:3px;border-radius:99px;background:#293044;}
+.payment-page .leo-progress-fill{position:absolute!important;z-index:1!important;display:block!important;top:19px!important;left:12.5%!important;width:var(--progress-width,12.5%)!important;max-width:75%;height:3px!important;min-height:3px;border-radius:99px;background:linear-gradient(90deg,#22c55e 0%,#4ade80 48%,#a78bfa 100%)!important;background-size:200% 100%;background-position:0 0;box-shadow:0 0 9px #8b5cf688,0 0 16px #8b5cf644;transition:width .85s cubic-bezier(.22,.8,.25,1);animation:leoProgressLineGlow 2.4s ease-in-out infinite;pointer-events:none;}
 .payment-page .leo-progress-fill:after{content:"";position:absolute;right:-2px;top:50%;width:7px;height:7px;border-radius:50%;background:#e9d5ff;transform:translate(50%,-50%);box-shadow:0 0 5px 2px #c4b5fd,0 0 13px 4px #8b5cf6aa;animation:leoProgressEndPulse 1.6s ease-in-out infinite;}
 @keyframes leoProgressLineGlow{0%,100%{background-position:0 0;filter:brightness(1);box-shadow:0 0 7px #8b5cf655,0 0 13px #8b5cf622}50%{background-position:100% 0;filter:brightness(1.45);box-shadow:0 0 11px #c4b5fdcc,0 0 22px #8b5cf677}}
 @keyframes leoProgressEndPulse{0%,100%{opacity:.72;box-shadow:0 0 4px 1px #c4b5fd,0 0 9px 3px #8b5cf688}50%{opacity:1;box-shadow:0 0 7px 3px #fff,0 0 17px 6px #a78bfa}}
 @media (prefers-reduced-motion:reduce){.payment-page .leo-progress-fill,.payment-page .leo-progress-fill:after{animation:none;transition:none}}
-.payment-page .leo-progress-step{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:8px;color:#78839a;font-size:11px;font-weight:700}
+.payment-page .leo-progress-step{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:8px;color:#78839a;font-size:11px;font-weight:700}
 .payment-page .leo-progress-icon{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#151d2d;border:2px solid #343d50;color:#8590a5;font-size:19px;transition:background .3s ease,border-color .3s ease,color .3s ease,box-shadow .3s ease}.payment-page .leo-progress-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .payment-page .leo-progress-step.is-current .leo-progress-icon{background:linear-gradient(145deg,#7c3aed,#a855f7);border-color:#a78bfa;color:white;box-shadow:0 0 18px #8b5cf640}.payment-page .leo-progress-step.is-complete .leo-progress-icon{background:linear-gradient(145deg,#16a34a,#22c55e);border-color:#4ade80;color:white;box-shadow:0 0 16px #22c55e35}.payment-page .leo-progress-step.is-complete{color:#bbf7d0}
 .payment-page .leo-progress-step.is-active{color:#d8c8ff}
@@ -317,7 +317,7 @@ document.addEventListener("DOMContentLoaded",function(){
 <script src="js/header-auth.js?v=20261020-auth1" defer></script>
 <script src="js/floating-admin-drag.js?v=20261120-drag1" defer></script>
 
-<script src="js/payment.js?v=20261130-progress-line-real-element1"></script>
+<script src="js/payment.js?v=20261130-progress-line-visible3"></script>
 
 <script src="js/supabase-catalog.js?v=20261127-shared-search1"></script>
 <script src="js/site-search.js?v=20261127-navbar-align2"></script>
