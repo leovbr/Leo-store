@@ -328,12 +328,18 @@ function renderTransactionPage(container, order, alreadyPaid) {
           : "Silakan selesaikan pembayaran sebelum batas waktu berakhir.";
 
   const steps = [
-    ["Pesanan", "▣"], ["Pembayaran", "◇"], ["Diproses", "▤"], ["Selesai", "✓"]
+    ["Pesanan", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>'],
+    ["Pembayaran", '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/></svg>'],
+    ["Diproses", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7 12 3l9 4v10l-9 4-9-4V7Z"/><path d="m3 7 9 4 9-4M12 11v10M8 5l9 4"/></svg>'],
+    ["Selesai", '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16.5 9"/></svg>']
   ];
-  const progress = steps.map((item, index) =>
-    '<div class="leo-progress-step ' + (index + 1 <= step ? "is-active" : "") + (index + 1 === step ? " is-current" : "") + '">' +
-    '<span class="leo-progress-icon">' + item[1] + '</span><span class="leo-progress-label">' + item[0] + '</span></div>'
-  ).join("");
+  const progress = steps.map((item, index) => {
+    const completed = index + 1 < step || isComplete;
+    const current = index + 1 === step;
+    const stateClass = completed ? "is-complete" : current ? "is-current" : "";
+    return '<div class="leo-progress-step ' + stateClass + '">' +
+      '<span class="leo-progress-icon">' + item[1] + '</span><span class="leo-progress-label">' + item[0] + '</span></div>';
+  }).join("");
 
   const image = gameImage
     ? '<img class="leo-account-image" src="' + escapeHTML(gameImage) + '" alt="' + escapeHTML(gameName) + '" loading="lazy" onerror="this.style.display=\'none\'">'
@@ -391,9 +397,11 @@ function renderTransactionPage(container, order, alreadyPaid) {
     startPaymentButton.hidden = true;
     const progressSteps = container.querySelectorAll(".leo-progress-step");
     progressSteps.forEach((item, index) => {
-      item.classList.toggle("is-active", index < 2);
+      item.classList.toggle("is-complete", index === 0);
       item.classList.toggle("is-current", index === 1);
     });
+    const progressTrack = container.querySelector(".leo-progress-track");
+    if (progressTrack) progressTrack.style.setProperty("--progress-fill", "33.333%");
     paymentStage.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 
