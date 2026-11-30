@@ -23,6 +23,11 @@ CREATE TABLE IF NOT EXISTS orders (
   midtrans_status TEXT,
   snap_token TEXT,
   snap_redirect_url TEXT,
+  qris_url TEXT,
+  qris_expiry_time TEXT,
+  payment_data TEXT,
+  payment_expiry_time TEXT,
+  payment_redirect_url TEXT,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
