@@ -140,9 +140,9 @@ html body.payment-page #sideMenu:not(.active){
 .payment-page .leo-account-product-caption span{font-size:10px;color:#aab5c8;line-height:1.4}
 .payment-page .leo-account-details{min-width:0;padding:3px 0}
 .payment-page .leo-account-details h2{margin:0 0 12px;font-size:16px;font-weight:800}
-.payment-page .leo-account-row{display:grid;grid-template-columns:minmax(64px,.75fr) minmax(0,1.25fr);gap:8px;margin:0 0 11px;font-size:13px;line-height:1.45}
-.payment-page .leo-account-row span{color:#aab5c8}
-.payment-page .leo-account-row strong{min-width:0;overflow-wrap:anywhere;color:#f4f2ff;font-weight:700}
+.payment-page .leo-account-row{display:flex;align-items:baseline;gap:10px;min-width:0;margin:0 0 11px;font-size:13px;line-height:1.45}
+.payment-page .leo-account-row span{flex:0 0 auto;color:#aab5c8}
+.payment-page .leo-account-row strong{display:block;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f4f2ff;font-weight:700}
 .payment-page .leo-billing-section{display:flex;flex-direction:column;gap:14px}
 .payment-page .leo-billing-details{border-radius:15px;overflow:hidden}
 .payment-page .leo-billing-details summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:11px 17px;background:#111a29;color:#f3f4fa;font-size:15px;font-weight:700;cursor:pointer;transition:background .2s ease}
@@ -192,7 +192,7 @@ html body.payment-page #sideMenu:not(.active){
 }
 </style>
 
-<link rel="stylesheet" href="css/payment-transaction.css?v=20261130-exact-allgames-card1">
+<link rel="stylesheet" href="css/payment-transaction.css?v=20261130-inline-id-memo1">
 </head>
 
 
@@ -312,7 +312,7 @@ document.addEventListener("DOMContentLoaded",function(){
 <script src="js/header-auth.js?v=20261020-auth1" defer></script>
 <script src="js/floating-admin-drag.js?v=20261120-drag1" defer></script>
 
-<script src="js/payment.js?v=20261130-order-review-stage1"></script>
+<script src="js/payment.js?v=20261130-inline-id-memo1"></script>
 
 <script src="js/supabase-catalog.js?v=20261127-shared-search1"></script>
 <script src="js/site-search.js?v=20261127-navbar-align2"></script>
