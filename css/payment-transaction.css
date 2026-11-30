@@ -49,11 +49,18 @@
   flex-direction:column;
   min-width:0;
   overflow:hidden;
-  background:var(--card,#101b2d);
-  border:1px solid var(--border,rgba(150,160,190,.2));
-  border-radius:var(--radius-lg,16px);
-  box-shadow:none;
-  transition:none;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--radius-lg);
+  transition:
+    transform .2s ease,
+    background .2s ease,
+    border-color .2s ease;
+}
+.payment-page .leo-account-card .leo-account-product:hover{
+  transform:translateY(-3px);
+  background:var(--card-hover);
+  border-color:var(--border-strong);
 }
 .payment-page .leo-account-card .leo-account-product .product-image-wrap{
   position:relative;
