@@ -356,7 +356,7 @@ function renderOrder(container, order) {
   const status = String(order.status || "Menunggu Pembayaran");
   const isExpired = /kadaluarsa|kedaluwarsa|expired/i.test(status);
   const isCancelled = /dibatalkan|cancelled|canceled/i.test(status);
-  const isDone = status === "Top Up Berhasil";
+  const isDone = /top\\s*up\\s+(?:berhasil|sukses)|pesanan\\s+selesai|transaksi\\s+selesai|^selesai$|^completed?$/i.test(status.trim());
   const isProcessing = status === "Pesanan Diproses";
   const isPaid = status === "Pembayaran Berhasil";
   const isWaiting = status === "Menunggu Pembayaran";
