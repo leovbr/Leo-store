@@ -209,8 +209,10 @@ async function syncOrderFromBackend(order) {
 
     renderCurrentPage(merged);
 
-    if (merged.status === "Menunggu Pembayaran") {
-      setTimeout(() => syncOrderFromBackend(merged), 3000);
+    // Keep the detail page synchronized while payment is pending or fulfillment is in progress.
+    // Terminal states (Top Up Berhasil, Kadaluarsa, Dibatalkan) stop polling.
+    if (["Menunggu Pembayaran", "Pembayaran Berhasil", "Pesanan Diproses"].includes(String(merged.status || ""))) {
+      setTimeout(() => syncOrderFromBackend(merged), merged.status === "Menunggu Pembayaran" ? 3000 : 8000);
     }
   } catch (error) {
     console.error("Order status sync failed:", error);
