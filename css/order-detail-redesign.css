@@ -166,3 +166,8 @@ body.order-page{background:#080f1d!important;color:#eef2ff}
   white-space:nowrap!important;
   text-overflow:ellipsis!important;
 }
+
+/* Order number copy control: clear overlapping-sheets icon and consistent feedback. */
+.order-page .leo-copy-order{flex:0 0 34px;width:34px;height:34px;min-width:34px;padding:0;border:1px solid rgba(167,139,250,.24);border-radius:10px;background:rgba(167,139,250,.12);color:#d8c8ff;transition:background .18s ease,color .18s ease,border-color .18s ease}
+.order-page .leo-copy-order svg{display:block;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.order-page .leo-copy-order.is-copied{background:rgba(34,197,94,.16);border-color:rgba(74,222,128,.35);color:#86efac}
