@@ -438,7 +438,7 @@ function renderOrder(container, order) {
           <summary>Rincian Pembayaran</summary>
           <div class="leo-billing-card">${billingRows}</div>
         </details>
-        <div class="leo-total-card"><strong>Total Pembayaran</strong><div><strong>${formatPrice(total)}</strong><button type="button" class="leo-copy-button" data-copy="${total}" aria-label="Salin total pembayaran">Salin</button></div></div>
+        <div class="leo-total-card"><strong>Total Pembayaran</strong><div><strong>${formatPrice(total)}</strong><button type="button" class="leo-copy-button leo-copy-order leo-copy-total" data-copy="${total}" aria-label="Salin total pembayaran" title="Salin total pembayaran"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg></button></div></div>
       </section>
       <section class="leo-transaction-meta">
         <div class="leo-meta-item"><span>Metode Pembayaran</span><strong>${escapeHTML(paymentName)}</strong></div>
