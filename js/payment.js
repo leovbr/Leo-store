@@ -122,6 +122,7 @@ const LAST_ORDER_KEY =
         ...order,
         payment: backendOrder.paymentId || order.payment,
         gameImage: backendOrder.gameImage || order.gameImage || order.image || "",
+        gameBanner: backendOrder.gameBanner || order.gameBanner || "",
         gameName: backendOrder.gameName || backendOrder.productName || order.gameName || order.game || "Game",
         playerId: backendOrder.playerId || order.playerId || "",
         server: backendOrder.server || order.server || "",
@@ -404,6 +405,13 @@ function renderTransactionPage(container, order, alreadyPaid) {
         '<a class="leo-back-order" href="order.html?id=' + encodeURIComponent(order.orderId || "") + '">Lihat Detail Pesanan</a>' +
       '</section>' +
     '</div>';
+
+  const accountCard = container.querySelector(".leo-account-card");
+  const accountBanner = String(order.gameBanner || "").trim();
+  if (accountCard && /^https?:\\/\\//i.test(accountBanner)) {
+    accountCard.style.setProperty("--leo-game-banner", 'url("' + accountBanner.replace(/["\\\\\\n\\r]/g, "") + '")');
+    accountCard.classList.add("has-game-banner");
+  }
 
   const startPaymentButton = container.querySelector("#leo-start-payment");
   const paymentStage = container.querySelector("#leo-payment-stage");
