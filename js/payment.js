@@ -389,7 +389,7 @@ function renderTransactionPage(container, order, alreadyPaid) {
       '<section class="leo-transaction-progress"><div class="leo-section-title">Progress Transaksi</div><div class="leo-progress-track" style="--progress-width:' + (isComplete ? 75 : ((step - 1) * 25 + 12.5)) + '%"><span class="leo-progress-fill" aria-hidden="true"></span>' + progress + '</div><div class="leo-transaction-date">' + escapeHTML(formatPaymentDate(order.createdAt)) + '</div></section>' +
       '<section class="leo-account-card"><div class="product-card leo-account-product"><div class="product-image-wrap">' + image.replace('class="leo-account-image"','class="product-game-image"').replace('class="leo-account-image leo-account-placeholder"','class="product-game-image game-icon-empty"') + '</div><div class="product-info"><h3>' + escapeHTML(gameName) + '</h3><p class="product-publisher">' + escapeHTML(purchasedProduct) + '</p></div></div><div class="leo-account-details"><h2>Informasi Akun</h2>' + accountRows + '</div></section>' +
       '<section class="leo-billing-section"><details class="leo-billing-details"><summary>Rincian Pembayaran</summary><div class="leo-billing-card">' + billingRows + '</div></details>' +
-      '<div class="leo-total-card"><strong>Total Pembayaran</strong><div><strong>' + formatPrice(total) + '</strong><button type="button" class="leo-copy-button" data-copy="' + total + '" aria-label="Salin total pembayaran">Salin</button></div></div></section>' +
+      '<div class="leo-total-card"><strong>Total Pembayaran</strong><div><strong>' + formatPrice(total) + '</strong><button type="button" class="leo-copy-button leo-copy-total" data-copy="' + total + '" aria-label="Salin total pembayaran" title="Salin total pembayaran"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg></button></div></div></section>' +
       '<section class="leo-transaction-meta">' +
         '<div class="leo-meta-item"><span>Metode Pembayaran</span><strong>' + escapeHTML(paymentName) + '</strong></div>' +
         '<div class="leo-meta-item"><span>Nomor Pesanan</span><strong class="leo-copy-value">' + escapeHTML(order.orderId || "-") + ' <button type="button" class="leo-copy-button" data-copy="' + escapeHTML(order.orderId || "") + '" aria-label="Salin nomor pesanan">▢</button></strong></div>' +
@@ -455,9 +455,18 @@ function renderTransactionPage(container, order, alreadyPaid) {
       const value = button.getAttribute("data-copy") || "";
       try {
         await navigator.clipboard.writeText(value);
-        const old = button.textContent;
-        button.textContent = "✓";
-        setTimeout(() => { button.textContent = old; }, 1200);
+        if (button.classList.contains("leo-copy-total")) {
+          button.classList.add("is-copied");
+          button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg>';
+          setTimeout(() => {
+            button.classList.remove("is-copied");
+            button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg>';
+          }, 1300);
+        } else {
+          const old = button.textContent;
+          button.textContent = "✓";
+          setTimeout(() => { button.textContent = old; }, 1200);
+        }
       } catch (_) {
         showPaymentAlert("Tidak dapat menyalin otomatis. Silakan salin secara manual.");
       }
