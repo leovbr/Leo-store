@@ -17,9 +17,9 @@
   isolation:isolate!important;
   overflow:hidden!important;
   background:
-    radial-gradient(ellipse 90% 120% at 8% 115%,rgba(111,75,205,.20),transparent 72%),
-    radial-gradient(ellipse 75% 100% at 100% 100%,rgba(73,66,157,.14),transparent 72%),
-    linear-gradient(118deg,#17243b 0%,#17233a 52%,#142139 100%)!important;
+    radial-gradient(ellipse 92% 135% at 8% 115%,rgba(126,82,235,.48),transparent 72%),
+    radial-gradient(ellipse 82% 115% at 100% 100%,rgba(88,91,205,.34),transparent 72%),
+    linear-gradient(118deg,#29345b 0%,#222d50 52%,#1b2b49 100%)!important;
 }
 .payment-page .leo-account-product .product-info::before,
 .payment-page .leo-account-product .product-info::after,
@@ -33,7 +33,7 @@
 }
 .payment-page .leo-account-product .product-info::before,
 .order-page .leo-account-product .product-info::before{
-  opacity:.34!important;
+  opacity:.48!important;
   background-image:
     radial-gradient(circle,rgba(207,190,255,.72) 0 .9px,transparent 1.7px),
     radial-gradient(circle,rgba(157,133,255,.62) 0 1px,transparent 1.9px)!important;
@@ -43,7 +43,7 @@
 }
 .payment-page .leo-account-product .product-info::after,
 .order-page .leo-account-product .product-info::after{
-  opacity:.42!important;
+  opacity:.58!important;
   background:
     radial-gradient(ellipse 70% 90% at 0% 100%,rgba(130,91,239,.18),transparent 72%),
     linear-gradient(108deg,transparent 34%,rgba(184,163,255,.035) 52%,transparent 70%)!important;
