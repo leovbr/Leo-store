@@ -50,3 +50,18 @@
     margin-right:-12px;
   }
 }
+
+
+/* Mobile: the animation panel starts immediately beneath the navbar. */
+@media(max-width:600px){
+  body.order-page .order-section,
+  body.payment-page .order-section{
+    padding-top:0!important;
+  }
+  body.order-page .leo-transaction-page > .leo-status-art,
+  body.payment-page .leo-transaction-page > .leo-status-art{
+    margin-top:0!important;
+    border-top-left-radius:0!important;
+    border-top-right-radius:0!important;
+  }
+}
