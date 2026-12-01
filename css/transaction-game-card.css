@@ -11,7 +11,7 @@
 }
 
 /* payment.html uses .leo-account-product-caption; order.html uses .product-info. */
-.payment-page .leo-account-product-caption,
+.payment-page .leo-account-product .product-info,
 .order-page .leo-account-product .product-info{
   position:relative!important;
   isolation:isolate!important;
@@ -21,8 +21,8 @@
     radial-gradient(ellipse 75% 100% at 100% 100%,rgba(73,66,157,.14),transparent 72%),
     linear-gradient(118deg,#17243b 0%,#17233a 52%,#142139 100%)!important;
 }
-.payment-page .leo-account-product-caption::before,
-.payment-page .leo-account-product-caption::after,
+.payment-page .leo-account-product .product-info::before,
+.payment-page .leo-account-product .product-info::after,
 .order-page .leo-account-product .product-info::before,
 .order-page .leo-account-product .product-info::after{
   content:""!important;
@@ -31,7 +31,7 @@
   z-index:0!important;
   pointer-events:none!important;
 }
-.payment-page .leo-account-product-caption::before,
+.payment-page .leo-account-product .product-info::before,
 .order-page .leo-account-product .product-info::before{
   opacity:.34!important;
   background-image:
@@ -41,7 +41,7 @@
   background-position:7px 5px,34px 22px!important;
   animation:homeGameStardustDrift 28s linear infinite!important;
 }
-.payment-page .leo-account-product-caption::after,
+.payment-page .leo-account-product .product-info::after,
 .order-page .leo-account-product .product-info::after{
   opacity:.42!important;
   background:
@@ -51,16 +51,16 @@
   background-position:0% 100%,0% 50%!important;
   animation:homeGameEnergyFlow 18s ease-in-out infinite alternate!important;
 }
-.payment-page .leo-account-product-caption strong,
-.payment-page .leo-account-product-caption span,
+.payment-page .leo-account-product .product-info strong,
+.payment-page .leo-account-product .product-info span,
 .order-page .leo-account-product .product-info h3,
 .order-page .leo-account-product .product-info .product-publisher{
   position:relative!important;
   z-index:1!important;
 }
 @media(prefers-reduced-motion:reduce){
-  .payment-page .leo-account-product-caption::before,
-  .payment-page .leo-account-product-caption::after,
+  .payment-page .leo-account-product .product-info::before,
+  .payment-page .leo-account-product .product-info::after,
   .order-page .leo-account-product .product-info::before,
   .order-page .leo-account-product .product-info::after{animation:none!important}
 }
