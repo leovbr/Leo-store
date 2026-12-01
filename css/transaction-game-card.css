@@ -64,3 +64,52 @@
   .order-page .leo-account-product .product-info::before,
   .order-page .leo-account-product .product-info::after{animation:none!important}
 }
+
+
+/* Game-specific admin banner behind the full account card. */
+.payment-page .leo-account-card.has-game-banner,
+.order-page .leo-account-card.has-game-banner{
+  position:relative!important;
+  isolation:isolate!important;
+  overflow:hidden!important;
+  background:#101d31!important;
+}
+.payment-page .leo-account-card.has-game-banner::before,
+.order-page .leo-account-card.has-game-banner::before{
+  content:""!important;
+  position:absolute!important;
+  inset:0!important;
+  z-index:-2!important;
+  background-image:var(--leo-game-banner)!important;
+  background-size:cover!important;
+  background-position:center 38%!important;
+  background-repeat:no-repeat!important;
+  opacity:.58!important;
+  transform:scale(1.015)!important;
+}
+.payment-page .leo-account-card.has-game-banner::after,
+.order-page .leo-account-card.has-game-banner::after{
+  content:""!important;
+  position:absolute!important;
+  inset:0!important;
+  z-index:-1!important;
+  pointer-events:none!important;
+  background:
+    linear-gradient(180deg,rgba(8,15,29,.36) 0%,rgba(10,19,36,.72) 54%,rgba(10,19,36,.94) 100%),
+    linear-gradient(90deg,rgba(10,18,34,.22),rgba(10,18,34,.56))!important;
+}
+.payment-page .leo-account-card.has-game-banner .leo-account-product,
+.payment-page .leo-account-card.has-game-banner .leo-account-details,
+.order-page .leo-account-card.has-game-banner .leo-account-product,
+.order-page .leo-account-card.has-game-banner .leo-account-details{
+  position:relative!important;
+  z-index:1!important;
+}
+.payment-page .leo-account-card.has-game-banner .leo-account-details,
+.order-page .leo-account-card.has-game-banner .leo-account-details{
+  text-shadow:0 1px 3px rgba(0,0,0,.38);
+}
+@media(prefers-reduced-motion:reduce){
+  .payment-page .leo-account-card.has-game-banner::before,
+  .order-page .leo-account-card.has-game-banner::before{transform:none!important}
+}
