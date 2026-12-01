@@ -408,9 +408,14 @@ function renderTransactionPage(container, order, alreadyPaid) {
 
   const accountCard = container.querySelector(".leo-account-card");
   const accountBanner = String(order.gameBanner || "").trim();
-  if (accountCard && /^https?:\\/\\//i.test(accountBanner)) {
-    accountCard.style.setProperty("--leo-game-banner", 'url("' + accountBanner.replace(/["\\\\\\n\\r]/g, "") + '")');
-    accountCard.classList.add("has-game-banner");
+  if (accountCard && accountBanner) {
+    try {
+      const bannerUrl = new URL(accountBanner, window.location.href);
+      if (bannerUrl.protocol === "https:" || bannerUrl.protocol === "http:") {
+        accountCard.style.setProperty("--leo-game-banner", "url(" + JSON.stringify(bannerUrl.href) + ")");
+        accountCard.classList.add("has-game-banner");
+      }
+    } catch (_) {}
   }
 
   const startPaymentButton = container.querySelector("#leo-start-payment");
