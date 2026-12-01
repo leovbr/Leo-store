@@ -10,7 +10,7 @@
   box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 8px 22px rgba(2,7,18,.16)!important;
 }
 
-/* payment.html uses .leo-account-product-caption; order.html uses .product-info. */
+/* Both transaction pages render the product title and publisher inside .product-info. */
 .payment-page .leo-account-product .product-info,
 .order-page .leo-account-product .product-info{
   position:relative!important;
@@ -51,8 +51,8 @@
   background-position:0% 100%,0% 50%!important;
   animation:homeGameEnergyFlow 18s ease-in-out infinite alternate!important;
 }
-.payment-page .leo-account-product .product-info strong,
-.payment-page .leo-account-product .product-info span,
+.payment-page .leo-account-product .product-info h3,
+.payment-page .leo-account-product .product-info .product-publisher,
 .order-page .leo-account-product .product-info h3,
 .order-page .leo-account-product .product-info .product-publisher{
   position:relative!important;
