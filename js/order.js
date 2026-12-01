@@ -458,6 +458,13 @@ function renderOrder(container, order) {
   `;
 
 
+  const accountCard = container.querySelector(".leo-account-card");
+  const accountBanner = String(order.gameBanner || "").trim();
+  if (accountCard && /^https?:\\/\\//i.test(accountBanner)) {
+    accountCard.style.setProperty("--leo-game-banner", 'url("' + accountBanner.replace(/["\\\\\\n\\r]/g, "") + '")');
+    accountCard.classList.add("has-game-banner");
+  }
+
   container.querySelectorAll("[data-copy]").forEach(button => {
     button.addEventListener("click", async () => {
       const value = button.getAttribute("data-copy") || "";
