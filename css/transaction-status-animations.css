@@ -65,3 +65,30 @@
     border-top-right-radius:0!important;
   }
 }
+
+
+/* Prevent the full-bleed status panel from creating horizontal page scrolling. */
+@media(max-width:600px){
+  html:has(body.order-page),
+  html:has(body.payment-page),
+  body.order-page,
+  body.payment-page{
+    width:100%;
+    max-width:100%;
+    overflow-x:clip!important;
+  }
+  body.order-page main,
+  body.payment-page main,
+  body.order-page .order-section,
+  body.payment-page .order-section,
+  body.order-page .container,
+  body.payment-page .container,
+  body.order-page .order-container,
+  body.payment-page .payment-container,
+  body.order-page .leo-transaction-page,
+  body.payment-page .leo-transaction-page{
+    max-width:100%;
+    min-width:0;
+    box-sizing:border-box;
+  }
+}
