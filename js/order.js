@@ -354,6 +354,27 @@ function renderCurrentPage(
    ORDER DETAIL
    ========================================================= */
 
+
+function getTransactionAnimation(order) {
+  const status = String(order?.status || "Menunggu Pembayaran").trim();
+  const normalized = status.toLowerCase();
+  let state = "payment", label = "Pembayaran sedang menunggu";
+  if (/kadaluarsa|kedaluwarsa|expired/.test(normalized)) { state="expired"; label="Pembayaran kedaluwarsa"; }
+  else if (/dibatalkan|cancelled|canceled/.test(normalized)) { state="cancelled"; label="Pesanan dibatalkan"; }
+  else if (/top\s*up\s+(berhasil|sukses)|pesanan\s+selesai|transaksi\s+selesai|^selesai$|^completed?$/.test(normalized)) { state="success"; label="Pesanan selesai"; }
+  else if (/diproses|processing|pembayaran berhasil|paid/.test(normalized)) { state="processing"; label="Pesanan sedang diproses"; }
+  else if (/pesanan dibuat|pesanan diterima|pesanan baru|order created/.test(normalized)) { state="order"; label="Pesanan diterima"; }
+  const art = {
+    order:'<svg viewBox="0 0 240 150" aria-hidden="true"><ellipse class="art-shadow" cx="120" cy="128" rx="54" ry="8"/><g class="bag-body"><path d="M78 57h84l8 63H70l8-63Z"/><path d="M96 60V45a24 24 0 0 1 48 0v15"/></g><path class="bag-flap" d="m78 57 42 22 42-22"/><g class="receipt"><path d="M104 49h32v45l-6-5-6 5-6-5-7 5-7-5Z"/><path d="M111 61h18m-18 9h18m-18 9h12"/></g><circle class="spark spark-a" cx="57" cy="64" r="3"/><circle class="spark spark-b" cx="183" cy="76" r="3"/></svg>',
+    payment:'<svg viewBox="0 0 240 150" aria-hidden="true"><g class="terminal"><rect x="145" y="32" width="48" height="78" rx="9"/><rect x="153" y="42" width="32" height="22" rx="3"/><path d="M158 76h22m-18 8h14m-10 12h6"/></g><g class="swipe-card"><rect x="40" y="55" width="82" height="54" rx="9"/><path d="M40 70h82"/><rect x="51" y="83" width="18" height="12" rx="2"/><path d="M79 88h28"/></g><path class="swipe-trail" d="M58 42h72"/></svg>',
+    processing:'<svg viewBox="0 0 240 150" aria-hidden="true"><g class="scan-package"><path d="m120 29 43 21v52l-43 22-43-22V50l43-21Z"/><path d="m77 50 43 22 43-22m-43 22v52m-21-84 43 22 22-11"/></g><path class="scan-beam" d="M67 64h106"/><path class="scan-beam-glow" d="M67 64h106"/><circle class="scan-dot" cx="67" cy="64" r="4"/><circle class="spark spark-a" cx="59" cy="38" r="3"/><circle class="spark spark-b" cx="181" cy="103" r="3"/></svg>',
+    success:'<svg viewBox="0 0 240 150" aria-hidden="true"><circle class="success-ring" cx="120" cy="73" r="43"/><path class="success-check" d="m98 74 15 15 31-34"/><path class="confetti confetti-a" d="M58 38v12m-6-6h12"/><path class="confetti confetti-b" d="m177 29 8 8m0-8-8 8"/><path class="confetti confetti-c" d="m69 104 8 8m0-8-8 8"/><circle class="confetti-dot confetti-d" cx="178" cy="105" r="3"/><circle class="confetti-dot confetti-e" cx="91" cy="25" r="2.5"/></svg>',
+    cancelled:'<svg viewBox="0 0 240 150" aria-hidden="true"><g class="cancel-bag"><path d="M78 57h84l8 63H70l8-63Z"/><path d="M96 60V45a24 24 0 0 1 48 0v15"/></g><circle class="cancel-ring" cx="120" cy="80" r="27"/><path class="cancel-cross" d="m109 69 22 22m0-22-22 22"/></svg>',
+    expired:'<svg viewBox="0 0 240 150" aria-hidden="true"><g class="hourglass"><path d="M91 25h58m-58 94h58M96 29c0 24 8 31 24 43-16 12-24 19-24 43m48-86c0 24-8 31-24 43 16 12 24 19 24 43"/></g><path class="sand-top" d="M104 39h32l-16 23Z"/><path class="sand-fall" d="M120 64v22"/><path class="sand-bottom" d="m104 110 16-20 16 20Z"/><circle class="expired-ring" cx="120" cy="77" r="51"/><path class="expired-cross" d="m110 67 20 20m0-20-20 20"/></svg>'
+  };
+  return '<div class="leo-status-art is-' + state + '" role="img" aria-label="' + label + '"><div class="leo-status-art-glow"></div>' + art[state] + '</div>';
+}
+
 function renderOrder(container, order) {
   const status = String(order.status || "Menunggu Pembayaran");
   const isExpired = /kadaluarsa|kedaluwarsa|expired/i.test(status);
@@ -421,6 +442,7 @@ function renderOrder(container, order) {
 
   container.innerHTML = `
     <div class="leo-transaction-page">
+      ${getTransactionAnimation(order)}
       <section class="leo-transaction-progress">
         <div class="leo-section-title">Progress Transaksi</div>
         <div class="leo-progress-track" style="--progress-width:${progressWidth}%"><span class="leo-progress-fill" aria-hidden="true"></span>${progressMarkup}</div>
