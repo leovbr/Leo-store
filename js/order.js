@@ -371,7 +371,7 @@ function renderOrder(container, order) {
   const hasBreakdown = subtotalRaw != null || feeRaw != null;
   const subtotal = Number(subtotalRaw ?? total);
   const fee = Number(feeRaw ?? 0);
-  const invoice = order.transactionId || order.invoiceNumber || order.invoice || order.orderId;
+  const orderNumber = order.orderId || order.orderNumber || order.transactionId || order.invoiceNumber || order.invoice || "-";
   const accountName = order.nickname || order.playerName || order.accountName || order.username || "";
   const qrisUrlRaw = order.qrisImageUrl || order.qrisUrl || "";
   const apiBase = PAYMENT_API.replace(/\/$/, "");
@@ -440,7 +440,7 @@ function renderOrder(container, order) {
       </section>
       <section class="leo-transaction-meta">
         <div class="leo-meta-item"><span>Metode Pembayaran</span><strong>${escapeHTML(paymentName)}</strong></div>
-        <div class="leo-meta-item"><span>Nomor Invoice</span><strong class="leo-copy-value">${escapeHTML(invoice)} <button type="button" class="leo-copy-button" data-copy="${escapeHTML(invoice)}" aria-label="Salin nomor invoice">▢</button></strong></div>
+        <div class="leo-meta-item"><span>Nomor Pesanan</span><strong class="leo-copy-value">${escapeHTML(orderNumber)} <button type="button" class="leo-copy-button leo-copy-order" data-copy="${escapeHTML(orderNumber)}" aria-label="Salin nomor pesanan" title="Salin nomor pesanan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg></button></strong></div>
         <div class="leo-meta-item"><span>Status Pembayaran</span><strong><span class="leo-status-pill ${paymentStatusClass}">${paymentStatusText}</span></strong></div>
         <div class="leo-meta-item"><span>Status Transaksi</span><strong><span class="leo-status-pill ${transactionStatusClass}">${escapeHTML(status.toUpperCase())}</span></strong></div>
         <div class="leo-meta-item leo-message-item"><span>Pesan</span><strong>${escapeHTML(message)}</strong></div>
@@ -461,8 +461,12 @@ function renderOrder(container, order) {
       const value = button.getAttribute("data-copy") || "";
       try {
         await navigator.clipboard.writeText(value);
-        button.textContent = "✓";
-        setTimeout(() => { button.textContent = "▢"; }, 1300);
+        button.classList.add("is-copied");
+        button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg>';
+        setTimeout(() => {
+          button.classList.remove("is-copied");
+          button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg>';
+        }, 1300);
       } catch (_) {
         button.textContent = "Salin manual";
       }
