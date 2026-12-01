@@ -127,3 +127,10 @@
     transform:none;
   }
 }
+
+
+/* Clear order-number copy icon, matching the order detail page. */
+.payment-page .leo-copy-order{display:inline-flex;flex:0 0 34px;align-items:center;justify-content:center;width:34px;height:34px;min-width:34px;padding:0;border:1px solid rgba(167,139,250,.28);border-radius:10px;background:rgba(167,139,250,.14);color:#d8c8ff;cursor:pointer;transition:background .18s ease,color .18s ease,border-color .18s ease}
+.payment-page .leo-copy-order svg{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.payment-page .leo-copy-order:hover{background:rgba(167,139,250,.24);border-color:rgba(196,181,253,.55)}
+.payment-page .leo-copy-order.is-copied{background:rgba(34,197,94,.16);border-color:rgba(74,222,128,.35);color:#86efac}
