@@ -356,7 +356,7 @@ async function handleWebhook(request,env){
   if(!Number.isFinite(notifiedGross)||notifiedGross!==Number(order.total))return json({ok:false,error:"Nominal transaksi tidak cocok."},400);
   const tx=String(body.transaction_status||"").toLowerCase(),fraud=String(body.fraud_status||"").toLowerCase();
   let status="Menunggu Pembayaran";
-  if(isPaid(tx,fraud))status=MIDTRANS_ENVIRONMENT==="sandbox"?"Top Up Berhasil":"Pembayaran Berhasil";
+  if(isPaid(tx,fraud))status=MIDTRANS_ENVIRONMENT==="sandbox"?"Top Up Berhasil":(["Pesanan Diproses","Top Up Berhasil"].includes(String(order.status||""))?order.status:"Pembayaran Berhasil");
   else if(tx==="expire")status="Kadaluarsa";
   else if(tx==="cancel"||tx==="deny")status="Dibatalkan";
   const now=new Date().toISOString();
