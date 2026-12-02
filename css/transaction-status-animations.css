@@ -9,28 +9,33 @@
 .leo-status-art .receipt path{stroke:#7c3aed;stroke-width:1.5;fill:none;stroke-linecap:round}
 .leo-status-art .spark{fill:#c4b5fd;filter:drop-shadow(0 0 5px #a78bfa)}
 .leo-status-art .spark-a{animation:leoSparkA 2.1s ease-in-out infinite}.leo-status-art .spark-b{animation:leoSparkB 2.4s ease-in-out infinite}
-/* Single illustrated terminal: card approaches, aligns, inserts, pauses, and ejects. */
+/* Contactless tap: card hovers over the NFC reader, gets scanned, then lifts away. */
 .leo-status-art.is-payment{background:radial-gradient(ellipse at 50% 78%,rgba(112,77,225,.27),transparent 58%),radial-gradient(ellipse at 18% 18%,rgba(34,211,238,.1),transparent 44%),linear-gradient(135deg,#121a35,#080f20);border-color:rgba(167,139,250,.3)}
 .leo-status-art.is-payment .pay-terminal{filter:drop-shadow(0 6px 10px rgba(0,0,0,.3))}
-.leo-status-art.is-payment .pay-card-entry{transform-origin:38px 24px;animation:leoPhysicalInsert 5.8s cubic-bezier(.45,.05,.25,1) infinite;filter:drop-shadow(0 4px 7px rgba(124,58,237,.48))}
-.leo-status-art.is-payment .pay-slot-cover{opacity:1}
-.leo-status-art.is-payment .pay-slot-light{fill:none;filter:drop-shadow(0 0 5px #22d3ee);animation:leoPhysicalSlot 5.8s ease-in-out infinite}
+.leo-status-art.is-payment .pay-card-entry{transform-origin:38px 24px;animation:leoContactlessTap 5.8s cubic-bezier(.45,.05,.25,1) infinite;filter:drop-shadow(0 5px 8px rgba(124,58,237,.55))}
+.leo-status-art.is-payment .pay-nfc-wave{opacity:.35;filter:drop-shadow(0 0 4px #22d3ee);animation:leoNfcWave 5.8s ease-in-out infinite}
+.leo-status-art.is-payment .pay-card-scan{opacity:0;stroke-dasharray:60;stroke-dashoffset:60;filter:drop-shadow(0 0 5px #67e8f9);animation:leoCardScan 5.8s ease-in-out infinite}
+.leo-status-art.is-payment .pay-card-glint{opacity:0;filter:drop-shadow(0 0 5px #fff);animation:leoCardGlint 5.8s ease-in-out infinite}
+.leo-status-art.is-payment .pay-tap-beam{opacity:0;filter:drop-shadow(0 0 5px #22d3ee);animation:leoTapBeam 5.8s ease-in-out infinite}
+.leo-status-art.is-payment .pay-tap-check{opacity:0;transform-origin:176px 78px;animation:leoTapCheck 5.8s ease-in-out infinite}
 .leo-status-art.is-payment .pay-status-led{filter:drop-shadow(0 0 5px #4ade80);animation:leoPhysicalLed 5.8s ease-in-out infinite}
 .leo-status-art.is-payment .pay-entry-trail{opacity:0;filter:drop-shadow(0 0 5px #22d3ee);animation:leoPhysicalTrail 5.8s ease-in-out infinite}
-.leo-status-art.is-payment .pay-scan-line{opacity:0;filter:drop-shadow(0 0 6px #22d3ee);animation:leoPhysicalScan 5.8s ease-in-out infinite}
-@keyframes leoPhysicalInsert{
-  0%,7%{transform:translate(5px,75px) rotate(-19deg) scale(1);opacity:1}
-  24%{transform:translate(48px,57px) rotate(-13deg) scale(.94);opacity:1}
-  37%{transform:translate(91px,79px) rotate(-3deg) scale(.82);opacity:1}
-  45%,63%{transform:translate(96px,83px) rotate(0deg) scale(.7);opacity:0}
-  72%{transform:translate(91px,79px) rotate(-3deg) scale(.82);opacity:1}
-  88%{transform:translate(48px,57px) rotate(-13deg) scale(.94);opacity:1}
-  96%,100%{transform:translate(5px,75px) rotate(-19deg) scale(1);opacity:1}
+@keyframes leoContactlessTap{
+  0%,7%{transform:translate(-72px,65px) rotate(-20deg) scale(1)}
+  25%{transform:translate(-25px,48px) rotate(-13deg) scale(.94)}
+  39%{transform:translate(39px,48px) rotate(-5deg) scale(.84)}
+  46%,65%{transform:translate(86px,51px) rotate(0deg) scale(.78)}
+  73%{transform:translate(39px,48px) rotate(-5deg) scale(.84)}
+  89%{transform:translate(-25px,48px) rotate(-13deg) scale(.94)}
+  97%,100%{transform:translate(-72px,65px) rotate(-20deg) scale(1)}
 }
-@keyframes leoPhysicalSlot{0%,30%,90%,100%{opacity:.45}39%,70%{opacity:1}}
+@keyframes leoNfcWave{0%,37%,68%,100%{opacity:.25;transform:scale(.85)}45%,63%{opacity:1;transform:scale(1.12)}}
+@keyframes leoCardScan{0%,43%,65%,100%{opacity:0;stroke-dashoffset:60}47%{opacity:1;stroke-dashoffset:60}59%{opacity:1;stroke-dashoffset:0}63%{opacity:0;stroke-dashoffset:0}}
+@keyframes leoCardGlint{0%,44%,64%,100%{opacity:0}49%,58%{opacity:.95}}
+@keyframes leoTapBeam{0%,42%,66%,100%{opacity:0}47%,61%{opacity:.95}}
+@keyframes leoTapCheck{0%,57%,69%,100%{opacity:0;transform:scale(.65)}62%,66%{opacity:1;transform:scale(1)}}
 @keyframes leoPhysicalLed{0%,37%,75%,100%{opacity:.45}46%,65%{opacity:1}}
 @keyframes leoPhysicalTrail{0%,8%,34%,100%{opacity:0;stroke-dashoffset:25}18%,30%{opacity:.9;stroke-dashoffset:0}}
-@keyframes leoPhysicalScan{0%,43%,66%,100%{opacity:0}49%,61%{opacity:1}}
 .leo-status-art.is-processing .scan-package path{fill:rgba(37,99,235,.12);stroke:#93c5fd;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
 .leo-status-art .scan-beam{stroke:#bfdbfe;stroke-width:2;stroke-dasharray:4 5;opacity:.8}.leo-status-art .scan-beam-glow{stroke:#60a5fa;stroke-width:10;opacity:.23;filter:blur(5px);animation:leoScan 2.4s ease-in-out infinite}.leo-status-art .scan-dot{fill:#dbeafe;filter:drop-shadow(0 0 6px #60a5fa);animation:leoScanDot 2.4s ease-in-out infinite}
 .leo-status-art.is-success{background:radial-gradient(ellipse at 50% 68%,rgba(34,197,94,.19),transparent 58%),linear-gradient(135deg,rgba(15,35,38,.96),rgba(12,24,34,.98));border-color:rgba(74,222,128,.2)}
