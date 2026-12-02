@@ -12,12 +12,13 @@
 
     const state = [...art.classList].find(name => name.startsWith("is-")) || "default";
     if (seenState.get(host) === state) return;
-    seenState.set(host, state);
 
     const rect = art.getBoundingClientRect();
+    const targetBorderRadius = getComputedStyle(art).borderRadius || "20px";
     const vw = Math.max(document.documentElement.clientWidth, window.innerWidth || 0);
     const vh = Math.max(document.documentElement.clientHeight, window.innerHeight || 0);
     if (!rect.width || !rect.height || !vw || !vh) return;
+    seenState.set(host, state);
 
     const bodyOverflow = document.body.style.overflow;
     const inline = {
@@ -63,7 +64,7 @@
     const targetTransform = "translate(" + rect.left + "px," + rect.top + "px) scale(" + (rect.width / vw) + "," + (rect.height / vh) + ")";
     const animation = art.animate([
       { transform: "translate(0,0) scale(1,1)", borderRadius: "0px" },
-      { transform: targetTransform, borderRadius: getComputedStyle(art).borderRadius || "20px" }
+      { transform: targetTransform, borderRadius: targetBorderRadius }
     ], {
       duration: 1450,
       easing: "cubic-bezier(.18,.78,.22,1)",
@@ -74,11 +75,7 @@
       art.classList.remove("leo-intro-fullscreen");
       Object.assign(art.style, inline);
       document.body.style.overflow = bodyOverflow;
-    };
-    animation.oncancel = () => {
-      art.classList.remove("leo-intro-fullscreen");
-      Object.assign(art.style, inline);
-      document.body.style.overflow = bodyOverflow;
+      animation.cancel();
     };
   }
 
