@@ -19,13 +19,13 @@
 .leo-status-art.is-payment .pay-entry-trail{opacity:0;filter:drop-shadow(0 0 5px #22d3ee);animation:leoPhysicalTrail 5.8s ease-in-out infinite}
 .leo-status-art.is-payment .pay-scan-line{opacity:0;filter:drop-shadow(0 0 6px #22d3ee);animation:leoPhysicalScan 5.8s ease-in-out infinite}
 @keyframes leoPhysicalInsert{
-  0%,7%{transform:translate(5px,75px) rotate(-19deg) scale(1)}
-  24%{transform:translate(54px,51px) rotate(-13deg) scale(.94)}
-  37%{transform:translate(91px,24px) rotate(-2deg) scale(.82)}
-  45%,63%{transform:translate(111px,4px) rotate(0deg) scale(.7)}
-  72%{transform:translate(91px,24px) rotate(-2deg) scale(.82)}
-  88%{transform:translate(54px,51px) rotate(-13deg) scale(.94)}
-  96%,100%{transform:translate(5px,75px) rotate(-19deg) scale(1)}
+  0%,7%{transform:translate(5px,75px) rotate(-19deg) scale(1);opacity:1}
+  24%{transform:translate(48px,57px) rotate(-13deg) scale(.94);opacity:1}
+  37%{transform:translate(91px,79px) rotate(-3deg) scale(.82);opacity:1}
+  45%,63%{transform:translate(96px,83px) rotate(0deg) scale(.7);opacity:0}
+  72%{transform:translate(91px,79px) rotate(-3deg) scale(.82);opacity:1}
+  88%{transform:translate(48px,57px) rotate(-13deg) scale(.94);opacity:1}
+  96%,100%{transform:translate(5px,75px) rotate(-19deg) scale(1);opacity:1}
 }
 @keyframes leoPhysicalSlot{0%,30%,90%,100%{opacity:.45}39%,70%{opacity:1}}
 @keyframes leoPhysicalLed{0%,37%,75%,100%{opacity:.45}46%,65%{opacity:1}}
