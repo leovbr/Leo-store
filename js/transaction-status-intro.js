@@ -1,20 +1,19 @@
-/* LEOOSTORE — fullscreen-to-inline status intro */
+/* LEOOSTORE — status banner rises from fullscreen into its normal slot */
 (() => {
   "use strict";
   const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const seenState = new WeakMap();
   const selectors = "#orderContainer, #paymentContainer";
+  const DURATION = 3000;
 
   function animateStatusArt(art) {
     if (!art || reduceMotion || typeof art.animate !== "function") return;
     const host = art.closest(selectors);
     if (!host) return;
-
     const state = [...art.classList].find(name => name.startsWith("is-")) || "default";
     if (seenState.get(host) === state) return;
 
     const rect = art.getBoundingClientRect();
-    const targetBorderRadius = getComputedStyle(art).borderRadius || "20px";
     const vw = Math.max(document.documentElement.clientWidth, window.innerWidth || 0);
     const vh = Math.max(document.documentElement.clientHeight, window.innerHeight || 0);
     if (!rect.width || !rect.height || !vw || !vh) return;
@@ -23,7 +22,6 @@
     const bodyOverflow = document.body.style.overflow;
     const inline = {
       position: art.style.position,
-      inset: art.style.inset,
       top: art.style.top,
       left: art.style.left,
       right: art.style.right,
@@ -33,41 +31,37 @@
       maxWidth: art.style.maxWidth,
       maxHeight: art.style.maxHeight,
       margin: art.style.margin,
-      borderRadius: art.style.borderRadius,
       zIndex: art.style.zIndex,
-      transform: art.style.transform,
-      transformOrigin: art.style.transformOrigin,
       boxSizing: art.style.boxSizing
     };
 
+    // The banner itself fills the viewport below the navbar. Its bottom edge
+    // then travels upward while the banner docks into its original layout slot.
+    const startTop = Math.max(0, rect.top);
+    const fullscreenHeight = Math.max(rect.height, vh - startTop);
     document.body.style.overflow = "hidden";
     Object.assign(art.style, {
       position: "fixed",
-      inset: "auto",
-      top: "0",
+      top: startTop + "px",
       left: "0",
       right: "auto",
       bottom: "auto",
       width: vw + "px",
-      height: vh + "px",
+      height: fullscreenHeight + "px",
       maxWidth: "none",
       maxHeight: "none",
       margin: "0",
-      borderRadius: "0",
       zIndex: "10000",
-      transform: "none",
-      transformOrigin: "top left",
       boxSizing: "border-box"
     });
     art.classList.add("leo-intro-fullscreen");
 
-    const targetTransform = "translate(" + rect.left + "px," + rect.top + "px) scale(" + (rect.width / vw) + "," + (rect.height / vh) + ")";
     const animation = art.animate([
-      { transform: "translate(0,0) scale(1,1)", borderRadius: "0px" },
-      { transform: targetTransform, borderRadius: targetBorderRadius }
+      { height: fullscreenHeight + "px" },
+      { height: rect.height + "px" }
     ], {
-      duration: 5000,
-      easing: "cubic-bezier(.18,.78,.22,1)",
+      duration: DURATION,
+      easing: "cubic-bezier(.22,.72,.22,1)",
       fill: "forwards"
     });
 
@@ -91,8 +85,7 @@
 
   function start() {
     document.querySelectorAll(".leo-status-art").forEach(animateStatusArt);
-    const targets = document.querySelectorAll(selectors);
-    targets.forEach(target => observer.observe(target, { childList: true, subtree: true }));
+    document.querySelectorAll(selectors).forEach(target => observer.observe(target, { childList: true, subtree: true }));
   }
 
   if (document.readyState === "loading") {
