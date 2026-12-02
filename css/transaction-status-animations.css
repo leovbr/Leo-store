@@ -164,18 +164,8 @@
 
 
 /* Fullscreen aurora intro: each genuinely new transaction state opens wide, then docks into place. */
-.leo-status-art{transition:border-radius 1.35s cubic-bezier(.18,.78,.22,1)}
 .leo-status-art.leo-intro-fullscreen{
   border-radius:0!important;
   box-shadow:0 0 90px rgba(90,70,190,.2);
 }
-.leo-status-art.leo-intro-fullscreen>svg{
-  width:min(78vw,560px);
-  height:auto;
-  max-height:64vh;
-  transition:width 1.35s cubic-bezier(.18,.78,.22,1);
-}
-@media(prefers-reduced-motion:reduce){
-  .leo-status-art{transition:none!important}
-  .leo-status-art.leo-intro-fullscreen>svg{transition:none!important}
-}
+
