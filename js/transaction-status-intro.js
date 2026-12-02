@@ -66,7 +66,7 @@
       { transform: "translate(0,0) scale(1,1)", borderRadius: "0px" },
       { transform: targetTransform, borderRadius: targetBorderRadius }
     ], {
-      duration: 1450,
+      duration: 5000,
       easing: "cubic-bezier(.18,.78,.22,1)",
       fill: "forwards"
     });
