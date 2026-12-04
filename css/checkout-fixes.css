@@ -5512,3 +5512,22 @@ body.shop-page #productList .product-info::after{
     background:#17152f!important;
   }
 }
+
+
+/* ===== MOBILE GAME HERO — ONE CONTINUOUS LOWER SURFACE =====
+   Remove the separate opaque fills from title and benefits areas.
+   The shared hero ::before surface remains visible behind both sections.
+*/
+@media(max-width:640px){
+  .checkout-page .game-hero-content{
+    background:transparent!important;
+    background-image:none!important;
+  }
+  .checkout-page .game-hero-benefits{
+    background:transparent!important;
+    background-color:transparent!important;
+    background-image:none!important;
+    border:0!important;
+    box-shadow:none!important;
+  }
+}
