@@ -136,3 +136,14 @@
     left: -10px !important;
   }
 }
+
+
+/* Slightly enlarge the 1:1 icon and nudge it 5px to the right. */
+@media (max-width: 640px) {
+  .checkout-page .game-hero-icon {
+    width: 142px !important;
+    height: 142px !important;
+    flex: 0 0 142px !important;
+    left: -5px !important;
+  }
+}
