@@ -5270,8 +5270,7 @@ body.shop-page #productList .product-info::after{
   animation:leoHeroSoftBlueBorderFlow 4.8s linear infinite!important;
   pointer-events:none!important;
 }
-.checkout-page .game-hero-icon img,
-.checkout-page .game-hero-icon .game-icon-fallback{
+.checkout-page .game-hero-icon img{
   position:absolute!important;
   inset:3px!important;
   z-index:1!important;
@@ -5282,8 +5281,15 @@ body.shop-page #productList .product-info::after{
   border-radius:16px!important;
   object-fit:cover!important;
 }
+/* Let checkout.js control fallback visibility: hidden when the game image exists. */
 .checkout-page .game-hero-icon .game-icon-fallback{
+  position:absolute!important;
+  inset:3px!important;
   z-index:2!important;
+  width:calc(100% - 6px)!important;
+  height:calc(100% - 6px)!important;
+  box-sizing:border-box!important;
+  border-radius:16px!important;
 }
 @keyframes leoHeroSoftBlueBorderFlow{
   from{--leoHeroBorderAngle:0deg}
