@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="css/style-pages.css?v=20260918-5">
 <link rel="stylesheet" href="css/checkout-premium.css?v=20261120-currency-icons2">
 <link rel="stylesheet" href="css/checkout-fixes.css?v=20261205-hero-banner-restored7">
+<link rel="stylesheet" href="css/game-hero-melted-border.css?v=20261205-melted-edge1">
 
 <style id="leoostore-text-brand-override">
 /* Final override: show text-only LEOOSTORE.id brand on every storefront page. */
@@ -271,7 +272,23 @@ body.checkout-description-mode .checkout-scroll-spacer{display:none!important}
   </nav>
 </aside>
 <main><section class="checkout-section"><div class="container">
-<div class="game-hero" id="gameHeroBanner"><div class="game-hero-overlay"><div class="hero-liquid-flow" aria-hidden="true"></div><div class="game-hero-main"><div class="game-hero-content"><div class="game-hero-icon"><img id="gameImage" src="" alt="Game"></div><div class="game-hero-text"><h1 id="gameName">Pilih Game</h1><p id="gameDescription">Pilih publisher</p></div></div><div class="game-hero-benefits"><div class="hero-benefit hero-benefit-fast"><span class="hero-benefit-icon">⚡</span><span>Proses Cepat</span></div><div class="game-hero-divider"></div><div class="hero-benefit hero-benefit-chat"><span class="hero-benefit-icon">💬</span><span>Chat 24/7</span></div><div class="game-hero-divider"></div><div class="hero-benefit hero-benefit-safe"><span class="hero-benefit-icon">🔒</span><span>Pembayaran Aman</span></div></div></div></div></div>
+<div class="game-hero" id="gameHeroBanner"><div class="game-hero-overlay"><div class="hero-liquid-flow" aria-hidden="true"></div><div class="game-hero-main"><div class="game-hero-content"><div class="game-hero-icon">
+<img id="gameImage" src="" alt="Game">
+<svg class="game-hero-melted-border" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+    <clipPath id="gameHeroMeltClip" clipPathUnits="objectBoundingBox">
+      <path d="M.20 .03 H.80 C.91 .03 .97 .10 .97 .20 V.70 C.97 .80 .91 .83 .83 .84 C.74 .85 .77 .97 .65 .97 C.53 .97 .55 .85 .45 .86 C.36 .87 .37 .91 .27 .90 C.13 .89 .03 .82 .03 .70 V.20 C.03 .10 .09 .03 .20 .03 Z"/>
+    </clipPath>
+    <linearGradient id="gameHeroMeltGradient" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6F65FF"/>
+      <stop offset=".48" stop-color="#B39AFF"/>
+      <stop offset="1" stop-color="#4D65D8"/>
+    </linearGradient>
+  </defs>
+  <path class="game-hero-melt-base" d="M20 3 H80 C91 3 97 10 97 20 V70 C97 80 91 83 83 84 C74 85 77 97 65 97 C53 97 55 85 45 86 C36 87 37 91 27 90 C13 89 3 82 3 70 V20 C3 10 9 3 20 3 Z"/>
+  <path class="game-hero-melt-flow" d="M20 3 H80 C91 3 97 10 97 20 V70 C97 80 91 83 83 84 C74 85 77 97 65 97 C53 97 55 85 45 86 C36 87 37 91 27 90 C13 89 3 82 3 70 V20 C3 10 9 3 20 3 Z"/>
+</svg>
+</div><div class="game-hero-text"><h1 id="gameName">Pilih Game</h1><p id="gameDescription">Pilih publisher</p></div></div><div class="game-hero-benefits"><div class="hero-benefit hero-benefit-fast"><span class="hero-benefit-icon">⚡</span><span>Proses Cepat</span></div><div class="game-hero-divider"></div><div class="hero-benefit hero-benefit-chat"><span class="hero-benefit-icon">💬</span><span>Chat 24/7</span></div><div class="game-hero-divider"></div><div class="hero-benefit hero-benefit-safe"><span class="hero-benefit-icon">🔒</span><span>Pembayaran Aman</span></div></div></div></div></div>
 <div class="game-info-tabs" id="gameInfoTabs" role="tablist" aria-label="Informasi game" hidden>
 <button type="button" class="game-info-tab active" id="gameTopupTab" role="tab" aria-selected="true">Top Up</button>
 <button type="button" class="game-info-tab" id="gameDescriptionTab" role="tab" aria-selected="false">Deskripsi</button>

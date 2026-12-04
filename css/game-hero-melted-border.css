@@ -1,0 +1,70 @@
+/* LEOOSTORE — Melted Edge game hero icon
+   The image and outline share one organic silhouette. */
+.checkout-page .game-hero-icon,
+.game-hero-icon {
+  position: relative !important;
+  overflow: visible !important;
+  isolation: isolate !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, .34) !important;
+}
+
+.checkout-page .game-hero-icon img,
+.game-hero-icon img {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  clip-path: url(#gameHeroMeltClip) !important;
+  -webkit-clip-path: url(#gameHeroMeltClip) !important;
+}
+
+.game-hero-melted-border {
+  position: absolute !important;
+  z-index: 2 !important;
+  inset: -1px !important;
+  width: calc(100% + 2px) !important;
+  height: calc(100% + 2px) !important;
+  overflow: visible !important;
+  pointer-events: none !important;
+  filter: drop-shadow(0 0 5px rgba(125, 105, 255, .32));
+}
+
+.game-hero-melt-base,
+.game-hero-melt-flow {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.game-hero-melt-base {
+  stroke: url(#gameHeroMeltGradient);
+  stroke-width: 2.6;
+}
+
+.game-hero-melt-flow {
+  stroke: #C9BDFF;
+  stroke-width: 1.35;
+  stroke-dasharray: 34 306;
+  stroke-dashoffset: 0;
+  opacity: .82;
+  animation: gameHeroMeltFlow 7s linear infinite;
+}
+
+@keyframes gameHeroMeltFlow {
+  to { stroke-dashoffset: -340; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-hero-melt-flow {
+    animation: none !important;
+    stroke-dashoffset: -34;
+  }
+}
