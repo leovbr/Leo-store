@@ -5114,3 +5114,8 @@ body.shop-page #productList .product-info::after{
 .checkout-page .denomination-title{
   transform:translateY(2.5px)!important;
 }
+
+/* LEO-DENOMINATION-PRICE-ROW-NUDGE: move product icon and price down slightly. */
+.checkout-page .denomination-price-row{
+  transform:translateY(2.5px)!important;
+}
