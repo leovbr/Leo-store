@@ -163,6 +163,19 @@ body.checkout-description-mode .checkout-scroll-spacer{display:none!important}
              0 0 31px rgba(65,108,177,.60),
              inset 0 0 20px rgba(75,112,170,.19)!important;
 }
+/* Finger feedback on touch devices. Selected cards keep their existing selected state. */
+@media (hover:none) and (pointer:coarse){
+  .checkout-page .denomination-option:active:not(.selected):not(.active){
+    z-index:4;
+    transform:translate3d(0,3px,0) scale(.975)!important;
+    box-shadow:0 8px 22px rgba(3,13,32,.48),
+               0 0 0 1px rgba(79,119,184,.34),
+               0 0 20px rgba(55,91,151,.42)!important;
+    border-color:rgba(139,171,222,.56)!important;
+    background:linear-gradient(145deg,rgba(34,58,94,.99),rgba(10,24,46,1))!important;
+    filter:brightness(1.075);
+  }
+}
 .checkout-page .denomination-option:focus-visible{
   outline:2px solid rgba(139,171,222,1);
   outline-offset:4px;
