@@ -108,58 +108,63 @@ body.checkout-description-mode .checkout-scroll-spacer{display:none!important}
 
 
 <style id="leo-denomination-card-interaction">
-/* Consistent navy interaction and a stronger lifted state for the selected product. */
+/* Stronger navy feedback: visible dive on hover, pronounced lift on press and selection. */
 .checkout-page .denomination-option{
   position:relative!important;
   transform:translate3d(0,0,0) scale(1)!important;
   transform-origin:center;
-  transition:transform .22s cubic-bezier(.2,.75,.25,1),
-             box-shadow .22s ease,
-             border-color .22s ease,
-             background .22s ease,
-             filter .22s ease!important;
+  transition:transform .28s cubic-bezier(.18,.82,.22,1),
+             box-shadow .28s ease,
+             border-color .28s ease,
+             background .28s ease,
+             filter .28s ease!important;
   -webkit-tap-highlight-color:transparent;
   touch-action:manipulation;
 }
 @media (hover:hover) and (pointer:fine){
   .checkout-page .denomination-option:hover{
-    z-index:2;
-    transform:translate3d(0,2px,0) scale(.985)!important;
-    box-shadow:0 6px 18px rgba(5,18,43,.34),
-               0 0 13px rgba(55,91,151,.28)!important;
-    border-color:rgba(91,126,184,.72)!important;
-    filter:brightness(1.045);
+    z-index:4;
+    transform:translate3d(0,3px,0) scale(.975)!important;
+    box-shadow:0 8px 22px rgba(3,13,32,.48),
+               0 0 0 1px rgba(79,119,184,.34),
+               0 0 20px rgba(55,91,151,.42)!important;
+    border-color:rgba(110,145,201,.88)!important;
+    filter:brightness(1.075);
   }
 }
 .checkout-page .denomination-option:active{
-  z-index:4;
-  transform:translate3d(0,-3px,0) scale(1.045)!important;
-  box-shadow:0 12px 28px rgba(5,18,43,.46),
-             0 0 20px rgba(55,91,151,.38)!important;
-  border-color:rgba(110,145,201,.92)!important;
-  filter:brightness(1.09);
+  z-index:8;
+  transform:translate3d(0,-5px,0) scale(1.075)!important;
+  box-shadow:0 16px 34px rgba(2,10,27,.58),
+             0 0 0 2px rgba(110,145,201,.52),
+             0 0 28px rgba(65,108,177,.58)!important;
+  border-color:rgba(139,171,222,1)!important;
+  filter:brightness(1.13);
 }
 .checkout-page .denomination-option.selected,
 .checkout-page .denomination-option.active{
-  z-index:3;
-  transform:translate3d(0,-2px,0) scale(1.025)!important;
-  background:linear-gradient(145deg,rgba(29,49,79,.96),rgba(13,27,48,.98))!important;
-  border-color:rgba(91,126,184,.92)!important;
-  box-shadow:0 0 0 1.5px rgba(91,126,184,.36),
-             0 8px 22px rgba(5,18,43,.40),
-             0 0 19px rgba(55,91,151,.34)!important;
+  z-index:5;
+  transform:translate3d(0,-4px,0) scale(1.055)!important;
+  background:linear-gradient(145deg,rgba(34,58,94,.99),rgba(10,24,46,1))!important;
+  border-color:rgba(119,157,215,1)!important;
+  box-shadow:0 0 0 2px rgba(91,126,184,.48),
+             0 12px 30px rgba(2,12,31,.56),
+             0 0 27px rgba(65,108,177,.52),
+             inset 0 0 18px rgba(75,112,170,.16)!important;
+  filter:brightness(1.10);
 }
 .checkout-page .denomination-option.selected:hover,
 .checkout-page .denomination-option.active:hover{
-  transform:translate3d(0,-2px,0) scale(1.025)!important;
-  border-color:rgba(110,145,201,.98)!important;
-  box-shadow:0 0 0 1.5px rgba(91,126,184,.42),
-             0 10px 25px rgba(5,18,43,.44),
-             0 0 21px rgba(55,91,151,.40)!important;
+  transform:translate3d(0,-4px,0) scale(1.055)!important;
+  border-color:rgba(145,178,226,1)!important;
+  box-shadow:0 0 0 2px rgba(110,145,201,.58),
+             0 15px 34px rgba(2,12,31,.60),
+             0 0 31px rgba(65,108,177,.60),
+             inset 0 0 20px rgba(75,112,170,.19)!important;
 }
 .checkout-page .denomination-option:focus-visible{
-  outline:2px solid rgba(91,126,184,.9);
-  outline-offset:3px;
+  outline:2px solid rgba(139,171,222,1);
+  outline-offset:4px;
 }
 @media(prefers-reduced-motion:reduce){
   .checkout-page .denomination-option{transition:none!important}
