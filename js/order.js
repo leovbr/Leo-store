@@ -442,7 +442,6 @@ function renderOrder(container, order) {
 
   container.innerHTML = `
     <div class="leo-transaction-page">
-      ${getTransactionAnimation(order)}
       <section class="leo-transaction-progress">
         <div class="leo-section-title">Progress Transaksi</div>
         <div class="leo-progress-track" style="--progress-width:${progressWidth}%"><span class="leo-progress-fill" aria-hidden="true"></span>${progressMarkup}</div>
