@@ -5721,3 +5721,11 @@ body.shop-page #productList .product-info::after{
     min-height: calc(var(--leo-hero-banner-height) + 90px) !important;
   }
 }
+
+
+/* Additional left shift for the 1:1 game artwork, per visual feedback. */
+@media (max-width: 640px) {
+  .checkout-page .game-hero-icon {
+    left: 0 !important;
+  }
+}
