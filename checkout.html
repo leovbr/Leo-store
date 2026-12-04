@@ -176,6 +176,47 @@ body.checkout-description-mode .checkout-scroll-spacer{display:none!important}
     filter:brightness(1.075);
   }
 }
+/* Subtle animated steel-blue light traveling around the selected card border only. */
+@property --leo-border-angle{
+  syntax:"<angle>";
+  inherits:false;
+  initial-value:0deg;
+}
+@keyframes leo-selected-border-flow{
+  to{--leo-border-angle:360deg}
+}
+.checkout-page .denomination-option.selected::before,
+.checkout-page .denomination-option.active::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:2;
+  padding:1.5px;
+  border-radius:inherit;
+  pointer-events:none;
+  opacity:.92;
+  background:conic-gradient(
+    from var(--leo-border-angle),
+    transparent 0deg 282deg,
+    rgba(139,171,222,.12) 300deg,
+    rgba(220,236,255,.82) 320deg,
+    #8BABDE 332deg,
+    rgba(139,171,222,.24) 345deg,
+    transparent 360deg
+  );
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;
+  mask-composite:exclude;
+  animation:leo-selected-border-flow 4.8s linear infinite;
+}
+@media(prefers-reduced-motion:reduce){
+  .checkout-page .denomination-option.selected::before,
+  .checkout-page .denomination-option.active::before{
+    animation:none!important;
+    --leo-border-angle:320deg;
+    opacity:.7;
+  }
+}
 .checkout-page .denomination-option:focus-visible{
   outline:2px solid rgba(139,171,222,1);
   outline-offset:4px;
