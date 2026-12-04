@@ -366,8 +366,9 @@ function renderTransactionPage(container, order, alreadyPaid) {
     const completed = index + 1 < step || isComplete;
     const current = index + 1 === step;
     const stateClass = completed ? "is-complete" : current ? "is-current" : "";
+    const iconClass = ["order", "payment", "processing", "complete"][index];
     return '<div class="leo-progress-step ' + stateClass + '">' +
-      '<span class="leo-progress-icon">' + item[1] + '</span><span class="leo-progress-label">' + item[0] + '</span></div>';
+      '<span class="leo-progress-icon leo-progress-icon--' + iconClass + '">' + item[1] + '</span><span class="leo-progress-label">' + item[0] + '</span></div>';
   }).join("");
 
   const image = gameImage

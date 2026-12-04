@@ -1,0 +1,146 @@
+/* LEOOSTORE — Transaction progress icon loops
+   The progress line remains the source of truth for transaction state.
+   Each icon animates independently of its completed/current/pending class. */
+
+.order-page .leo-progress-icon,
+.payment-page .leo-progress-icon{
+  position:relative;
+  overflow:hidden;
+  isolation:isolate;
+}
+.order-page .leo-progress-icon svg,
+.payment-page .leo-progress-icon svg{
+  position:relative;
+  z-index:1;
+  transform-origin:50% 50%;
+  will-change:transform;
+}
+
+/* Pesanan: fast full spin, gentle pulse, then a short rest. */
+.order-page .leo-progress-icon--order svg,
+.payment-page .leo-progress-icon--order svg{
+  animation:leoOrderIconLoop 2.9s ease-in-out infinite;
+}
+@keyframes leoOrderIconLoop{
+  0%{transform:rotate(0deg) scale(1)}
+  17%{transform:rotate(360deg) scale(1)}
+  25%{transform:rotate(360deg) scale(1.15)}
+  34%{transform:rotate(360deg) scale(1)}
+  100%{transform:rotate(360deg) scale(1)}
+}
+
+/* Pembayaran: card tap gesture, a moving glint, pulse, then rest. */
+.order-page .leo-progress-icon--payment svg,
+.payment-page .leo-progress-icon--payment svg{
+  animation:leoPaymentIconLoop 3s ease-in-out infinite;
+}
+.order-page .leo-progress-icon--payment::after,
+.payment-page .leo-progress-icon--payment::after{
+  content:"";
+  position:absolute;
+  z-index:2;
+  top:-8%;
+  bottom:-8%;
+  left:-55%;
+  width:42%;
+  pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.78),rgba(167,139,250,.35),transparent);
+  transform:translateX(0) skewX(-18deg);
+  opacity:0;
+  animation:leoPaymentGlint 3s ease-in-out infinite;
+}
+@keyframes leoPaymentIconLoop{
+  0%,8%{transform:translate(0,1px) rotate(0deg) scale(1)}
+  15%{transform:translate(1px,-1px) rotate(-9deg) scale(.96)}
+  23%{transform:translate(-1px,0) rotate(5deg) scale(.98)}
+  31%,43%{transform:translate(0,0) rotate(0deg) scale(1)}
+  53%{transform:translate(0,0) rotate(0deg) scale(1.13)}
+  64%,100%{transform:translate(0,0) rotate(0deg) scale(1)}
+}
+@keyframes leoPaymentGlint{
+  0%,28%{transform:translateX(0) skewX(-18deg);opacity:0}
+  35%{opacity:.95}
+  49%{transform:translateX(390%) skewX(-18deg);opacity:0}
+  100%{transform:translateX(390%) skewX(-18deg);opacity:0}
+}
+
+/* Diproses: a scanner travels across the package, followed by a pulse. */
+.order-page .leo-progress-icon--processing::before,
+.payment-page .leo-progress-icon--processing::before{
+  content:"";
+  position:absolute;
+  z-index:2;
+  left:7px;
+  right:7px;
+  top:7px;
+  height:2px;
+  border-radius:50%;
+  pointer-events:none;
+  background:linear-gradient(90deg,transparent,#bfdbfe,#60a5fa,transparent);
+  box-shadow:0 0 6px 1px rgba(96,165,250,.8);
+  opacity:0;
+  animation:leoPackageScan 3.5s ease-in-out infinite;
+}
+.order-page .leo-progress-icon--processing svg,
+.payment-page .leo-progress-icon--processing svg{
+  animation:leoPackagePulse 3.5s ease-in-out infinite;
+}
+@keyframes leoPackageScan{
+  0%{transform:translateY(0);opacity:0}
+  8%{opacity:1}
+  43%{transform:translateY(24px);opacity:.95}
+  48%,100%{transform:translateY(24px);opacity:0}
+}
+@keyframes leoPackagePulse{
+  0%,48%{transform:scale(1)}
+  57%{transform:scale(1.13)}
+  68%,100%{transform:scale(1)}
+}
+
+/* Selesai: redraw the check, glow gently, pulse, then rest. */
+.order-page .leo-progress-icon--complete svg,
+.payment-page .leo-progress-icon--complete svg{
+  animation:leoCompleteIconPulse 3.2s ease-in-out infinite;
+}
+.order-page .leo-progress-icon--complete svg path,
+.payment-page .leo-progress-icon--complete svg path{
+  stroke-dasharray:18;
+  stroke-dashoffset:18;
+  animation:leoCompleteCheckDraw 3.2s ease-out infinite;
+}
+@keyframes leoCompleteCheckDraw{
+  0%,8%{stroke-dashoffset:18}
+  28%,100%{stroke-dashoffset:0}
+}
+@keyframes leoCompleteIconPulse{
+  0%,34%,100%{transform:scale(1)}
+  44%{transform:scale(1.15)}
+  54%{transform:scale(1)}
+}
+.order-page .leo-progress-icon--complete,
+.payment-page .leo-progress-icon--complete{
+  animation:leoCompleteGlow 3.2s ease-in-out infinite;
+}
+@keyframes leoCompleteGlow{
+  0%,34%,100%{filter:brightness(1)}
+  44%{filter:brightness(1.28)}
+  54%{filter:brightness(1)}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .order-page .leo-progress-icon svg,
+  .payment-page .leo-progress-icon svg,
+  .order-page .leo-progress-icon::before,
+  .payment-page .leo-progress-icon::before,
+  .order-page .leo-progress-icon::after,
+  .payment-page .leo-progress-icon::after,
+  .order-page .leo-progress-icon--complete,
+  .payment-page .leo-progress-icon--complete{
+    animation:none!important;
+    transition:none!important;
+  }
+  .order-page .leo-progress-icon--complete svg path,
+  .payment-page .leo-progress-icon--complete svg path{
+    stroke-dashoffset:0!important;
+  }
+}

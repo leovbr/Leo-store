@@ -413,7 +413,8 @@ function renderOrder(container, order) {
     const completed = index < step || isDone;
     const current = index === step && !isDone;
     const stateClass = completed ? "is-complete" : current ? "is-current" : "";
-    return '<div class="leo-progress-step ' + stateClass + '"><span class="leo-progress-icon">' + item[1] + '</span><span class="leo-progress-label">' + item[0] + '</span></div>';
+    const iconClass = ["order", "payment", "processing", "complete"][index];
+    return '<div class="leo-progress-step ' + stateClass + '"><span class="leo-progress-icon leo-progress-icon--' + iconClass + '">' + item[1] + '</span><span class="leo-progress-label">' + item[0] + '</span></div>';
   }).join("");
   const progressWidth = isDone ? 75 : Math.max(12.5, Math.min(62.5, step * 25 - 12.5));
   const playerRows =
