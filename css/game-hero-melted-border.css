@@ -99,3 +99,19 @@
   border-radius: 0 !important;
   box-shadow: none !important;
 }
+
+
+/* Enlarge the complete 1:1 game icon, including its unified Melted Edge.
+   Keep the title clear by moving its text column by the same amount. */
+@media (max-width: 640px) {
+  .checkout-page .game-hero-icon {
+    width: 136px !important;
+    height: 136px !important;
+    flex: 0 0 136px !important;
+  }
+
+  .checkout-page .game-hero-text {
+    left: 164px !important;
+    max-width: calc(100% - 184px) !important;
+  }
+}
