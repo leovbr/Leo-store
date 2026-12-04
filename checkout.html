@@ -104,50 +104,7 @@ body.checkout-description-mode .checkout-scroll-spacer{display:none!important}
 @media(max-width:520px){.game-description-panel{padding:17px}.game-review-heading{align-items:flex-start;flex-direction:column}.game-review-all{width:100%;text-align:center}.game-review-summary{gap:12px;padding:13px}}
 </style>
 
-<style id="leo-checkout-selected-light-sweep">
-/* Brighter repeating diagonal light sweep, active only on the selected denomination. */
-.checkout-page .denomination-option.selected,
-.checkout-page .denomination-option.active{
-  position:relative!important;
-  isolation:isolate!important;
-  overflow:hidden!important;
-}
-.checkout-page .denomination-option.selected::after,
-.checkout-page .denomination-option.active::after{
-  content:"";
-  position:absolute;
-  z-index:3;
-  top:-155%;
-  left:-66%;
-  width:17.5%;
-  height:170%;
-  pointer-events:none;
-  opacity:0;
-  background:linear-gradient(
-    180deg,
-    transparent 0%,
-    rgba(185,145,255,.20) 25%,
-    rgba(220,198,255,.78) 43%,
-    rgba(255,255,255,.96) 50%,
-    rgba(190,151,255,.68) 58%,
-    rgba(151,103,255,.22) 72%,
-    transparent 100%
-  );
-  filter:blur(3px);
-  transform:translate3d(-145%,-28%,0) rotate(45deg);
-  animation:leoCheckoutSelectedLightSweep 2.8s ease-in-out infinite;
-}
-@keyframes leoCheckoutSelectedLightSweep{
-  0%{opacity:0;transform:translate3d(-145%,-28%,0) rotate(45deg)}
-  8%{opacity:1}
-  72%{opacity:.98;transform:translate3d(430%,105%,0) rotate(45deg)}
-  78%,100%{opacity:0;transform:translate3d(430%,105%,0) rotate(45deg)}
-}
-@media(prefers-reduced-motion:reduce){
-  .checkout-page .denomination-option.selected::after,
-  .checkout-page .denomination-option.active::after{animation:none!important;display:none!important}
-}
-</style>
+
 
 </head>
 <body class="checkout-page checkout-catalog-loading">
