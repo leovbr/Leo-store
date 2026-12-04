@@ -115,3 +115,16 @@
     max-width: calc(100% - 184px) !important;
   }
 }
+
+
+/* Fine-tune mobile hero alignment: icon slightly left, title/publisher slightly right. */
+@media (max-width: 640px) {
+  .checkout-page .game-hero-icon {
+    left: 15px !important;
+  }
+
+  .checkout-page .game-hero-text {
+    left: 169px !important;
+    max-width: calc(100% - 189px) !important;
+  }
+}
