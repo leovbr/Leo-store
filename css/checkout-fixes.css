@@ -5455,3 +5455,40 @@ body.shop-page #productList .product-info::after{
   .checkout-page .game-hero-benefits{padding-left:6px!important;padding-right:6px!important;gap:2px!important;}
   .checkout-page .game-hero-benefits .hero-benefit{font-size:8px!important;gap:2px!important;}
 }
+
+
+/* ===== MOBILE GAME HERO — LOWER PANEL SPACING + ICON CLEANUP =====
+   Keep the banner dimensions untouched. Give the overlapping game icon
+   its full square area, then place the benefits row beneath it.
+*/
+@media(max-width:640px){
+  .checkout-page .game-hero{
+    height:calc(var(--leo-hero-banner-height) + 150px)!important;
+    min-height:calc(var(--leo-hero-banner-height) + 150px)!important;
+  }
+  .checkout-page .game-hero-content{
+    height:calc(var(--leo-hero-banner-height) + 100px)!important;
+    min-height:calc(var(--leo-hero-banner-height) + 100px)!important;
+  }
+  .checkout-page .game-hero-icon{
+    top:calc(var(--leo-hero-banner-height) - 36px)!important;
+    z-index:6!important;
+  }
+  .checkout-page .game-hero-text{
+    top:calc(var(--leo-hero-banner-height) + 9px)!important;
+    z-index:7!important;
+  }
+  .checkout-page .game-hero-benefits{
+    top:calc(var(--leo-hero-banner-height) + 100px)!important;
+    z-index:8!important;
+  }
+  .checkout-page #gameIconFallback{
+    display:none!important;
+  }
+}
+@media(max-width:380px){
+  .checkout-page .game-hero{
+    height:calc(var(--leo-hero-banner-height) + 150px)!important;
+    min-height:calc(var(--leo-hero-banner-height) + 150px)!important;
+  }
+}
