@@ -5699,3 +5699,25 @@ body.shop-page #productList .product-info::after{
     background:none!important;
   }
 }
+
+
+/* Mobile hero alignment refinement requested after visual review. */
+@media (max-width: 640px) {
+  .checkout-page .game-hero-icon {
+    left: 10px !important;
+  }
+
+  .checkout-page .game-hero-benefits {
+    top: calc(var(--leo-hero-banner-height) + 92px) !important;
+  }
+
+  .checkout-page .game-hero {
+    height: calc(var(--leo-hero-banner-height) + 140px) !important;
+    min-height: calc(var(--leo-hero-banner-height) + 140px) !important;
+  }
+
+  .checkout-page .game-hero-content {
+    height: calc(var(--leo-hero-banner-height) + 90px) !important;
+    min-height: calc(var(--leo-hero-banner-height) + 90px) !important;
+  }
+}
