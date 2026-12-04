@@ -5600,3 +5600,43 @@ body.shop-page #productList .product-info::after{
     content:none!important;
   }
 }
+
+
+/* ===== MOBILE HERO — PAINT THE SHARED PARENT SURFACE =====
+   The game-hero-main contains BOTH the title block and benefits row.
+   Paint this parent once, opaque; keep both children transparent.
+   This prevents the banner's background artwork/legacy gradients from
+   showing through the lower area and creating separate color regions.
+*/
+@media(max-width:640px){
+  .checkout-page .game-hero-overlay{
+    background:transparent!important;
+    background-image:none!important;
+  }
+  .checkout-page .game-hero-main{
+    background:#1b1938!important;
+    background-color:#1b1938!important;
+    background-image:none!important;
+    isolation:isolate!important;
+  }
+  .checkout-page .game-hero-content,
+  .checkout-page .game-hero-benefits{
+    background:transparent!important;
+    background-color:transparent!important;
+    background-image:none!important;
+    box-shadow:none!important;
+  }
+  .checkout-page .game-hero-content::before,
+  .checkout-page .game-hero-benefits::before,
+  .checkout-page .game-hero-benefits::after{
+    content:none!important;
+    display:none!important;
+    background:none!important;
+  }
+  .checkout-page .game-hero-benefits{
+    border:0!important;
+    border-top:0!important;
+    backdrop-filter:none!important;
+    -webkit-backdrop-filter:none!important;
+  }
+}
