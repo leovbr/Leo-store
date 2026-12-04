@@ -5558,3 +5558,45 @@ body.shop-page #productList .product-info::after{
     -webkit-backdrop-filter:none!important;
   }
 }
+
+
+/* ===== MOBILE GAME HERO — ONE CONTINUOUS LOWER SURFACE =====
+   One uninterrupted solid fill from game title through the benefits row.
+   Disable legacy facet overlays and independent section backgrounds.
+   Banner artwork and all hero geometry remain unchanged.
+*/
+@media(max-width:640px){
+  .checkout-page .game-hero{
+    background-color:#1b1938!important;
+  }
+  .checkout-page .game-hero::before{
+    top:var(--leo-hero-banner-height)!important;
+    bottom:0!important;
+    background:#1b1938!important;
+    background-color:#1b1938!important;
+    background-image:none!important;
+    opacity:1!important;
+  }
+  .checkout-page .game-hero-overlay,
+  .checkout-page .game-hero-main,
+  .checkout-page .game-hero-content,
+  .checkout-page .game-hero-benefits{
+    background:transparent!important;
+    background-color:transparent!important;
+    background-image:none!important;
+    box-shadow:none!important;
+  }
+  .checkout-page .hero-liquid-flow{
+    display:none!important;
+  }
+  .checkout-page .game-hero-benefits{
+    border:0!important;
+    border-top:0!important;
+    backdrop-filter:none!important;
+    -webkit-backdrop-filter:none!important;
+  }
+  .checkout-page .game-hero-content::before{
+    display:none!important;
+    content:none!important;
+  }
+}
