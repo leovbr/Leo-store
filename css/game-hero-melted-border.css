@@ -68,3 +68,34 @@
     stroke-dashoffset: -34;
   }
 }
+
+
+/* Remove the legacy rotating square frame from checkout-fixes.css.
+   Melted Edge is the only visible outline around the artwork. */
+.checkout-page .game-hero-icon::before,
+.game-hero-icon::before,
+.checkout-page .game-hero-icon::after,
+.game-hero-icon::after {
+  content: none !important;
+  display: none !important;
+  animation: none !important;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.checkout-page .game-hero-icon {
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  outline: 0 !important;
+}
+
+.checkout-page .game-hero-icon img,
+.game-hero-icon img {
+  padding: 0 !important;
+  border: 0 !important;
+  outline: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
