@@ -105,7 +105,7 @@ body.checkout-description-mode .checkout-scroll-spacer{display:none!important}
 </style>
 
 <style id="leo-checkout-selected-light-sweep">
-/* Card-sized diagonal light sweep: the overlay always follows the selected card bounds. */
+/* A card-relative beam enters from beyond the top-left edge and exits bottom-right. */
 .checkout-page .denomination-option.selected,
 .checkout-page .denomination-option.active{
   position:relative!important;
@@ -117,33 +117,33 @@ body.checkout-description-mode .checkout-scroll-spacer{display:none!important}
   content:"";
   position:absolute;
   z-index:3;
-  inset:0;
-  width:100%;
-  height:100%;
+  top:-92%;
+  left:-48%;
+  width:38%;
+  height:280%;
   pointer-events:none;
   opacity:0;
   background:linear-gradient(
-    135deg,
-    transparent 36%,
-    rgba(151,103,255,.12) 43%,
-    rgba(185,145,255,.48) 47%,
-    rgba(220,198,255,.86) 49%,
+    180deg,
+    transparent 0%,
+    rgba(151,103,255,.12) 35%,
+    rgba(185,145,255,.52) 45%,
+    rgba(220,198,255,.88) 49%,
     rgba(255,255,255,.98) 50%,
-    rgba(220,198,255,.86) 51%,
-    rgba(190,151,255,.48) 54%,
-    rgba(151,103,255,.12) 58%,
-    transparent 65%
+    rgba(220,198,255,.88) 51%,
+    rgba(190,151,255,.54) 56%,
+    rgba(151,103,255,.12) 66%,
+    transparent 100%
   );
-  background-size:250% 250%;
-  background-position:100% 0%;
-  filter:blur(1.5px);
+  filter:blur(2px);
+  transform:translate3d(-230%,-35%,0) rotate(45deg);
   animation:leoCheckoutSelectedLightSweep 2.8s ease-in-out infinite;
 }
 @keyframes leoCheckoutSelectedLightSweep{
-  0%{opacity:0;background-position:100% 0%}
-  8%{opacity:1}
-  72%{opacity:.98;background-position:0% 100%}
-  78%,100%{opacity:0;background-position:0% 100%}
+  0%,5%{opacity:0;transform:translate3d(-230%,-35%,0) rotate(45deg)}
+  13%{opacity:1}
+  72%{opacity:.98;transform:translate3d(390%,95%,0) rotate(45deg)}
+  78%,100%{opacity:0;transform:translate3d(390%,95%,0) rotate(45deg)}
 }
 @media(prefers-reduced-motion:reduce){
   .checkout-page .denomination-option.selected::after,
