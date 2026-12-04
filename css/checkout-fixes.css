@@ -5221,3 +5221,9 @@ body.shop-page #productList .product-info::after{
     max-width:calc(100% - 162px)!important;
   }
 }
+
+
+/* HERO THUMBNAIL — raise slightly to center on the banner's lower edge. */
+.checkout-page .game-hero-icon{
+  transform:translateY(-8px)!important;
+}
