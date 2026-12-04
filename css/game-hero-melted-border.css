@@ -147,3 +147,15 @@
     left: -5px !important;
   }
 }
+
+
+/* Slightly enlarge the mobile game icon and lift it by 5px. */
+@media (max-width: 640px) {
+  .checkout-page .game-hero-icon {
+    width: 146px !important;
+    height: 146px !important;
+    flex: 0 0 146px !important;
+    left: -5px !important;
+    top: -5px !important;
+  }
+}
