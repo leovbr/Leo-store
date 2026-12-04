@@ -5640,3 +5640,62 @@ body.shop-page #productList .product-info::after{
     -webkit-backdrop-filter:none!important;
   }
 }
+
+
+/* ===== MOBILE HERO — RESTORE 16:9 BANNER, KEEP LOWER SURFACE UNIFIED =====
+   The content column is intentionally tall to make room for the overlapping
+   square icon. Never paint that column: it would cover the banner above.
+   Paint only the region below the banner with the hero pseudo-element.
+*/
+@media(max-width:640px){
+  .checkout-page .game-hero{
+    position:relative!important;
+    background-position:center top!important;
+    background-size:100% var(--leo-hero-banner-height)!important;
+    background-repeat:no-repeat!important;
+    background-color:#1b1938!important;
+  }
+  .checkout-page .game-hero::before{
+    content:""!important;
+    position:absolute!important;
+    left:0!important;
+    right:0!important;
+    top:var(--leo-hero-banner-height)!important;
+    bottom:0!important;
+    z-index:2!important;
+    display:block!important;
+    background:#1b1938!important;
+    background-image:none!important;
+    pointer-events:none!important;
+  }
+  .checkout-page .game-hero::after{
+    inset:0 0 auto 0!important;
+    height:var(--leo-hero-banner-height)!important;
+    z-index:2!important;
+  }
+  .checkout-page .game-hero-overlay{
+    z-index:3!important;
+    background:transparent!important;
+    background-image:none!important;
+  }
+  .checkout-page .game-hero-main{
+    background:transparent!important;
+    background-color:transparent!important;
+    background-image:none!important;
+    isolation:auto!important;
+  }
+  .checkout-page .game-hero-content,
+  .checkout-page .game-hero-benefits{
+    background:transparent!important;
+    background-color:transparent!important;
+    background-image:none!important;
+    box-shadow:none!important;
+  }
+  .checkout-page .game-hero-content::before,
+  .checkout-page .game-hero-benefits::before,
+  .checkout-page .game-hero-benefits::after{
+    content:none!important;
+    display:none!important;
+    background:none!important;
+  }
+}
