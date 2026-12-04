@@ -5119,3 +5119,31 @@ body.shop-page #productList .product-info::after{
 .checkout-page .denomination-price-row{
   transform:translateY(2.5px)!important;
 }
+
+
+/* HERO THUMBNAIL — SOFT BLUE BORDER WITH CONTINUOUS FLOW */
+.checkout-page .game-hero-icon{
+  border:2px solid transparent!important;
+  background:
+    linear-gradient(#142338,#142338) padding-box,
+    linear-gradient(125deg,
+      #8BABDE 0%,
+      #D7E7FF 22%,
+      #729DD2 44%,
+      #C5D9F5 66%,
+      #8BABDE 82%,
+      #E2EEFF 100%
+    ) border-box!important;
+  background-size:auto,260% 260%!important;
+  background-position:0 0,0% 50%!important;
+  animation:leoHeroSoftBlueBorderFlow 5.8s ease-in-out infinite!important;
+  box-shadow:0 0 9px rgba(139,171,222,.2)!important;
+}
+@keyframes leoHeroSoftBlueBorderFlow{
+  0%{background-position:0 0,0% 50%}
+  50%{background-position:0 0,100% 50%}
+  100%{background-position:0 0,0% 50%}
+}
+@media(prefers-reduced-motion:reduce){
+  .checkout-page .game-hero-icon{animation:none!important}
+}
