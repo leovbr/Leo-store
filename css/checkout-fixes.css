@@ -5201,3 +5201,23 @@ body.shop-page #productList .product-info::after{
     max-width:calc(100% - 154px)!important;
   }
 }
+
+
+/* HERO THUMBNAIL SIZE — small second enlargement. */
+.checkout-page .game-hero-icon{
+  width:158px!important;
+  height:158px!important;
+  flex:0 0 158px!important;
+}
+.checkout-page .game-hero-text{left:198px!important;}
+@media(max-width:640px){
+  .checkout-page .game-hero-icon{
+    width:122px!important;
+    height:122px!important;
+    flex:0 0 122px!important;
+  }
+  .checkout-page .game-hero-text{
+    left:150px!important;
+    max-width:calc(100% - 162px)!important;
+  }
+}
