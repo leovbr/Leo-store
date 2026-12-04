@@ -5109,3 +5109,8 @@ body.shop-page #productList .product-info::after{
 .checkout-page .checkout-confirm-modal>.checkout-confirm-confetti i:nth-child(4n){background:#a78bfa!important}
 .checkout-page .checkout-confirm-modal:not([hidden])>.checkout-confirm-confetti i:nth-child(3n){animation-delay:.035s!important}
 .checkout-page .checkout-confirm-modal:not([hidden])>.checkout-confirm-confetti i:nth-child(3n+1){animation-delay:.07s!important}
+
+/* LEO-DENOMINATION-TITLE-NUDGE: move product denomination text down slightly. */
+.checkout-page .denomination-title{
+  transform:translateY(2.5px)!important;
+}
