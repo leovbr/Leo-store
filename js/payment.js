@@ -407,7 +407,6 @@ function renderTransactionPage(container, order, alreadyPaid) {
 
   container.innerHTML =
     '<div class="leo-transaction-page">' +
-      getTransactionAnimation(order) +
       '<section class="leo-transaction-progress"><div class="leo-section-title">Progress Transaksi</div><div class="leo-progress-track" style="--progress-width:' + (isComplete ? 75 : ((step - 1) * 25 + 12.5)) + '%"><span class="leo-progress-fill" aria-hidden="true"></span>' + progress + '</div><div class="leo-transaction-date">' + escapeHTML(formatPaymentDate(order.createdAt)) + '</div></section>' +
       '<section class="leo-account-card"><div class="product-card leo-account-product"><div class="product-image-wrap">' + image.replace('class="leo-account-image"','class="product-game-image"').replace('class="leo-account-image leo-account-placeholder"','class="product-game-image game-icon-empty"') + '</div><div class="product-info"><h3>' + escapeHTML(gameName) + '</h3><p class="product-publisher">' + escapeHTML(purchasedProduct) + '</p></div></div><div class="leo-account-details"><h2>Informasi Akun</h2>' + accountRows + '</div></section>' +
       '<section class="leo-billing-section"><details class="leo-billing-details"><summary>Rincian Pembayaran</summary><div class="leo-billing-card">' + billingRows + '</div></details>' +
