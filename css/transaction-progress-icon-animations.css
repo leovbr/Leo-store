@@ -24,8 +24,8 @@
 @keyframes leoOrderIconLoop{
   0%{transform:rotate(0deg) scale(1)}
   17%{transform:rotate(360deg) scale(1)}
-  25%{transform:rotate(360deg) scale(1.15)}
-  34%{transform:rotate(360deg) scale(1)}
+  33%{transform:rotate(360deg) scale(1.07)}
+  49%{transform:rotate(360deg) scale(1)}
   100%{transform:rotate(360deg) scale(1)}
 }
 
@@ -64,37 +64,15 @@
   100%{transform:translateX(390%) skewX(-18deg);opacity:0}
 }
 
-/* Diproses: a scanner travels across the package, followed by a pulse. */
-.order-page .leo-progress-icon--processing::before,
-.payment-page .leo-progress-icon--processing::before{
-  content:"";
-  position:absolute;
-  z-index:2;
-  left:7px;
-  right:7px;
-  top:7px;
-  height:2px;
-  border-radius:50%;
-  pointer-events:none;
-  background:linear-gradient(90deg,transparent,#bfdbfe,#60a5fa,transparent);
-  box-shadow:0 0 6px 1px rgba(96,165,250,.8);
-  opacity:0;
-  animation:leoPackageScan 3.5s ease-in-out infinite;
-}
+/* Diproses: a slow, soft package pulse only; no scanner effect. */
 .order-page .leo-progress-icon--processing svg,
 .payment-page .leo-progress-icon--processing svg{
-  animation:leoPackagePulse 3.5s ease-in-out infinite;
-}
-@keyframes leoPackageScan{
-  0%{transform:translateY(0);opacity:0}
-  8%{opacity:1}
-  43%{transform:translateY(24px);opacity:.95}
-  48%,100%{transform:translateY(24px);opacity:0}
+  animation:leoPackagePulse 4.2s ease-in-out infinite;
 }
 @keyframes leoPackagePulse{
-  0%,48%{transform:scale(1)}
-  57%{transform:scale(1.13)}
-  68%,100%{transform:scale(1)}
+  0%,38%,100%{transform:scale(1)}
+  58%{transform:scale(1.07)}
+  78%{transform:scale(1)}
 }
 
 /* Selesai: redraw the check, glow gently, pulse, then rest. */
