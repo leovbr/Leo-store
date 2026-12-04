@@ -5348,3 +5348,110 @@ body.shop-page #productList .product-info::after{
 @media(max-width:420px){
   .checkout-page .game-hero-icon{clip-path:inherit!important}
 }
+
+
+/* ===== MOBILE GAME HERO — FULL-BLEED REFERENCE LAYOUT =====
+   Expand only the hero shell to the viewport edges. Keep the banner,
+   square game artwork, title and benefits independently sized.
+*/
+@media(max-width:640px){
+  .checkout-page .checkout-section{
+    padding-top:0!important;
+  }
+  .checkout-page .game-hero{
+    --leo-hero-banner-height:clamp(205px,56.25vw,360px);
+    width:100vw!important;
+    max-width:none!important;
+    margin-left:calc(50% - 50vw)!important;
+    margin-right:calc(50% - 50vw)!important;
+    margin-top:0!important;
+    height:calc(var(--leo-hero-banner-height) + 97px)!important;
+    min-height:calc(var(--leo-hero-banner-height) + 97px)!important;
+    border-radius:0 0 22px 22px!important;
+    overflow:hidden!important;
+  }
+  .checkout-page .game-hero-main{
+    width:100%!important;
+    height:100%!important;
+    min-height:0!important;
+  }
+  .checkout-page .game-hero-content{
+    width:100%!important;
+    height:calc(var(--leo-hero-banner-height) + 47px)!important;
+    min-height:calc(var(--leo-hero-banner-height) + 47px)!important;
+    padding:0 20px!important;
+    box-sizing:border-box!important;
+    background:linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc(var(--leo-hero-banner-height) - 1px),
+      #050609 calc(var(--leo-hero-banner-height) - 1px),
+      #050609 100%
+    )!important;
+  }
+  .checkout-page .game-hero::before{
+    top:var(--leo-hero-banner-height)!important;
+    bottom:0!important;
+    background:#050609!important;
+  }
+  .checkout-page .game-hero-content::after{
+    top:var(--leo-hero-banner-height)!important;
+    left:0!important;
+    right:0!important;
+  }
+  .checkout-page .game-hero-icon{
+    left:20px!important;
+    top:calc(var(--leo-hero-banner-height) - 36px)!important;
+    width:122px!important;
+    height:122px!important;
+    flex:0 0 122px!important;
+  }
+  .checkout-page .game-hero-text{
+    left:150px!important;
+    top:calc(var(--leo-hero-banner-height) + 9px)!important;
+    max-width:calc(100% - 170px)!important;
+  }
+  .checkout-page .game-hero-text h1{
+    font-size:21px!important;
+    line-height:1.06!important;
+  }
+  .checkout-page .game-hero-text p{
+    margin-top:4px!important;
+    font-size:12px!important;
+    line-height:1.15!important;
+  }
+  .checkout-page .game-hero-benefits{
+    top:calc(var(--leo-hero-banner-height) + 47px)!important;
+    left:0!important;
+    right:0!important;
+    width:100%!important;
+    height:50px!important;
+    min-height:50px!important;
+    padding:10px 12px!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    gap:5px!important;
+    box-sizing:border-box!important;
+    background:#050609!important;
+  }
+  .checkout-page .game-hero-benefits .hero-benefit{
+    flex:1 1 0!important;
+    min-width:0!important;
+    justify-content:center!important;
+    gap:4px!important;
+    font-size:9px!important;
+    white-space:nowrap!important;
+  }
+  .checkout-page .game-hero-benefits .hero-benefit-icon{
+    flex:0 0 auto!important;
+    font-size:11px!important;
+  }
+}
+@media(max-width:380px){
+  .checkout-page .game-hero{
+    --leo-hero-banner-height:clamp(195px,56.25vw,214px);
+  }
+  .checkout-page .game-hero-benefits{padding-left:6px!important;padding-right:6px!important;gap:2px!important;}
+  .checkout-page .game-hero-benefits .hero-benefit{font-size:8px!important;gap:2px!important;}
+}
