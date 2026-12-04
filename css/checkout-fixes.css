@@ -5227,3 +5227,73 @@ body.shop-page #productList .product-info::after{
 .checkout-page .game-hero-icon{
   transform:translateY(-8px)!important;
 }
+
+
+/* HERO THUMBNAIL — HARDENED SOFT-BLUE BORDER + VISIBLE FLOW */
+@property --leoHeroBorderAngle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.checkout-page .game-hero-icon{
+  box-sizing:border-box!important;
+  isolation:isolate!important;
+  overflow:hidden!important;
+  border:0!important;
+  padding:0!important;
+  border-radius:20px!important;
+  background:#142338!important;
+  box-shadow:0 0 0 1px rgba(139,171,222,.72),0 0 12px rgba(139,171,222,.22)!important;
+}
+.checkout-page .game-hero-icon::before{
+  content:""!important;
+  display:block!important;
+  position:absolute!important;
+  inset:0!important;
+  z-index:3!important;
+  padding:2.5px!important;
+  border-radius:inherit!important;
+  background:conic-gradient(
+    from var(--leoHeroBorderAngle),
+    #8BABDE 0deg,
+    #E2EEFF 48deg,
+    #729DD2 105deg,
+    #C5D9F5 165deg,
+    #8BABDE 225deg,
+    #F0F6FF 285deg,
+    #8BABDE 360deg
+  )!important;
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)!important;
+  -webkit-mask-composite:xor!important;
+  mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)!important;
+  mask-composite:exclude!important;
+  animation:leoHeroSoftBlueBorderFlow 4.8s linear infinite!important;
+  pointer-events:none!important;
+}
+.checkout-page .game-hero-icon img,
+.checkout-page .game-hero-icon .game-icon-fallback{
+  position:absolute!important;
+  inset:3px!important;
+  z-index:1!important;
+  display:block!important;
+  width:calc(100% - 6px)!important;
+  height:calc(100% - 6px)!important;
+  box-sizing:border-box!important;
+  border-radius:16px!important;
+  object-fit:cover!important;
+}
+.checkout-page .game-hero-icon .game-icon-fallback{
+  z-index:2!important;
+}
+@keyframes leoHeroSoftBlueBorderFlow{
+  from{--leoHeroBorderAngle:0deg}
+  to{--leoHeroBorderAngle:360deg}
+}
+@media(max-width:420px){
+  .checkout-page .game-hero-icon{border-radius:20px!important}
+  .checkout-page .game-hero-icon img,
+  .checkout-page .game-hero-icon .game-icon-fallback{border-radius:16px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .checkout-page .game-hero-icon::before{animation:none!important}
+}
