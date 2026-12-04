@@ -105,7 +105,7 @@ body.checkout-description-mode .checkout-scroll-spacer{display:none!important}
 </style>
 
 <style id="leo-checkout-selected-light-sweep">
-/* A card-relative beam enters from beyond the top-left edge and exits bottom-right. */
+/* Brighter repeating diagonal light sweep, active only on the selected denomination. */
 .checkout-page .denomination-option.selected,
 .checkout-page .denomination-option.active{
   position:relative!important;
@@ -117,33 +117,31 @@ body.checkout-description-mode .checkout-scroll-spacer{display:none!important}
   content:"";
   position:absolute;
   z-index:3;
-  top:-92%;
-  left:-48%;
-  width:38%;
-  height:280%;
+  top:-125%;
+  left:-66%;
+  width:44%;
+  height:170%;
   pointer-events:none;
   opacity:0;
   background:linear-gradient(
     180deg,
     transparent 0%,
-    rgba(151,103,255,.12) 35%,
-    rgba(185,145,255,.52) 45%,
-    rgba(220,198,255,.88) 49%,
-    rgba(255,255,255,.98) 50%,
-    rgba(220,198,255,.88) 51%,
-    rgba(190,151,255,.54) 56%,
-    rgba(151,103,255,.12) 66%,
+    rgba(185,145,255,.20) 25%,
+    rgba(220,198,255,.78) 43%,
+    rgba(255,255,255,.96) 50%,
+    rgba(190,151,255,.68) 58%,
+    rgba(151,103,255,.22) 72%,
     transparent 100%
   );
-  filter:blur(2px);
-  transform:translate3d(-230%,-35%,0) rotate(45deg);
+  filter:blur(3px);
+  transform:translate3d(-145%,-28%,0) rotate(45deg);
   animation:leoCheckoutSelectedLightSweep 2.8s ease-in-out infinite;
 }
 @keyframes leoCheckoutSelectedLightSweep{
-  0%,5%{opacity:0;transform:translate3d(-230%,-35%,0) rotate(45deg)}
-  13%{opacity:1}
-  72%{opacity:.98;transform:translate3d(390%,95%,0) rotate(45deg)}
-  78%,100%{opacity:0;transform:translate3d(390%,95%,0) rotate(45deg)}
+  0%{opacity:0;transform:translate3d(-145%,-28%,0) rotate(45deg)}
+  8%{opacity:1}
+  72%{opacity:.98;transform:translate3d(430%,105%,0) rotate(45deg)}
+  78%,100%{opacity:0;transform:translate3d(430%,105%,0) rotate(45deg)}
 }
 @media(prefers-reduced-motion:reduce){
   .checkout-page .denomination-option.selected::after,
