@@ -108,35 +108,54 @@ body.checkout-description-mode .checkout-scroll-spacer{display:none!important}
 
 
 <style id="leo-denomination-card-interaction">
-/* Subtle dive on hover; lift and navy glow while the denomination card is pressed. */
+/* Consistent navy interaction and a stronger lifted state for the selected product. */
 .checkout-page .denomination-option{
-  position:relative;
-  transform:translate3d(0,0,0) scale(1);
+  position:relative!important;
+  transform:translate3d(0,0,0) scale(1)!important;
   transform-origin:center;
   transition:transform .22s cubic-bezier(.2,.75,.25,1),
              box-shadow .22s ease,
              border-color .22s ease,
-             filter .22s ease;
+             background .22s ease,
+             filter .22s ease!important;
   -webkit-tap-highlight-color:transparent;
   touch-action:manipulation;
 }
 @media (hover:hover) and (pointer:fine){
   .checkout-page .denomination-option:hover{
     z-index:2;
-    transform:translate3d(0,2px,0) scale(.985);
-    box-shadow:0 5px 16px rgba(8,24,52,.28),
-               0 0 10px rgba(49,83,139,.20);
-    border-color:rgba(65,96,148,.58);
-    filter:brightness(1.035);
+    transform:translate3d(0,2px,0) scale(.985)!important;
+    box-shadow:0 6px 18px rgba(5,18,43,.34),
+               0 0 13px rgba(55,91,151,.28)!important;
+    border-color:rgba(91,126,184,.72)!important;
+    filter:brightness(1.045);
   }
 }
 .checkout-page .denomination-option:active{
-  z-index:3;
-  transform:translate3d(0,-3px,0) scale(1.035);
-  box-shadow:0 10px 26px rgba(5,18,43,.42),
-             0 0 18px rgba(55,91,151,.34);
-  border-color:rgba(91,126,184,.86);
+  z-index:4;
+  transform:translate3d(0,-3px,0) scale(1.045)!important;
+  box-shadow:0 12px 28px rgba(5,18,43,.46),
+             0 0 20px rgba(55,91,151,.38)!important;
+  border-color:rgba(110,145,201,.92)!important;
   filter:brightness(1.09);
+}
+.checkout-page .denomination-option.selected,
+.checkout-page .denomination-option.active{
+  z-index:3;
+  transform:translate3d(0,-2px,0) scale(1.025)!important;
+  background:linear-gradient(145deg,rgba(29,49,79,.96),rgba(13,27,48,.98))!important;
+  border-color:rgba(91,126,184,.92)!important;
+  box-shadow:0 0 0 1.5px rgba(91,126,184,.36),
+             0 8px 22px rgba(5,18,43,.40),
+             0 0 19px rgba(55,91,151,.34)!important;
+}
+.checkout-page .denomination-option.selected:hover,
+.checkout-page .denomination-option.active:hover{
+  transform:translate3d(0,-2px,0) scale(1.025)!important;
+  border-color:rgba(110,145,201,.98)!important;
+  box-shadow:0 0 0 1.5px rgba(91,126,184,.42),
+             0 10px 25px rgba(5,18,43,.44),
+             0 0 21px rgba(55,91,151,.40)!important;
 }
 .checkout-page .denomination-option:focus-visible{
   outline:2px solid rgba(91,126,184,.9);
