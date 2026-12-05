@@ -161,3 +161,16 @@
     top: calc(var(--leo-hero-banner-height) - 39px) !important;
   }
 }
+
+
+/* Remove the rectangular shadow/surface behind the 1:1 artwork.
+   Keep the image clipping and SVG Melted Edge border untouched so the
+   shared Silver Carbon Fiber surface remains visible around and below it. */
+.checkout-page .game-hero-icon,
+.game-hero-icon{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  filter:none!important;
+}
