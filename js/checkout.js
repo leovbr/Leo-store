@@ -552,6 +552,16 @@ document.addEventListener("DOMContentLoaded", async () => {
   const gameReviewList = $("gameReviewList");
   let gameReviewRequest = 0;
 
+  function replayCheckoutDropIn(element) {
+    if (!element) return;
+    element.classList.remove("checkout-info-drop-in");
+    void element.offsetWidth;
+    element.classList.add("checkout-info-drop-in");
+    element.addEventListener("animationend", () => {
+      element.classList.remove("checkout-info-drop-in");
+    }, {once:true});
+  }
+
   function setGameInfoTab(tab) {
     const description = tab === "description";
     document.body.classList.toggle("checkout-description-mode", description);
@@ -561,6 +571,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     gameDescriptionTab?.classList.toggle("active", description);
     gameTopupTab?.setAttribute("aria-selected", String(!description));
     gameDescriptionTab?.setAttribute("aria-selected", String(description));
+    replayCheckoutDropIn(description ? gameDescriptionPanel : checkoutLayout);
   }
 
   function formatReviewDate(value, includeTime = false) {

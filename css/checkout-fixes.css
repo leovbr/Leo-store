@@ -6176,3 +6176,18 @@ body.shop-page #productList .product-info::after{
 .checkout-page .game-info-tabs .game-info-tab:not(.active){
   background:rgba(15,23,42,.28)!important;
 }
+
+
+/* Reuse the checkout page's soft downward entrance for tab content. */
+@keyframes leoCheckoutInfoDropIn{
+  0%{opacity:0;transform:translate3d(0,-24px,0)}
+  72%{opacity:1;transform:translate3d(0,3px,0)}
+  100%{opacity:1;transform:translate3d(0,0,0)}
+}
+.checkout-page .checkout-info-drop-in{
+  animation:leoCheckoutInfoDropIn .62s cubic-bezier(.2,.75,.25,1.12) both!important;
+  will-change:transform,opacity;
+}
+@media(prefers-reduced-motion:reduce){
+  .checkout-page .checkout-info-drop-in{animation:none!important}
+}
