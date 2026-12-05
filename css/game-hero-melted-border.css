@@ -159,3 +159,11 @@
     top: -5px !important;
   }
 }
+
+
+/* Move the mobile game hero icon 7px down from its previous position. */
+@media (max-width: 640px) {
+  .checkout-page .game-hero-icon {
+    top: 2px !important;
+  }
+}
