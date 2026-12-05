@@ -6268,7 +6268,7 @@ body.home-page #homeTrendingSection .trending-border-base{
 }
 body.home-page #homeTrendingSection .trending-border-light{
   stroke:#e4f4ff!important;stroke-width:2.5!important;
-  stroke-dasharray:45 205!important;
+  stroke-dasharray:22.5 977.5!important;
   /* Do not lock stroke-dashoffset with !important: it must remain animatable. */
   stroke-dashoffset:0;
   opacity:1!important;
