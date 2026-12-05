@@ -6158,3 +6158,21 @@ body.shop-page #productList .product-info::after{
 .checkout-page .game-hero-benefits .hero-benefit-icon{
   display:inline-block!important;
 }
+
+
+/* Individual borders for the Top Up / Deskripsi tabs.
+   Preserve the existing outer tab rail, dimensions and active fill. */
+.checkout-page .game-info-tabs .game-info-tab{
+  border:1px solid rgba(148,163,184,.28)!important;
+  border-radius:10px!important;
+  box-sizing:border-box!important;
+}
+.checkout-page .game-info-tabs .game-info-tab.active{
+  border-color:rgba(167,139,250,.95)!important;
+  box-shadow:
+    0 0 0 1px rgba(139,92,246,.22),
+    0 5px 18px rgba(91,59,215,.28)!important;
+}
+.checkout-page .game-info-tabs .game-info-tab:not(.active){
+  background:rgba(15,23,42,.28)!important;
+}
