@@ -6053,3 +6053,15 @@ body.shop-page #productList .product-info::after{
   background-repeat:repeat!important;
   border-top:1px solid rgba(190,198,215,.24)!important;
 }
+
+
+/* Seamless carbon-fiber panel: let the parent texture continue behind benefits. */
+.checkout-page .game-hero-benefits{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  border-top:0!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
