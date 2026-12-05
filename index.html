@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=20261123-sell-account-compact1">
   <link rel="stylesheet" href="css/style-pages.css?v=20261125-trending-thumbnail-border1">
-<link rel="stylesheet" href="css/checkout-fixes.css??v=20261205-trending-softblue2">
+<link rel="stylesheet" href="css/checkout-fixes.css?v=20261205-trending-softblue3">
 <style>
 /* Footer brand and social row: left aligned; preserve footer section order */
 .universal-social-footer .footer-closure{text-align:left!important;margin-left:0!important;margin-right:0!important;}
@@ -618,7 +618,7 @@ document.addEventListener("DOMContentLoaded",async function(){
   if(productsError)console.warn("Produk aktif gagal dimuat; katalog game tetap ditampilkan:",productsError);
   const visibleGames=games;
   const cfg=settings;
-  const card=g=>'<a href="checkout.html?game='+encodeURIComponent(g.slug)+'" class="home-game-card"><div class="home-game-image">'+(g.icon_url?'<img src="'+esc(g.icon_url)+'" alt="'+esc(g.name)+'" loading="lazy" onerror="this.remove()">':'<span class="game-icon-empty" aria-label="Ikon belum diatur">🎮</span>')+'</div><div class="home-game-info"><strong>'+esc(g.name)+'</strong><span>'+esc(g.publisher||"Game")+'</span></div></a>';
+  const card=g=>'<a href="checkout.html?game='+encodeURIComponent(g.slug)+'" class="home-game-card"><div class="home-game-image">'+(g.icon_url?'<img src="'+esc(g.icon_url)+'" alt="'+esc(g.name)+'" loading="lazy" onerror="this.remove()">':'<span class="game-icon-empty" aria-label="Ikon belum diatur">🎮</span>')+'</div><div class="home-game-info"><strong>'+esc(g.name)+'</strong><span>'+esc(g.publisher||"Game")+'</span></div><span class="trending-border-flow" aria-hidden="true"></span></a>';
   // All Games reuses the same card structure as shop.html; Trending keeps its compact layout.
   const shopStyleCard=g=>'<a class="product-card" href="checkout.html?game='+encodeURIComponent(g.slug)+'" aria-label="Top up '+esc(g.name)+'"><div class="product-image-wrap">'+(g.icon_url?'<img class="product-game-image" src="'+esc(g.icon_url)+'" alt="'+esc(g.name)+'" loading="lazy" onerror="this.remove()">':'<div class="product-game-image game-icon-empty" aria-label="Ikon belum diatur">🎮</div>')+'</div><div class="product-info"><h3>'+esc(g.name)+'</h3><p class="product-publisher">'+esc(g.publisher||"Publisher")+'</p></div></a>';
   const configuredTrending=Array.isArray(cfg.trending_slugs)?cfg.trending_slugs:[];

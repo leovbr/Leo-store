@@ -6194,64 +6194,48 @@ body.shop-page #productList .product-info::after{
 
 
 /* =========================================================
-   HOMEPAGE TRENDING — CLEAR SOFT BLUE BORDER FLOW
+   HOMEPAGE TRENDING — VISIBLE PERIMETER LIGHT SWEEP
    ========================================================= */
 body.home-page #homeTrendingSection .home-game-card {
   position: relative !important;
   isolation: isolate !important;
   overflow: hidden !important;
-  border: 2px solid rgba(125, 185, 235, .78) !important;
-  box-shadow: 0 0 0 1px rgba(125, 185, 235, .2), 0 0 13px rgba(96, 165, 250, .2) !important;
-  animation: leoTrendingBorderPulse 1.8s ease-in-out infinite alternate !important;
+  border: 2px solid rgba(125,185,235,.72) !important;
+  box-shadow: 0 0 0 1px rgba(125,185,235,.22), 0 0 15px rgba(96,165,250,.24) !important;
 }
-body.home-page #homeTrendingSection .home-game-card::after {
-  content: "" !important;
-  display: block !important;
+body.home-page #homeTrendingSection .home-game-card > .home-game-image,
+body.home-page #homeTrendingSection .home-game-card > .home-game-info {
+  position: relative;
+  z-index: 2;
+}
+body.home-page #homeTrendingSection .home-game-card > .trending-border-flow {
   position: absolute !important;
-  top: -1px !important;
-  left: -42% !important;
-  width: 42% !important;
-  height: 4px !important;
-  border-radius: 999px !important;
-  z-index: 20 !important;
-  pointer-events: none !important;
-  background: linear-gradient(90deg, transparent 0%, rgba(157,207,255,.25) 18%, #8fcaff 48%, #f1f8ff 55%, #8fcaff 70%, transparent 100%) !important;
-  box-shadow: 0 0 5px 1px rgba(147,197,253,.9), 0 0 12px 2px rgba(96,165,250,.72) !important;
-  animation: leoTrendingLightSweep 1.65s linear infinite !important;
-}
-body.home-page #homeTrendingSection .home-game-card::before {
-  content: "" !important;
+  inset: 0 !important;
+  z-index: 5 !important;
   display: block !important;
-  position: absolute !important;
-  bottom: -1px !important;
-  right: -42% !important;
-  width: 34% !important;
-  height: 3px !important;
-  border-radius: 999px !important;
-  z-index: 20 !important;
+  border-radius: inherit !important;
+  padding: 2.5px !important;
   pointer-events: none !important;
-  background: linear-gradient(90deg, transparent 0%, #8fcaff 42%, #f1f8ff 52%, #8fcaff 65%, transparent 100%) !important;
-  box-shadow: 0 0 5px 1px rgba(147,197,253,.85), 0 0 10px 2px rgba(96,165,250,.62) !important;
-  animation: leoTrendingLightSweepReverse 2.1s linear infinite !important;
+  background: conic-gradient(from 0deg,
+    transparent 0deg 245deg,
+    rgba(111,186,255,.12) 260deg,
+    #75bdff 282deg,
+    #f4fbff 292deg,
+    #8bcaff 304deg,
+    transparent 326deg 360deg) !important;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0) !important;
+  -webkit-mask-composite: xor !important;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0) !important;
+  mask-composite: exclude !important;
+  animation: leoTrendingPerimeterSweep 2.4s linear infinite !important;
+  filter: drop-shadow(0 0 4px rgba(130,195,255,.95)) drop-shadow(0 0 8px rgba(96,165,250,.72)) !important;
 }
-@keyframes leoTrendingLightSweep {
-  0% { left: -42%; opacity: .35; }
-  12% { opacity: 1; }
-  88% { opacity: 1; }
-  100% { left: 100%; opacity: .35; }
-}
-@keyframes leoTrendingLightSweepReverse {
-  0% { right: -42%; opacity: .3; }
-  12% { opacity: 1; }
-  88% { opacity: 1; }
-  100% { right: 100%; opacity: .3; }
-}
-@keyframes leoTrendingBorderPulse {
-  from { border-color: rgba(125,185,235,.62); box-shadow: 0 0 0 1px rgba(125,185,235,.14), 0 0 7px rgba(96,165,250,.12); }
-  to { border-color: rgba(191,224,255,.98); box-shadow: 0 0 0 1px rgba(191,224,255,.34), 0 0 16px rgba(96,165,250,.3); }
+@keyframes leoTrendingPerimeterSweep {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 @media (prefers-reduced-motion: reduce) {
-  body.home-page #homeTrendingSection .home-game-card,
-  body.home-page #homeTrendingSection .home-game-card::before,
-  body.home-page #homeTrendingSection .home-game-card::after { animation: none !important; }
+  body.home-page #homeTrendingSection .home-game-card > .trending-border-flow {
+    animation: none !important;
+  }
 }
