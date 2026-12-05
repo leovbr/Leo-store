@@ -6343,3 +6343,18 @@ body.home-page #homeTrendingSection .trending-border-light{
   animation-play-state:paused!important;
   stroke-dashoffset:0!important;
 }
+
+/* TRENDING CARD BACKGROUND — let the midnight glass gradient show through
+   the SVG silhouette instead of covering it with an opaque fill. */
+body.home-page #homeTrendingSection .home-game-card{
+  background:
+    radial-gradient(ellipse at 8% 4%,rgba(79,70,229,.2) 0%,rgba(79,70,229,0) 50%),
+    radial-gradient(ellipse at 94% 92%,rgba(37,99,235,.16) 0%,rgba(37,99,235,0) 48%),
+    linear-gradient(135deg,#101b31 0%,#0b1425 52%,#11152d 100%)!important;
+}
+body.home-page #homeTrendingSection .trending-card-surface{
+  fill:rgba(11,20,37,.42)!important;
+}
+body.home-page #homeTrendingSection .home-game-card:hover .trending-card-surface{
+  fill:rgba(16,27,49,.34)!important;
+}
