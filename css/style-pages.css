@@ -7034,3 +7034,18 @@ body.home-page #homeTrendingSection .home-game-image{
   height:auto!important;
   aspect-ratio:1/1!important;
 }
+
+/* TRENDING CARD — midnight glass with a restrained violet/blue ambient gradient.
+   Keep the melted SVG outline and the 1:1 icon slot untouched. */
+body.home-page #homeTrendingSection .home-game-card{
+  background:
+    radial-gradient(ellipse at 8% 4%,rgba(79,70,229,.17) 0%,rgba(79,70,229,0) 48%),
+    radial-gradient(ellipse at 94% 92%,rgba(37,99,235,.13) 0%,rgba(37,99,235,0) 46%),
+    linear-gradient(135deg,#101b31 0%,#0b1425 52%,#11152d 100%)!important;
+}
+body.home-page #homeTrendingSection .trending-card-surface{
+  fill:rgba(11,20,37,.88)!important;
+}
+body.home-page #homeTrendingSection .home-game-card:hover .trending-card-surface{
+  fill:rgba(16,27,49,.82)!important;
+}
