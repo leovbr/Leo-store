@@ -2390,13 +2390,14 @@ body.home-page .home-games-section:not(.all-games-section) .home-game-grid {
 }
 
 body.home-page .home-games-section:not(.all-games-section) .home-game-card {
-  min-height: 0 !important;
-  height: 88px !important;
-  padding: 7px !important;
-  gap: 9px !important;
-  border-radius: 14px !important;
-  overflow: hidden !important;
-}
+   min-height: 0 !important;
+   height: 93px !important;
+   padding: 7px 7px 12px !important;
+   gap: 9px !important;
+   align-items: flex-start !important;
+   border-radius: 14px !important;
+   overflow: hidden !important;
+ }
 
 body.home-page .home-games-section:not(.all-games-section) .home-game-image {
   width: 74px !important;
