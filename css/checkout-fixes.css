@@ -6335,3 +6335,11 @@ body.home-page #homeTrendingSection .trending-border-light{
     stroke-dashoffset:-22.5;
   }
 }
+
+
+/* TRENDING MELTED EDGE — keep the complete border, freeze its light accent. */
+body.home-page #homeTrendingSection .trending-border-light{
+  animation:none!important;
+  animation-play-state:paused!important;
+  stroke-dashoffset:0!important;
+}
