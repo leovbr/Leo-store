@@ -149,21 +149,15 @@
 }
 
 
-/* Slightly enlarge the mobile game icon and lift it by 5px. */
+/* Slightly enlarge the mobile game icon and shift it 7px down.
+   Preserve the original banner-relative overlap instead of replacing it
+   with a small fixed offset. */
 @media (max-width: 640px) {
   .checkout-page .game-hero-icon {
     width: 146px !important;
     height: 146px !important;
     flex: 0 0 146px !important;
     left: -5px !important;
-    top: -5px !important;
-  }
-}
-
-
-/* Move the mobile game hero icon 7px down from its previous position. */
-@media (max-width: 640px) {
-  .checkout-page .game-hero-icon {
-    top: 2px !important;
+    top: calc(var(--leo-hero-banner-height) - 35px) !important;
   }
 }
