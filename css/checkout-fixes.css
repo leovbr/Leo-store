@@ -6244,3 +6244,36 @@ body.home-page #homeTrendingSection .home-game-card > .trending-border-flow {
     transform: translateX(230%) !important;
   }
 }
+
+
+/* TRENDING CARDS — soft-blue light travels ON the complete border path.
+   No rotating gradient and no detached beam beneath the outline. */
+body.home-page #homeTrendingSection .home-game-card{
+  position:relative!important;isolation:isolate!important;overflow:hidden!important;
+  border:2px solid rgba(125,185,235,.58)!important;
+  box-shadow:0 0 0 1px rgba(125,185,235,.14),0 0 12px rgba(96,165,250,.16)!important;
+}
+body.home-page #homeTrendingSection .home-game-card>.trending-border-svg{
+  position:absolute!important;inset:0!important;z-index:5!important;
+  display:block!important;width:100%!important;height:100%!important;
+  overflow:visible!important;pointer-events:none!important;
+}
+body.home-page #homeTrendingSection .trending-border-base,
+body.home-page #homeTrendingSection .trending-border-light{
+  fill:none!important;vector-effect:non-scaling-stroke!important;
+  stroke-linejoin:round!important;stroke-linecap:round!important;
+}
+body.home-page #homeTrendingSection .trending-border-base{
+  stroke:rgba(151,202,245,.72)!important;stroke-width:1.7!important;
+}
+body.home-page #homeTrendingSection .trending-border-light{
+  stroke:#e4f4ff!important;stroke-width:2.5!important;
+  stroke-dasharray:115 885!important;stroke-dashoffset:0!important;
+  opacity:1!important;
+  filter:drop-shadow(0 0 2px #d9efff) drop-shadow(0 0 5px rgba(125,190,255,.95)) drop-shadow(0 0 9px rgba(96,165,250,.62))!important;
+  animation:leoTrendingPerimeterFlow 5.2s linear infinite!important;
+}
+@keyframes leoTrendingPerimeterFlow{to{stroke-dashoffset:-1000}}
+@media(prefers-reduced-motion:reduce){
+ body.home-page #homeTrendingSection .trending-border-light{animation:none!important;stroke-dashoffset:-115!important}
+}
