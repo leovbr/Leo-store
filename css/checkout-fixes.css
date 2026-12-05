@@ -6028,3 +6028,28 @@ body.shop-page #productList .product-info::after{
 .checkout-page .game-hero-benefits{
   background:transparent!important;
 }
+
+
+/* FIX: extend the SAME silver-carbon weave onto the benefit strip itself.
+   The benefit row paints its own background, so inheriting the main panel
+   texture alone does not show through. */
+.checkout-page .game-hero-benefits{
+  background-color:#30343F!important;
+  background-image:
+    linear-gradient(180deg,rgba(126,112,170,.10) 0%,rgba(15,18,28,.10) 100%),
+    repeating-linear-gradient(45deg,
+      #454954 0px,#454954 2px,
+      #2B303A 2px,#2B303A 4px,
+      #3B404B 4px,#3B404B 6px,
+      #252A34 6px,#252A34 8px),
+    repeating-linear-gradient(-45deg,
+      rgba(220,225,236,.18) 0px,
+      rgba(220,225,236,.18) 1px,
+      rgba(20,24,33,.12) 1px,
+      rgba(20,24,33,.12) 4px),
+    linear-gradient(145deg,#414550 0%,#30343F 48%,#222732 100%)!important;
+  background-size:100% 100%!important;
+  background-position:center!important;
+  background-repeat:repeat!important;
+  border-top:1px solid rgba(190,198,215,.24)!important;
+}
