@@ -7020,3 +7020,17 @@ body.order-page .order-table-detail a span {
     font-size: 9px !important;
   }
 }
+
+
+/* TRENDING CARD HEIGHT — extend only the outer card downward; preserve the 1:1 icon slot. */
+body.home-page #homeTrendingSection .home-game-card{
+  box-sizing:border-box!important;
+  height:auto!important;
+  min-height:0!important;
+  padding-bottom:5px!important;
+}
+body.home-page #homeTrendingSection .home-game-image{
+  align-self:start!important;
+  height:auto!important;
+  aspect-ratio:1/1!important;
+}
