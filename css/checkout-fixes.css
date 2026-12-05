@@ -5729,3 +5729,71 @@ body.shop-page #productList .product-info::after{
     left: 0 !important;
   }
 }
+
+
+/* ===== ELECTRIC HORIZONTAL BORDER — BANNER BOTTOM ONLY =====
+   Preserve the 86cc769 banner geometry; add a thin animated electric line
+   exactly at the lower edge of the banner image. */
+.checkout-page .game-hero-content{
+  position:relative!important;
+}
+.checkout-page .game-hero-content::after{
+  content:""!important;
+  position:absolute!important;
+  left:0!important;
+  right:0!important;
+  top:calc(var(--leo-hero-banner-height) - 1px)!important;
+  bottom:auto!important;
+  height:2px!important;
+  display:block!important;
+  z-index:5!important;
+  pointer-events:none!important;
+  border:0!important;
+  border-radius:0!important;
+  background:
+    linear-gradient(90deg,
+      rgba(119,91,255,.15) 0%,
+      rgba(133,105,255,.95) 18%,
+      rgba(213,204,255,.98) 50%,
+      rgba(133,105,255,.95) 82%,
+      rgba(119,91,255,.15) 100%)!important;
+  background-size:100% 100%!important;
+  box-shadow:0 0 4px rgba(129,103,255,.72),0 0 10px rgba(116,91,255,.42)!important;
+  overflow:visible!important;
+}
+.checkout-page .game-hero-content::before{
+  content:""!important;
+  position:absolute!important;
+  left:0!important;
+  right:0!important;
+  top:calc(var(--leo-hero-banner-height) - 2px)!important;
+  bottom:auto!important;
+  height:4px!important;
+  display:block!important;
+  z-index:6!important;
+  pointer-events:none!important;
+  background:linear-gradient(90deg,transparent 0%,rgba(224,216,255,.95) 48%,transparent 100%)!important;
+  background-size:24% 100%!important;
+  background-repeat:no-repeat!important;
+  background-position:-30% 0!important;
+  filter:drop-shadow(0 0 4px rgba(163,139,255,.95))!important;
+  animation:leoHeroElectricSweep 3.8s linear infinite!important;
+}
+@keyframes leoHeroElectricSweep{
+  from{background-position:-30% 0}
+  to{background-position:130% 0}
+}
+@media(max-width:640px){
+  .checkout-page .game-hero-content::after{
+    top:calc(var(--leo-hero-banner-height) - 1px)!important;
+  }
+  .checkout-page .game-hero-content::before{
+    top:calc(var(--leo-hero-banner-height) - 2px)!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .checkout-page .game-hero-content::before{
+    animation:none!important;
+    background-position:50% 0!important;
+  }
+}
