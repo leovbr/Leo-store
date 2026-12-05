@@ -5797,3 +5797,86 @@ body.shop-page #productList .product-info::after{
     background-position:50% 0!important;
   }
 }
+
+
+/* ===== ELECTRIC EDGE REFINEMENT: FULL-WIDTH LINE + VISIBLE SPARKS =====
+   Anchor the border to the full hero main area, not the content/text column.
+   The icon remains above the effect; banner geometry is unchanged. */
+.checkout-page .game-hero-content::before,
+.checkout-page .game-hero-content::after{
+  content:none!important;
+  display:none!important;
+}
+.checkout-page .game-hero-main{
+  position:relative!important;
+}
+.checkout-page .game-hero-main::after{
+  content:""!important;
+  display:block!important;
+  position:absolute!important;
+  left:0!important;
+  right:0!important;
+  top:calc(var(--leo-hero-banner-height,250px) - 1px)!important;
+  height:2px!important;
+  z-index:5!important;
+  pointer-events:none!important;
+  background:linear-gradient(90deg,
+    rgba(119,91,255,.78) 0%,
+    #9c83ff 24%,
+    #e4e0ff 50%,
+    #9c83ff 76%,
+    rgba(119,91,255,.78) 100%)!important;
+  box-shadow:0 0 4px rgba(139,111,255,.9),0 0 12px rgba(113,99,255,.58)!important;
+}
+.checkout-page .game-hero-main::before{
+  content:""!important;
+  display:block!important;
+  position:absolute!important;
+  left:0!important;
+  right:0!important;
+  top:calc(var(--leo-hero-banner-height,250px) - 17px)!important;
+  height:18px!important;
+  z-index:5!important;
+  pointer-events:none!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='18' viewBox='0 0 360 18'%3E%3Cg fill='none' stroke='%23d9e4ff' stroke-width='1.35' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M32 17 L39 8 L35 8 L43 0 L40 7 L45 7 L38 17'/%3E%3Cpath d='M142 17 L148 10 L145 10 L152 2 L149 9 L154 9 L148 17'/%3E%3Cpath d='M254 17 L260 9 L257 9 L264 1 L261 8 L266 8 L260 17'/%3E%3Cpath d='M328 17 L333 11 L330 11 L337 4 L334 10 L339 10 L334 17'/%3E%3C/g%3E%3C/svg%3E")!important;
+  background-repeat:repeat-x!important;
+  background-size:360px 18px!important;
+  opacity:.85!important;
+  filter:drop-shadow(0 0 3px rgba(150,130,255,.95))!important;
+  animation:leoHeroElectricSparks 1.15s steps(2,end) infinite,leoHeroSparkTravel 5s linear infinite!important;
+}
+@keyframes leoHeroElectricSparks{
+  0%,100%{opacity:.18}
+  18%{opacity:.95}
+  32%{opacity:.38}
+  52%{opacity:1}
+  68%{opacity:.22}
+  84%{opacity:.82}
+}
+@keyframes leoHeroSparkTravel{
+  from{background-position:0 0}
+  to{background-position:360px 0}
+}
+.checkout-page .game-hero-icon{
+  z-index:7!important;
+}
+.checkout-page .game-hero-text{
+  z-index:8!important;
+}
+.checkout-page .game-hero-benefits{
+  z-index:9!important;
+}
+@media(max-width:640px){
+  .checkout-page .game-hero-main::after{
+    top:calc(var(--leo-hero-banner-height) - 1px)!important;
+  }
+  .checkout-page .game-hero-main::before{
+    top:calc(var(--leo-hero-banner-height) - 17px)!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .checkout-page .game-hero-main::before{
+    animation:none!important;
+    opacity:.75!important;
+  }
+}
