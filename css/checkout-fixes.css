@@ -6277,3 +6277,61 @@ body.home-page #homeTrendingSection .trending-border-light{
   animation-play-state:running!important;
 }
 @keyframes leoTrendingPerimeterFlow{to{stroke-dashoffset:-1000}}
+
+
+/* =========================================================
+   HOMEPAGE TRENDING — UNIFIED MELTED EDGE CARD
+   One static organic silhouette carries the card surface and both
+   border strokes. Content sits above it; no extra animation layer.
+   ========================================================= */
+body.home-page #homeTrendingSection .home-game-card{
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:0 12px 28px rgba(0,0,0,.22)!important;
+  overflow:hidden!important;
+}
+body.home-page #homeTrendingSection .home-game-card:hover{
+  background:transparent!important;
+  border-color:transparent!important;
+}
+body.home-page #homeTrendingSection .home-game-card>.trending-border-svg{
+  z-index:1!important;
+}
+body.home-page #homeTrendingSection .home-game-card>.home-game-image,
+body.home-page #homeTrendingSection .home-game-card>.home-game-info{
+  position:relative!important;
+  z-index:2!important;
+}
+body.home-page #homeTrendingSection .trending-card-surface{
+  fill:var(--card,#11151e)!important;
+  stroke:none!important;
+  transition:fill .22s ease;
+}
+body.home-page #homeTrendingSection .home-game-card:hover .trending-card-surface{
+  fill:var(--card-hover,#1a2030)!important;
+}
+body.home-page #homeTrendingSection .trending-border-base,
+body.home-page #homeTrendingSection .trending-border-light{
+  fill:none!important;
+}
+body.home-page #homeTrendingSection .trending-border-base{
+  stroke:rgba(151,202,245,.72)!important;
+  stroke-width:1.7!important;
+}
+body.home-page #homeTrendingSection .trending-border-light{
+  stroke:#e4f4ff!important;
+  stroke-width:2.5!important;
+  stroke-dasharray:22.5 977.5!important;
+  stroke-dashoffset:0;
+  opacity:1!important;
+  filter:drop-shadow(0 0 2px #d9efff) drop-shadow(0 0 5px rgba(125,190,255,.95)) drop-shadow(0 0 9px rgba(96,165,250,.62))!important;
+  animation:leoTrendingPerimeterFlow 4.4s linear infinite!important;
+  animation-play-state:running!important;
+}
+@media(prefers-reduced-motion:reduce){
+  body.home-page #homeTrendingSection .trending-border-light{
+    animation:none!important;
+    stroke-dashoffset:-22.5;
+  }
+}
