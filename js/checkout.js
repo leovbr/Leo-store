@@ -571,6 +571,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     gameDescriptionTab?.classList.toggle("active", description);
     gameTopupTab?.setAttribute("aria-selected", String(!description));
     gameDescriptionTab?.setAttribute("aria-selected", String(description));
+    replayCheckoutDropIn(gameInfoTabs);
     replayCheckoutDropIn(description ? gameDescriptionPanel : checkoutLayout);
   }
 
