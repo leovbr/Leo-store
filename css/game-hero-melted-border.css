@@ -158,6 +158,6 @@
     height: 146px !important;
     flex: 0 0 146px !important;
     left: -5px !important;
-    top: calc(var(--leo-hero-banner-height) - 35px) !important;
+    top: calc(var(--leo-hero-banner-height) - 37px) !important;
   }
 }
