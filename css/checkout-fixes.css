@@ -6194,48 +6194,53 @@ body.shop-page #productList .product-info::after{
 
 
 /* =========================================================
-   HOMEPAGE TRENDING — VISIBLE PERIMETER LIGHT SWEEP
+   HOMEPAGE TRENDING — CHECKOUT-STYLE HORIZONTAL LIGHT BEAM
+   Fixed soft-blue border; only a bright beam travels horizontally.
    ========================================================= */
 body.home-page #homeTrendingSection .home-game-card {
   position: relative !important;
   isolation: isolate !important;
   overflow: hidden !important;
-  border: 2px solid rgba(125,185,235,.72) !important;
-  box-shadow: 0 0 0 1px rgba(125,185,235,.22), 0 0 15px rgba(96,165,250,.24) !important;
+  border: 2px solid rgba(125,185,235,.78) !important;
+  box-shadow: 0 0 0 1px rgba(125,185,235,.2), 0 0 13px rgba(96,165,250,.2) !important;
 }
 body.home-page #homeTrendingSection .home-game-card > .home-game-image,
 body.home-page #homeTrendingSection .home-game-card > .home-game-info {
-  position: relative;
-  z-index: 2;
+  position: relative !important;
+  z-index: 2 !important;
 }
 body.home-page #homeTrendingSection .home-game-card > .trending-border-flow {
   position: absolute !important;
-  inset: 0 !important;
-  z-index: 5 !important;
   display: block !important;
-  border-radius: inherit !important;
-  padding: 2.5px !important;
+  top: -3px !important;
+  left: 0 !important;
+  width: 30% !important;
+  height: 6px !important;
+  z-index: 8 !important;
   pointer-events: none !important;
-  background: conic-gradient(from 0deg,
-    transparent 0deg 245deg,
-    rgba(111,186,255,.12) 260deg,
-    #75bdff 282deg,
-    #f4fbff 292deg,
-    #8bcaff 304deg,
-    transparent 326deg 360deg) !important;
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0) !important;
-  -webkit-mask-composite: xor !important;
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0) !important;
-  mask-composite: exclude !important;
-  animation: leoTrendingPerimeterSweep 2.4s linear infinite !important;
-  filter: drop-shadow(0 0 4px rgba(130,195,255,.95)) drop-shadow(0 0 8px rgba(96,165,250,.72)) !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  padding: 0 !important;
+  background: linear-gradient(90deg,
+    rgba(190,220,255,0) 0%,
+    rgba(190,220,255,.2) 18%,
+    rgba(224,242,255,.98) 48%,
+    #ffffff 52%,
+    rgba(147,197,253,.98) 64%,
+    rgba(125,185,235,.18) 84%,
+    rgba(125,185,235,0) 100%) !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 0 3px rgba(191,219,254,1)) drop-shadow(0 0 8px rgba(96,165,250,.9)) !important;
+  animation: leoTrendingBeamTravel 2.7s linear infinite !important;
+  transform: translateX(-110%);
 }
-@keyframes leoTrendingPerimeterSweep {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+@keyframes leoTrendingBeamTravel {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(460%); }
 }
 @media (prefers-reduced-motion: reduce) {
   body.home-page #homeTrendingSection .home-game-card > .trending-border-flow {
     animation: none !important;
+    transform: translateX(230%) !important;
   }
 }
