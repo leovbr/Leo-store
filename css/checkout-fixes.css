@@ -6135,3 +6135,26 @@ body.shop-page #productList .product-info::after{
     top:var(--leo-hero-banner-height)!important;
   }
 }
+
+
+/* Restore the benefit row above the hero's main content stacking layer.
+   Keep it transparent so the shared carbon-fiber parent remains visible. */
+.checkout-page .game-hero-benefits{
+  display:flex!important;
+  position:absolute!important;
+  z-index:30!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+}
+.checkout-page .game-hero-benefits .hero-benefit{
+  display:inline-flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+}
+.checkout-page .game-hero-benefits .hero-benefit-icon{
+  display:inline-block!important;
+}
