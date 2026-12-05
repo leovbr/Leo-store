@@ -5880,3 +5880,64 @@ body.shop-page #productList .product-info::after{
     opacity:.75!important;
   }
 }
+
+
+/* ===== CLEAN MOVING LIGHT BORDER — NO ELECTRIC SPARKS ===== */
+.checkout-page .game-hero-main::after{
+  content:""!important;
+  position:absolute!important;
+  left:0!important;
+  right:0!important;
+  top:calc(var(--leo-hero-banner-height,250px) - 1px)!important;
+  height:2px!important;
+  display:block!important;
+  z-index:5!important;
+  pointer-events:none!important;
+  background:linear-gradient(90deg,#7457F5 0%,#9B83FF 28%,#BDAEFF 50%,#9B83FF 72%,#7457F5 100%)!important;
+  box-shadow:0 0 4px rgba(139,111,255,.85),0 0 10px rgba(113,99,255,.48)!important;
+}
+.checkout-page .game-hero-main::before{
+  content:""!important;
+  position:absolute!important;
+  left:0!important;
+  right:0!important;
+  top:calc(var(--leo-hero-banner-height,250px) - 3px)!important;
+  height:6px!important;
+  display:block!important;
+  z-index:6!important;
+  pointer-events:none!important;
+  background:linear-gradient(90deg,
+    transparent 0%,
+    rgba(220,212,255,0) 34%,
+    rgba(220,212,255,.98) 48%,
+    #FFFFFF 50%,
+    rgba(185,169,255,.98) 53%,
+    rgba(185,169,255,0) 68%,
+    transparent 100%)!important;
+  background-size:26% 100%!important;
+  background-repeat:no-repeat!important;
+  background-position:-30% 0!important;
+  filter:drop-shadow(0 0 3px rgba(195,179,255,.95)) drop-shadow(0 0 7px rgba(122,94,255,.72))!important;
+  animation:leoHeroMovingLight 3.4s linear infinite!important;
+}
+@keyframes leoHeroMovingLight{
+  from{background-position:-30% 0}
+  to{background-position:130% 0}
+}
+.checkout-page .game-hero-icon{
+  z-index:7!important;
+}
+@media(max-width:640px){
+  .checkout-page .game-hero-main::after{
+    top:calc(var(--leo-hero-banner-height) - 1px)!important;
+  }
+  .checkout-page .game-hero-main::before{
+    top:calc(var(--leo-hero-banner-height) - 3px)!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .checkout-page .game-hero-main::before{
+    animation:none!important;
+    background-position:50% 0!important;
+  }
+}
