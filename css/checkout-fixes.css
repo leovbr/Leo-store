@@ -6373,3 +6373,26 @@ body.home-page #homeTrendingSection .trending-card-surface{
 body.home-page #homeTrendingSection .home-game-card:hover .trending-card-surface{
   fill:rgba(12,20,40,.10)!important;
 }
+
+
+/* FINAL OVERRIDE — Trending surface must be painted by the SVG silhouette only.
+   checkout-fixes.css loads after style-pages.css, so keep this correction here. */
+body.home-page #homeTrendingSection .home-game-card{
+  background:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  border-color:transparent!important;
+}
+body.home-page #homeTrendingSection .trending-card-surface{
+  fill:url(#trendingCardFill)!important;
+  stroke:none!important;
+}
+body.home-page #homeTrendingSection .home-game-card:hover .trending-card-surface{
+  fill:url(#trendingCardFill)!important;
+}
+body.home-page #homeTrendingSection .home-game-card::before,
+body.home-page #homeTrendingSection .home-game-card::after{
+  background:none!important;
+  content:none!important;
+  display:none!important;
+}
