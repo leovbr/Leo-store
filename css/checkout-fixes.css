@@ -6396,3 +6396,16 @@ body.home-page #homeTrendingSection .home-game-card::after{
   content:none!important;
   display:none!important;
 }
+
+
+/* RESTORE THE CARD'S INTERNAL DIAGONAL TEXTURE ON THE SVG SILHOUETTE.
+   The texture is a second SVG path, so it is clipped to the exact melted edge. */
+body.home-page #homeTrendingSection .trending-card-texture{
+  fill:url(#trendingCardTexture)!important;
+  stroke:none!important;
+  opacity:1!important;
+  pointer-events:none!important;
+}
+body.home-page #homeTrendingSection .home-game-card{
+  box-shadow:0 8px 22px rgba(2,7,18,.20)!important;
+}
