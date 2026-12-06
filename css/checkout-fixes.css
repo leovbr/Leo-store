@@ -6358,3 +6358,18 @@ body.home-page #homeTrendingSection .trending-card-surface{
 body.home-page #homeTrendingSection .home-game-card:hover .trending-card-surface{
   fill:rgba(16,27,49,.34)!important;
 }
+
+/* TRENDING CARD — clearly brighter midnight glass.
+   Stronger violet/blue pools and a lighter navy body; keep the SVG edge intact. */
+body.home-page #homeTrendingSection .home-game-card{
+  background:
+    radial-gradient(ellipse at 8% 0%,rgba(124,92,255,.42) 0%,rgba(124,92,255,.12) 34%,rgba(124,92,255,0) 62%),
+    radial-gradient(ellipse at 100% 100%,rgba(45,130,255,.38) 0%,rgba(45,130,255,.12) 38%,rgba(45,130,255,0) 66%),
+    linear-gradient(125deg,#1b3152 0%,#142644 42%,#1d2045 100%)!important;
+}
+body.home-page #homeTrendingSection .trending-card-surface{
+  fill:rgba(9,16,31,.16)!important;
+}
+body.home-page #homeTrendingSection .home-game-card:hover .trending-card-surface{
+  fill:rgba(12,20,40,.10)!important;
+}
