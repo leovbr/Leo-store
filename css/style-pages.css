@@ -7049,3 +7049,26 @@ body.home-page #homeTrendingSection .trending-card-surface{
 body.home-page #homeTrendingSection .home-game-card:hover .trending-card-surface{
   fill:rgba(16,27,49,.82)!important;
 }
+
+
+/* TRENDING — CONTAIN ALL SURFACE EFFECTS INSIDE THE MELTED SVG SILHOUETTE.
+   The card's rectangular CSS background/shine caused color to spill beyond
+   the organic lower edge. Paint the surface only on the SVG path instead. */
+body.home-page #homeTrendingSection .home-game-card{
+  background:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  overflow:hidden!important;
+}
+body.home-page #homeTrendingSection .home-game-card::after{
+  content:none!important;
+  display:none!important;
+  animation:none!important;
+}
+body.home-page #homeTrendingSection .trending-card-surface{
+  fill:url(#trendingCardFill)!important;
+  stroke:none!important;
+}
+body.home-page #homeTrendingSection .home-game-card:hover .trending-card-surface{
+  fill:url(#trendingCardFill)!important;
+}
