@@ -676,9 +676,26 @@ document.addEventListener("DOMContentLoaded", async () => {
               body.hidden = false;
               body.style.overflow = "hidden";
               const targetHeight = body.scrollHeight;
+              /* Reveal payment choices from top to bottom, one card at a time. */
+              const paymentItems = [...body.querySelectorAll(":scope > .payment-option")];
+              paymentItems.forEach((item, index) => {
+                item.getAnimations().forEach((itemAnimation) => itemAnimation.cancel());
+                item.animate(
+                  [
+                    { opacity: 0, transform: "translate3d(0,-9px,0)", filter: "blur(2px)" },
+                    { opacity: 1, transform: "translate3d(0,0,0)", filter: "blur(0)" }
+                  ],
+                  {
+                    duration: 360,
+                    delay: index * 65,
+                    easing: "cubic-bezier(.2,.75,.25,1)",
+                    fill: "both"
+                  }
+                );
+              });
               const animation = body.animate(
                 [{ height: "0px", opacity: 0 }, { height: targetHeight + "px", opacity: 1 }],
-                { duration: 320, easing: "cubic-bezier(.22,.75,.25,1)", fill: "both" }
+                { duration: 420, easing: "cubic-bezier(.22,.75,.25,1)", fill: "both" }
               );
               animation.onfinish = () => {
                 if (category.classList.contains("open")) {
