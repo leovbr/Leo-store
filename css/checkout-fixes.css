@@ -6527,3 +6527,46 @@ body.shop-page .product-card.is-launching{
 body.home-page #homeTrendingSection .home-game-card>.trending-border-svg{filter:none!important;overflow:visible!important}
 body.home-page #homeTrendingSection .home-game-card .trending-border-light{filter:drop-shadow(0 0 2px rgba(217,239,255,.98)) drop-shadow(0 0 4px rgba(125,190,255,.9)) drop-shadow(0 0 7px rgba(96,165,250,.58))!important}
 body.home-page #homeTrendingSection .home-game-card.is-launching .trending-border-light{filter:drop-shadow(0 0 3px rgba(239,248,255,1)) drop-shadow(0 0 6px rgba(125,190,255,.98)) drop-shadow(0 0 10px rgba(124,58,237,.68))!important}
+
+
+/* TRENDING — restore visible glow while keeping it locked to the melted SVG contour.
+   The full base stroke carries a soft halo; the bright accent travels on the same path. */
+body.home-page #homeTrendingSection .home-game-card>.trending-border-svg{
+  filter:none!important;
+  overflow:visible!important;
+}
+body.home-page #homeTrendingSection .trending-border-base{
+  stroke:rgba(166,215,255,.92)!important;
+  stroke-width:1.9!important;
+  filter:drop-shadow(0 0 2px rgba(190,225,255,.9))
+         drop-shadow(0 0 5px rgba(96,165,250,.72))
+         drop-shadow(0 0 9px rgba(96,165,250,.38))!important;
+}
+body.home-page #homeTrendingSection .trending-border-light{
+  stroke:#f1f8ff!important;
+  stroke-width:2.7!important;
+  stroke-dasharray:22.5 977.5!important;
+  stroke-dashoffset:0!important;
+  opacity:1!important;
+  filter:drop-shadow(0 0 3px rgba(255,255,255,1))
+         drop-shadow(0 0 7px rgba(147,197,253,1))
+         drop-shadow(0 0 12px rgba(96,165,250,.82))!important;
+  animation:leoTrendingPerimeterFlow 4.4s linear infinite!important;
+  animation-play-state:running!important;
+}
+body.home-page #homeTrendingSection .home-game-card.is-launching .trending-border-base{
+  filter:drop-shadow(0 0 3px rgba(219,239,255,1))
+         drop-shadow(0 0 7px rgba(96,165,250,.92))
+         drop-shadow(0 0 12px rgba(124,58,237,.58))!important;
+}
+body.home-page #homeTrendingSection .home-game-card.is-launching .trending-border-light{
+  filter:drop-shadow(0 0 4px rgba(255,255,255,1))
+         drop-shadow(0 0 9px rgba(147,197,253,1))
+         drop-shadow(0 0 15px rgba(124,58,237,.9))!important;
+}
+@media(prefers-reduced-motion:reduce){
+  body.home-page #homeTrendingSection .trending-border-light{
+    animation:none!important;
+    stroke-dashoffset:-22.5!important;
+  }
+}
