@@ -6449,3 +6449,25 @@ body.home-page #marketplaceTabsSection{
 body.home-page #marketplaceTabsSection .marketplace-tabs{
   margin-bottom:0!important;
 }
+
+
+/* HOMEPAGE ALL GAMES — preserve the original 3-card row on mobile.
+   The moved section contains .product-card items rendered into #homeAllGames,
+   so target that grid directly instead of the unrelated .home-game-grid. */
+body.home-page #homeAllGamesSection #homeAllGames{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:10px!important;
+  width:100%!important;
+  align-items:start!important;
+}
+body.home-page #homeAllGamesSection #homeAllGames>.product-card{
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+}
+body.home-page #homeAllGamesSection #homeAllGames .product-image-wrap{
+  width:100%!important;
+  height:auto!important;
+  aspect-ratio:1/1!important;
+}
