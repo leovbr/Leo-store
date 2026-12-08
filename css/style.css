@@ -3549,3 +3549,10 @@ html body .side-menu .side-menu-header a.header-brand > span.header-brand-text{
     min-height:46px;
   }
 }
+
+
+/* GLOBAL TOUCH FEEDBACK — remove Android/Chrome's default blue tap flash.
+   Existing active/pressed states and keyboard focus styles remain untouched. */
+:where(html,body,body *) {
+  -webkit-tap-highlight-color: transparent!important;
+}
