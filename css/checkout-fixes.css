@@ -6409,3 +6409,43 @@ body.home-page #homeTrendingSection .trending-card-texture{
 body.home-page #homeTrendingSection .home-game-card{
   box-shadow:0 8px 22px rgba(2,7,18,.20)!important;
 }
+
+
+/* HOMEPAGE — COMPACT TAB-TO-GAME FLOW + SINGLE-COLOR PAGE CANVAS.
+   All Games now lives directly below the marketplace tabs and remains
+   controlled by the existing tab switcher. Footer keeps its own surface. */
+html:has(body.home-page),
+body.home-page{
+  background:#080f1e!important;
+  background-color:#080f1e!important;
+  background-image:none!important;
+}
+body.home-page::before,
+body.home-page::after,
+body.home-page main,
+body.home-page main::before,
+body.home-page main::after,
+body.home-page main>section,
+body.home-page .home-banner-section,
+body.home-page #homeTrendingSection,
+body.home-page #marketplaceTabsSection,
+body.home-page #homeAllGamesSection{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+}
+body.home-page #homeAllGamesSection{
+  margin:14px 0 0!important;
+  padding:0!important;
+}
+body.home-page #homeAllGamesSection .section-heading{
+  margin:0 0 16px!important;
+  padding:0!important;
+}
+body.home-page #marketplaceTabsSection{
+  margin-bottom:0!important;
+  padding-bottom:0!important;
+}
+body.home-page #marketplaceTabsSection .marketplace-tabs{
+  margin-bottom:0!important;
+}
