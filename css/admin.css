@@ -1263,3 +1263,9 @@ body {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
+
+
+/* GLOBAL TOUCH FEEDBACK — remove Android/Chrome default blue tap flash. */
+:where(html, body, body *) {
+  -webkit-tap-highlight-color: transparent !important;
+}
