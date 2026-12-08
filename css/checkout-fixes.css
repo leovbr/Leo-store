@@ -6471,3 +6471,40 @@ body.home-page #homeAllGamesSection #homeAllGames .product-image-wrap{
   height:auto!important;
   aspect-ratio:1/1!important;
 }
+
+
+/* CARD LAUNCH — size-matched blue/violet glow, no detached oversized halo.
+   The outer drop-shadow follows each card's actual rounded silhouette.
+   Trending uses its SVG outline so the glow follows the melted edge exactly. */
+body.home-page #homeTrendingSection .home-game-card{
+  transition:transform 240ms cubic-bezier(.2,.8,.2,1)!important;
+  transform-origin:center center!important;
+  -webkit-tap-highlight-color:transparent!important;
+}
+body.home-page #homeTrendingSection .home-game-card.is-launching{
+  z-index:20!important;
+  transform:translateY(-3px) scale(1.025)!important;
+}
+body.home-page #homeTrendingSection .home-game-card.is-launching>.trending-border-svg{
+  filter:drop-shadow(0 0 3px rgba(191,219,254,.95)) drop-shadow(0 0 8px rgba(96,165,250,.78)) drop-shadow(0 0 12px rgba(124,58,237,.42))!important;
+}
+body.home-page #homeAllGamesSection .product-card,
+body.shop-page .product-card{
+  transform-origin:center center!important;
+  -webkit-tap-highlight-color:transparent!important;
+  transition:transform 240ms cubic-bezier(.2,.8,.2,1),filter 240ms ease!important;
+}
+body.home-page #homeAllGamesSection .product-card.is-launching,
+body.shop-page .product-card.is-launching{
+  z-index:20!important;
+  transform:translateY(-3px) scale(1.035)!important;
+  filter:drop-shadow(0 0 3px rgba(191,219,254,.95)) drop-shadow(0 0 8px rgba(96,165,250,.78)) drop-shadow(0 0 12px rgba(124,58,237,.42))!important;
+}
+@media(prefers-reduced-motion:reduce){
+  body.home-page #homeTrendingSection .home-game-card,
+  body.home-page #homeAllGamesSection .product-card,
+  body.shop-page .product-card{transition:none!important}
+  body.home-page #homeTrendingSection .home-game-card.is-launching,
+  body.home-page #homeAllGamesSection .product-card.is-launching,
+  body.shop-page .product-card.is-launching{transform:none!important;filter:none!important}
+}
