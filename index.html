@@ -513,10 +513,22 @@ document.addEventListener("DOMContentLoaded",function(){
  const panels={promos:document.getElementById("marketPanelPromos"),accounts:document.getElementById("marketPanelAccounts")};
  const modal=document.getElementById("accountPolicyModal");
  if(document.getElementById("homeAllGamesTitle"))document.getElementById("homeAllGamesTitle").textContent="All Games";
+ function animatePanel(panel){
+  if(!panel)return;
+  panel.classList.remove("marketplace-entering");
+  void panel.offsetWidth;
+  panel.classList.add("marketplace-entering");
+  panel.addEventListener("animationend",()=>panel.classList.remove("marketplace-entering"),{once:true});
+ }
  function selectMarketplaceTab(key){
   tabs.forEach(t=>{const active=t.dataset.marketTab===key;t.classList.toggle("active",active);t.setAttribute("aria-selected",String(active));});
   if(allGamesSection)allGamesSection.hidden=key!=="games";
-  Object.entries(panels).forEach(([name,panel])=>{if(panel)panel.hidden=name!==key;});
+  Object.entries(panels).forEach(([name,panel])=>{
+   if(!panel)return;
+   const show=name===key;
+   panel.hidden=!show;
+   if(show)animatePanel(panel);
+  });
  }
  tabs.forEach(tab=>tab.addEventListener("click",()=>selectMarketplaceTab(tab.dataset.marketTab)));
  selectMarketplaceTab("games");
@@ -526,7 +538,8 @@ document.addEventListener("DOMContentLoaded",function(){
   const buying=mode==="buy";
   buyTab?.classList.toggle("active",buying);sellTab?.classList.toggle("active",!buying);
   buyTab?.setAttribute("aria-selected",String(buying));sellTab?.setAttribute("aria-selected",String(!buying));
-  if(buyPanel)buyPanel.hidden=!buying;if(sellPanel)sellPanel.hidden=buying;
+  if(buyPanel){buyPanel.hidden=!buying;if(buying)animatePanel(buyPanel);}
+  if(sellPanel){sellPanel.hidden=buying;if(!buying)animatePanel(sellPanel);}
  }
  buyTab?.addEventListener("click",()=>selectAccountMode("buy"));
  sellTab?.addEventListener("click",()=>selectAccountMode("sell"));
@@ -702,4 +715,41 @@ document.addEventListener("DOMContentLoaded",async function(){
 <script src="js/floating-admin-drag.js?v=20261120-drag1" defer></script>
 <script src="js/supabase-catalog.js?v=20261127-shared-search1"></script>
 <script src="js/site-search.js?v=20261127-navbar-align2"></script>
-<script src="js/card-launch-transition.js?v=20261208-glow1" defer></script>\n</body></html>
+<script src="js/card-launch-transition.js?v=20261208-glow1" defer></script>\n
+<style id="marketplace-dropdown-reveal">
+/* Smooth top-to-bottom reveal for Promo and Account marketplace panels. */
+@keyframes marketplaceDropIn{
+  from{opacity:0;transform:translate3d(0,-14px,0);clip-path:inset(0 0 100% 0)}
+  to{opacity:1;transform:translate3d(0,0,0);clip-path:inset(0 0 0 0)}
+}
+.marketplace-panel.marketplace-entering,
+.account-subpanel.marketplace-entering{
+  animation:marketplaceDropIn .52s cubic-bezier(.2,.75,.25,1) both;
+  transform-origin:top center;
+}
+.marketplace-panel.marketplace-entering>*,
+.account-subpanel.marketplace-entering>*{
+  animation:marketplaceDropIn .48s cubic-bezier(.2,.75,.25,1) both;
+}
+.marketplace-panel.marketplace-entering>*:nth-child(1),
+.account-subpanel.marketplace-entering>*:nth-child(1){animation-delay:.04s}
+.marketplace-panel.marketplace-entering>*:nth-child(2),
+.account-subpanel.marketplace-entering>*:nth-child(2){animation-delay:.11s}
+.marketplace-panel.marketplace-entering>*:nth-child(3),
+.account-subpanel.marketplace-entering>*:nth-child(3){animation-delay:.18s}
+.marketplace-panel.marketplace-entering>*:nth-child(4),
+.account-subpanel.marketplace-entering>*:nth-child(4){animation-delay:.25s}
+.home-promo-code-card,.account-listing-card,.account-empty-card,.account-sell-card{
+  animation:marketplaceDropIn .5s cubic-bezier(.2,.75,.25,1) both;
+}
+.home-promo-code-card:nth-child(1),.account-listing-card:nth-child(1){animation-delay:.08s}
+.home-promo-code-card:nth-child(2),.account-listing-card:nth-child(2){animation-delay:.15s}
+.home-promo-code-card:nth-child(3),.account-listing-card:nth-child(3){animation-delay:.22s}
+.home-promo-code-card:nth-child(4),.account-listing-card:nth-child(4){animation-delay:.29s}
+@media(prefers-reduced-motion:reduce){
+ .marketplace-panel.marketplace-entering,.account-subpanel.marketplace-entering,
+ .marketplace-panel.marketplace-entering>*,.account-subpanel.marketplace-entering>*,
+ .home-promo-code-card,.account-listing-card,.account-empty-card,.account-sell-card{animation:none!important}
+}
+</style>
+</body></html>
