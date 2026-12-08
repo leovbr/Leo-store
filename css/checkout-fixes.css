@@ -6485,8 +6485,21 @@ body.home-page #homeTrendingSection .home-game-card.is-launching{
   z-index:20!important;
   transform:translateY(-3px) scale(1.025)!important;
 }
-body.home-page #homeTrendingSection .home-game-card.is-launching>.trending-border-svg{
-  filter:drop-shadow(0 0 3px rgba(191,219,254,.95)) drop-shadow(0 0 8px rgba(96,165,250,.78)) drop-shadow(0 0 12px rgba(124,58,237,.42))!important;
+/* Keep every Trending glow attached to the SVG border path itself.
+   Never filter the full SVG/card box: that creates square-corner halos. */
+body.home-page #homeTrendingSection .home-game-card>.trending-border-svg{
+  filter:none!important;
+  overflow:visible!important;
+}
+body.home-page #homeTrendingSection .home-game-card .trending-border-light{
+  filter:drop-shadow(0 0 2px rgba(217,239,255,.98))
+         drop-shadow(0 0 4px rgba(125,190,255,.9))
+         drop-shadow(0 0 7px rgba(96,165,250,.58))!important;
+}
+body.home-page #homeTrendingSection .home-game-card.is-launching .trending-border-light{
+  filter:drop-shadow(0 0 3px rgba(239,248,255,1))
+         drop-shadow(0 0 6px rgba(125,190,255,.98))
+         drop-shadow(0 0 10px rgba(124,58,237,.68))!important;
 }
 body.home-page #homeAllGamesSection .product-card,
 body.shop-page .product-card{
@@ -6508,3 +6521,9 @@ body.shop-page .product-card.is-launching{
   body.home-page #homeAllGamesSection .product-card.is-launching,
   body.shop-page .product-card.is-launching{transform:none!important;filter:none!important}
 }
+
+
+/* FINAL TRENDING GLOW CONTOUR OVERRIDE — glow only the organic SVG stroke. */
+body.home-page #homeTrendingSection .home-game-card>.trending-border-svg{filter:none!important;overflow:visible!important}
+body.home-page #homeTrendingSection .home-game-card .trending-border-light{filter:drop-shadow(0 0 2px rgba(217,239,255,.98)) drop-shadow(0 0 4px rgba(125,190,255,.9)) drop-shadow(0 0 7px rgba(96,165,250,.58))!important}
+body.home-page #homeTrendingSection .home-game-card.is-launching .trending-border-light{filter:drop-shadow(0 0 3px rgba(239,248,255,1)) drop-shadow(0 0 6px rgba(125,190,255,.98)) drop-shadow(0 0 10px rgba(124,58,237,.68))!important}
