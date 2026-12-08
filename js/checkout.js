@@ -707,9 +707,30 @@ document.addEventListener("DOMContentLoaded", async () => {
               category.classList.add("closing");
               const currentHeight = body.getBoundingClientRect().height;
               body.style.overflow = "hidden";
+              /* Reverse the reveal: payment choices exit one by one from bottom to top. */
+              const paymentItems = [...body.querySelectorAll(":scope > .payment-option")];
+              paymentItems.forEach((item, index) => {
+                item.getAnimations().forEach((itemAnimation) => itemAnimation.cancel());
+              });
+              const totalExitDelay = Math.max(0, paymentItems.length - 1) * 65;
+              paymentItems.forEach((item, index) => {
+                const reverseIndex = paymentItems.length - 1 - index;
+                item.animate(
+                  [
+                    { opacity: 1, transform: "translate3d(0,0,0)", filter: "blur(0)" },
+                    { opacity: 0, transform: "translate3d(0,-9px,0)", filter: "blur(2px)" }
+                  ],
+                  {
+                    duration: 260,
+                    delay: reverseIndex * 65,
+                    easing: "cubic-bezier(.4,0,.2,1)",
+                    fill: "both"
+                  }
+                );
+              });
               const animation = body.animate(
                 [{ height: currentHeight + "px", opacity: 1 }, { height: "0px", opacity: 0 }],
-                { duration: 280, easing: "cubic-bezier(.4,0,.2,1)", fill: "both" }
+                { duration: 320 + totalExitDelay, easing: "cubic-bezier(.4,0,.2,1)", fill: "both" }
               );
               animation.onfinish = () => {
                 if (category.classList.contains("closing")) {
