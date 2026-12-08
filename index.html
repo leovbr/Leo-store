@@ -518,6 +518,12 @@ document.addEventListener("DOMContentLoaded",function(){
   panel.classList.remove("marketplace-entering");
   void panel.offsetWidth;
   panel.classList.add("marketplace-entering");
+  panel.querySelectorAll(".home-promo-code-card,.account-listing-card,.account-empty-card,.account-sell-card").forEach((item,index)=>{
+   item.classList.remove("marketplace-reveal-item");
+   void item.offsetWidth;
+   item.style.setProperty("--marketplace-reveal-delay",Math.min(index,7)*75+"ms");
+   item.classList.add("marketplace-reveal-item");
+  });
   panel.addEventListener("animationend",()=>panel.classList.remove("marketplace-entering"),{once:true});
  }
  function selectMarketplaceTab(key){
@@ -739,17 +745,14 @@ document.addEventListener("DOMContentLoaded",async function(){
 .account-subpanel.marketplace-entering>*:nth-child(3){animation-delay:.18s}
 .marketplace-panel.marketplace-entering>*:nth-child(4),
 .account-subpanel.marketplace-entering>*:nth-child(4){animation-delay:.25s}
-.home-promo-code-card,.account-listing-card,.account-empty-card,.account-sell-card{
-  animation:marketplaceDropIn .5s cubic-bezier(.2,.75,.25,1) both;
+.marketplace-reveal-item{
+  animation:marketplaceDropIn .5s cubic-bezier(.2,.75,.25,1) both!important;
+  animation-delay:var(--marketplace-reveal-delay,0ms)!important;
 }
-.home-promo-code-card:nth-child(1),.account-listing-card:nth-child(1){animation-delay:.08s}
-.home-promo-code-card:nth-child(2),.account-listing-card:nth-child(2){animation-delay:.15s}
-.home-promo-code-card:nth-child(3),.account-listing-card:nth-child(3){animation-delay:.22s}
-.home-promo-code-card:nth-child(4),.account-listing-card:nth-child(4){animation-delay:.29s}
 @media(prefers-reduced-motion:reduce){
  .marketplace-panel.marketplace-entering,.account-subpanel.marketplace-entering,
  .marketplace-panel.marketplace-entering>*,.account-subpanel.marketplace-entering>*,
- .home-promo-code-card,.account-listing-card,.account-empty-card,.account-sell-card{animation:none!important}
+ .marketplace-reveal-item{animation:none!important}
 }
 </style>
 </body></html>
