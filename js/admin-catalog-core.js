@@ -204,7 +204,7 @@ $("saveCategoryOrder").onclick=async()=>{
  const rows=inputs.map(input=>({category:input.dataset.category,position:Number(input.value)})),positions=rows.map(x=>x.position);
  if(rows.some(x=>!Number.isInteger(x.position)||x.position<1||x.position>rows.length)||new Set(positions).size!==rows.length){say("Posisi kategori harus unik dan berurutan dari 1 sampai "+rows.length+".");return;}
  const categoryOrder=rows.sort((x,y)=>x.position-y.position).map(x=>x.category),cfg={...gameConfig(game),categoryOrder};
- const description=(cleanGameDescription(game)+"\\n[[LEO_CONFIG:"+JSON.stringify(cfg)+"]] ").trim();
+ const description=(cleanGameDescription(game)+"\n[[LEO_CONFIG:+JSON.stringify(cfg)+"]] ").trim();
  const {error}=await db.from("store_games").update({description,updated_at:new Date().toISOString()}).eq("slug",game.slug);
  if(error){say("Gagal menyimpan urutan kategori: "+error.message);return;}
  say("Urutan kategori "+game.name+" berhasil disimpan. Game lain tidak berubah.");
