@@ -223,8 +223,11 @@ function refreshBulkProductRows(){
   const category=select.value==="__new__"?row.querySelector("[data-bulk-new-category]").value.trim():select.value;
   const count=category?productGroup(game,category).length:0;
   const position=row.querySelector("[data-bulk-position]");
-  position.max=String(count+rows.filter(r=>{const s=r.querySelector("[data-bulk-category]");const c=s.value==="__new__"?r.querySelector("[data-bulk-new-category]").value.trim():s.value;return c===category;}).length||1);
-  if(!Number(position.value)||Number(position.value)>Number(position.max))position.value=String(count+1);
+  const preceding=rows.slice(0,rows.indexOf(row)).filter(r=>{const s=r.querySelector("[data-bulk-category]");const c=s.value==="__new__"?r.querySelector("[data-bulk-new-category]").value.trim():s.value;return c===category;}).length;
+  if(row.dataset.bulkLastCategory!==category){position.value=String(count+preceding+1);row.dataset.bulkLastCategory=category;}
+  const sameCategory=rows.filter(r=>{const s=r.querySelector("[data-bulk-category]");const c=s.value==="__new__"?r.querySelector("[data-bulk-new-category]").value.trim():s.value;return c===category;}).length;
+  position.max=String(Math.max(1,count+sameCategory));
+  if(!Number(position.value)||Number(position.value)>Number(position.max))position.value=String(count+preceding+1);
   row.querySelector("[data-bulk-new-wrap]").classList.toggle("hidden",select.value!=="__new__");
  });
 }
@@ -262,7 +265,7 @@ $("bulkSaveProducts").onclick=async()=>{
  }
  if(new Set(ids).size!==ids.length||ids.some(id=>knownIds.has(id))){status.textContent="Ada ID produk duplikat, baik di database maupun di antara baris batch.";return;}
  const groups=new Map();
- for(const p of payloads){if(!groups.has(p.category))groups.set(p.category,[]);groups.get(p.category).push(p);}
+ for(const p of payloads){p._bulkNew=true;if(!groups.has(p.category))groups.set(p.category,[]);groups.get(p.category).push(p);}
  const plans=[];
  for(const [category,newItems] of groups){
   const existing=productGroup(gameSlug,category),finalCount=existing.length+newItems.length,positions=newItems.map(p=>p.position);
@@ -273,8 +276,8 @@ $("bulkSaveProducts").onclick=async()=>{
   for(let i=0;i<slots.length;i++)if(!slots[i])slots[i]=existing[oldIndex++];
   plans.push({category,existing,slots});
  }
- const updates=plans.flatMap(plan=>plan.slots.map((item,index)=>item&&item.id?{id:item.id,oldOrder:Number(item.sort_order||0),newOrder:index+1}:null).filter(Boolean));
- const inserts=plans.flatMap(plan=>plan.slots.map((item,index)=>item&&!item.id?{...item,sort_order:index+1}:null).filter(Boolean).map(({row,index,...p})=>p));
+ const updates=plans.flatMap(plan=>plan.slots.map((item,index)=>item&&!item._bulkNew?{id:item.id,oldOrder:Number(item.sort_order||0),newOrder:index+1}:null).filter(Boolean));
+ const inserts=plans.flatMap(plan=>plan.slots.map((item,index)=>item&&item._bulkNew?{id:item.id,game_slug:item.game_slug,amount:item.amount,price:item.price,icon_url:item.icon_url,category:item.category,sort_order:index+1,is_active:true}:null).filter(Boolean));
  button.disabled=true;status.textContent="Memvalidasi dan menyimpan "+inserts.length+" produk…";
  const changed=[];
  try{
