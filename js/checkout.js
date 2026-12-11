@@ -297,7 +297,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
 
     denominationList.innerHTML = "";
-    Object.entries(groups).forEach(([category, items]) => {
+    const categoryOrder = Array.isArray(product.categoryOrder) ? product.categoryOrder : [];\n    const categoryRank = new Map(categoryOrder.map((name, index) => [name, index]));\n    Object.entries(groups).sort(([a], [b]) => (categoryRank.get(a) ?? Number.MAX_SAFE_INTEGER) - (categoryRank.get(b) ?? Number.MAX_SAFE_INTEGER) || a.localeCompare(b)).forEach(([category, items]) => {
       const group = document.createElement("div");
       group.className = "denomination-group";
       group.innerHTML = `<div class="denomination-category-title">${escapeHTML(category)}</div>`;
