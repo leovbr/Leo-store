@@ -210,6 +210,96 @@ $("saveCategoryOrder").onclick=async()=>{
  say("Urutan kategori "+game.name+" berhasil disimpan. Game lain tidak berubah.");
  await loadAll();$("categoryOrderGame").value=game.slug;renderCategoryOrderManager();
 };
+function bulkCategoryOptions(selected=""){
+ const game=$("pGame").value,cats=[...new Set(products.filter(p=>p.game_slug===game).map(p=>String(p.category||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ return '<option value="">Pilih kategori…</option>'+cats.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join("")+'<option value="__new__">＋ Buat kategori baru</option>';
+}
+function refreshBulkProductRows(){
+ const game=$("pGame").value,rows=[...$("bulkProductRows").querySelectorAll(".bulk-product-row")];
+ rows.forEach(row=>{
+  const select=row.querySelector("[data-bulk-category]"),old=select.value;
+  select.innerHTML=bulkCategoryOptions(old);
+  if(old==="__new__"||[...select.options].some(o=>o.value===old))select.value=old;
+  const category=select.value==="__new__"?row.querySelector("[data-bulk-new-category]").value.trim():select.value;
+  const count=category?productGroup(game,category).length:0;
+  const position=row.querySelector("[data-bulk-position]");
+  position.max=String(count+rows.filter(r=>{const s=r.querySelector("[data-bulk-category]");const c=s.value==="__new__"?r.querySelector("[data-bulk-new-category]").value.trim():s.value;return c===category;}).length||1);
+  if(!Number(position.value)||Number(position.value)>Number(position.max))position.value=String(count+1);
+  row.querySelector("[data-bulk-new-wrap]").classList.toggle("hidden",select.value!=="__new__");
+ });
+}
+function addBulkProductRow(){
+ const row=document.createElement("div");row.className="bulk-product-row";row.style.cssText="padding:12px;border:1px solid #303d54;border-radius:10px;background:#101a29";
+ row.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px"><b class="muted" data-bulk-row-number>Produk baru</b><button type="button" class="danger" data-bulk-remove style="padding:6px 9px;font-size:12px">Hapus baris</button></div><div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:9px"><div class="field"><label>ID unik</label><input data-bulk-id placeholder="ml-86-diamond"></div><div class="field"><label>Nominal / nama</label><input data-bulk-amount placeholder="86 Diamonds"></div><div class="field"><label>Harga (Rp)</label><input data-bulk-price type="number" min="0" step="1" placeholder="15000"></div><div class="field"><label>Ikon produk (URL, opsional)</label><input data-bulk-icon placeholder="https://…"></div><div class="field"><label>Kategori</label><select data-bulk-category></select><div data-bulk-new-wrap class="hidden" style="margin-top:7px"><input data-bulk-new-category placeholder="Nama kategori baru"></div></div><div class="field"><label>Posisi akhir kategori</label><input data-bulk-position type="number" min="1" step="1" value="1"><small class="muted" data-bulk-position-hint>Posisi dihitung setelah semua produk batch dimasukkan.</small></div></div>';
+ $("bulkProductRows").appendChild(row);
+ refreshBulkProductRows();
+}
+$("bulkAddRow").onclick=addBulkProductRow;
+$("bulkProductRows").addEventListener("click",event=>{
+ const remove=event.target.closest("[data-bulk-remove]");if(!remove)return;
+ const rows=$("bulkProductRows").querySelectorAll(".bulk-product-row");
+ if(rows.length<=1){say("Minimal sisakan satu baris produk.");return;}
+ remove.closest(".bulk-product-row").remove();refreshBulkProductRows();
+});
+$("bulkProductRows").addEventListener("change",event=>{
+ if(event.target.matches("[data-bulk-category]")){const row=event.target.closest(".bulk-product-row");row.querySelector("[data-bulk-new-wrap]").classList.toggle("hidden",event.target.value!=="__new__");refreshBulkProductRows();}
+});
+$("bulkProductRows").addEventListener("input",event=>{
+ if(event.target.matches("[data-bulk-new-category]"))refreshBulkProductRows();
+});
+$("pGame").addEventListener("change",refreshBulkProductRows);
+$("bulkSaveProducts").onclick=async()=>{
+ const button=$("bulkSaveProducts"),status=$("bulkProductStatus"),gameSlug=$("pGame").value;
+ if(button.disabled)return;
+ const rows=[...$("bulkProductRows").querySelectorAll(".bulk-product-row")];
+ const payloads=rows.map((row,index)=>{
+  const choice=row.querySelector("[data-bulk-category]").value;
+  return {row,index,id:row.querySelector("[data-bulk-id]").value.trim(),amount:row.querySelector("[data-bulk-amount]").value.trim(),price:Number(row.querySelector("[data-bulk-price]").value),icon_url:row.querySelector("[data-bulk-icon]").value.trim(),category:choice==="__new__"?row.querySelector("[data-bulk-new-category]").value.trim():choice,position:Number(row.querySelector("[data-bulk-position]").value),game_slug:gameSlug,is_active:true};
+ });
+ const ids=payloads.map(p=>p.id),knownIds=new Set(products.map(p=>p.id));
+ if(!gameSlug||payloads.some(p=>!p.id||!p.amount||!p.category||!Number.isFinite(p.price)||p.price<0||!Number.isInteger(p.position)||p.position<1)){
+  status.textContent="Periksa kembali: game, ID, nominal, harga, kategori, dan posisi wajib valid.";return;
+ }
+ if(new Set(ids).size!==ids.length||ids.some(id=>knownIds.has(id))){status.textContent="Ada ID produk duplikat, baik di database maupun di antara baris batch.";return;}
+ const groups=new Map();
+ for(const p of payloads){if(!groups.has(p.category))groups.set(p.category,[]);groups.get(p.category).push(p);}
+ const plans=[];
+ for(const [category,newItems] of groups){
+  const existing=productGroup(gameSlug,category),finalCount=existing.length+newItems.length,positions=newItems.map(p=>p.position);
+  if(positions.some(pos=>pos>finalCount)||new Set(positions).size!==positions.length){status.textContent='Posisi kategori "'+category+'" harus unik dan berada di rentang 1–'+finalCount+".";return;}
+  const slots=Array(finalCount).fill(null);
+  newItems.forEach(p=>slots[p.position-1]=p);
+  let oldIndex=0;
+  for(let i=0;i<slots.length;i++)if(!slots[i])slots[i]=existing[oldIndex++];
+  plans.push({category,existing,slots});
+ }
+ const updates=plans.flatMap(plan=>plan.slots.map((item,index)=>item&&item.id?{id:item.id,oldOrder:Number(item.sort_order||0),newOrder:index+1}:null).filter(Boolean));
+ const inserts=plans.flatMap(plan=>plan.slots.map((item,index)=>item&&!item.id?{...item,sort_order:index+1}:null).filter(Boolean).map(({row,index,...p})=>p));
+ button.disabled=true;status.textContent="Memvalidasi dan menyimpan "+inserts.length+" produk…";
+ const changed=[];
+ try{
+  for(const update of updates){
+   const {error}=await db.from("store_products").update({sort_order:update.newOrder}).eq("id",update.id);
+   if(error)throw new Error("Gagal mengatur urutan produk lama "+update.id+": "+error.message);
+   changed.push(update);
+  }
+  const {error}=await db.from("store_products").insert(inserts);
+  if(error)throw new Error("Gagal menyimpan produk baru: "+error.message);
+  status.textContent=inserts.length+" produk berhasil ditambahkan ke "+groups.size+" kategori. Urutan produk lama sudah disesuaikan.";
+  $("bulkProductRows").innerHTML="";addBulkProductRow();await loadAll();refreshBulkProductRows();
+ }catch(error){
+  status.textContent="Penyimpanan gagal: "+(error.message||String(error))+". Mengembalikan urutan produk lama…";
+  let rollbackErrors=[];
+  for(const item of changed.reverse()){
+   const {error:rollbackError}=await db.from("store_products").update({sort_order:item.oldOrder}).eq("id",item.id);
+   if(rollbackError)rollbackErrors.push(item.id);
+  }
+  if(rollbackErrors.length)status.textContent+=" Rollback belum tuntas untuk: "+rollbackErrors.join(", ")+". Periksa daftar produk.";
+  await loadAll();
+ }finally{button.disabled=false;}
+};
+addBulkProductRow();
+
 $("pGame").onchange=syncProductCategoryOptions;
 $("pCategory").onchange=()=>{$("pNewCategory").classList.toggle("hidden",$("pCategory").value!=="__new__");updateProductPositionHint();};
 $("pNewCategory").oninput=updateProductPositionHint;$("pOrder").onchange=updateProductPositionHint;
