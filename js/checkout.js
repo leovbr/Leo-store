@@ -299,7 +299,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     denominationList.innerHTML = "";
     const categoryOrder = Array.isArray(product.categoryOrder) ? product.categoryOrder : [];
     const categoryRank = new Map(categoryOrder.map((name, index) => [name, index]));
-    Object.entries(groups).sort(([a], [b]) => (categoryRank.get(a) ?? Number.MAX_SAFE_INTEGER) - (categoryRank.get(b) ?? Number.MAX_SAFE_INTEGER) || a.localeCompare(b)).forEach(([category, items]) => {
+    Object.entries(groups).sort(([a], [b]) => { const ai=categoryRank.get(a),bi=categoryRank.get(b); if(ai===undefined&&bi===undefined)return 0; if(ai===undefined)return 1; if(bi===undefined)return -1; return ai-bi; }).forEach(([category, items]) => {
       const group = document.createElement("div");
       group.className = "denomination-group";
       group.innerHTML = `<div class="denomination-category-title">${escapeHTML(category)}</div>`;
