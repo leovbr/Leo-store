@@ -45,6 +45,10 @@
     if(!file){say("Pilih gambar untuk slide "+(index+1)+" terlebih dahulu.");return;}
     if(!/^image\/(jpeg|png|webp|gif)$/.test(file.type)){say("Gunakan JPG, PNG, WebP, atau GIF.");return;}
     if(file.size>10*1024*1024){say("Ukuran gambar popup maksimal 10 MB.");return;}
+    const dimensions=await new Promise(resolve=>{const objectUrl=URL.createObjectURL(file),image=new Image();image.onload=()=>{URL.revokeObjectURL(objectUrl);resolve({width:image.naturalWidth,height:image.naturalHeight});};image.onerror=()=>{URL.revokeObjectURL(objectUrl);resolve(null);};image.src=objectUrl;});
+    if(!dimensions||!dimensions.width||!dimensions.height){say("Gambar tidak bisa dibaca. Coba file lain.");return;}
+    const ratioParts=config.slides[index].aspect_ratio.split(":").map(Number),expected=ratioParts[0]/ratioParts[1],actual=dimensions.width/dimensions.height;
+    if(Math.abs(actual/expected-1)>0.05){say("Rasio gambar tidak cocok. Pilih rasio "+config.slides[index].aspect_ratio+" atau ubah pilihan rasio slide.");return;}
     const ext=(file.name.split(".").pop()||"webp").toLowerCase().replace(/[^a-z0-9]/g,"")||"webp",stamp=Date.now(),path="homepage-popup/"+stamp+"-"+index+"."+ext;
     say("Mengunggah gambar slide "+(index+1)+"…");
     const uploaded=await db.storage.from("leo-store-images").upload(path,file,{upsert:false,contentType:file.type});
