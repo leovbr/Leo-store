@@ -17,7 +17,7 @@ function gameConfig(g){const m=String(g.description||"").match(/\n?\[\[LEO_CONFI
  if(!game){list.innerHTML='<p class="muted">Belum ada game.</p>';return;}
  const categories=[...new Set(products.filter(p=>p.game_slug===game.slug).map(p=>String(p.category||"Top Up").trim()).filter(Boolean))];
  const saved=gameConfig(game).categoryOrder.filter(c=>categories.includes(c));
- const ordered=[...saved,...categories.filter(c=>!saved.includes(c)).sort((x,y)=>x.localeCompare(y))];
+ const ordered=[...saved,...categories.filter(c=>!saved.includes(c))];
  if(!ordered.length){list.innerHTML='<p class="muted">Game ini belum memiliki kategori produk.</p>';return;}
  list.innerHTML='<table style="min-width:0"><thead><tr><th>Kategori</th><th style="width:130px">Posisi</th><th>Produk</th></tr></thead><tbody>'+ordered.map((category,index)=>'<tr><td>'+esc(category)+'</td><td><input data-category-order type="number" min="1" max="'+ordered.length+'" step="1" value="'+(index+1)+'" data-category="'+esc(category)+'" style="width:90px"></td><td>'+products.filter(p=>p.game_slug===game.slug&&String(p.category||"Top Up").trim()===category).length+'</td></tr>').join("")+'</tbody></table>';
 }
