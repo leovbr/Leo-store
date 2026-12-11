@@ -255,7 +255,7 @@ $("adminReviewsTable").addEventListener("click",async event=>{
   await loadAdminReviews();
  }catch(error){button.disabled=false;$("adminReviewsStatus").textContent="Gagal menghapus: "+(error.message||String(error));}
 });
-document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));["products","games","add-game","homepage","promos","images","image-studio","reviews"].forEach(t=>$("tab-"+t).classList.toggle("hidden",t!==b.dataset.tab));b.scrollIntoView({behavior:"smooth",block:"nearest",inline:"center"});if(b.dataset.tab==="reviews")loadAdminReviews();});
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));["products","games","add-game","homepage","popup","promos","images","image-studio","reviews"].forEach(t=>$("tab-"+t).classList.toggle("hidden",t!==b.dataset.tab));b.scrollIntoView({behavior:"smooth",block:"nearest",inline:"center"});if(b.dataset.tab==="reviews")loadAdminReviews();});
 // Restore the shared admin session before loading catalog data.
 window.LEOAdminAuth.ready.then(session=>{if(session)auth(session.user);else location.replace("admin.html");}).catch(error=>say("Gagal memulihkan sesi admin: "+(error.message||error)));
 })();
