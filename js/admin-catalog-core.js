@@ -317,6 +317,30 @@ $("renameCategoryBtn").onclick=async()=>{
  }catch(error){status.textContent="Gagal: "+(error.message||String(error))+" Jika sebagian data sudah berubah, muat ulang halaman dan periksa kategori sebelum mencoba lagi.";await loadAll();renderRenameCategoryOptions();}
  finally{btn.disabled=false;}
 };
+$("deleteCategoryBtn").onclick=async()=>{
+ const slug=$("renameCategoryGame").value,category=$("renameCategoryFrom").value;
+ const game=games.find(g=>g.slug===slug);
+ if(!game||!category){say("Pilih game dan kategori yang ingin dihapus.");return;}
+ const affected=products.filter(p=>p.game_slug===slug&&String(p.category||"").trim()===category);
+ if(!affected.length){say("Kategori ini tidak memiliki produk. Muat ulang data terlebih dahulu.");return;}
+ const typed=await leoModal.prompt("Hapus kategori '"+category+"' beserta "+affected.length+" produk secara permanen? Ketik HAPUS untuk melanjutkan.");
+ if(typed!=="HAPUS"){say("Penghapusan dibatalkan.");return;}
+ const btn=$("deleteCategoryBtn"),status=$("renameCategoryStatus");btn.disabled=true;status.textContent="Menghapus produk dan pengaturan kategori…";
+ try{
+  const removedProducts=await db.from("store_products").delete().eq("game_slug",slug).eq("category",category);
+  if(removedProducts.error)throw new Error("Gagal menghapus produk: "+removedProducts.error.message);
+  const removedScales=await db.from("store_image_scales").delete().eq("game_slug",slug).eq("category",category);
+  if(removedScales.error)throw new Error("Produk sudah terhapus, tetapi pengaturan skala ikon gagal dibersihkan: "+removedScales.error.message);
+  const cfg=gameConfig(game);cfg.categoryOrder=cfg.categoryOrder.filter(c=>c!==category);
+  const description=(cleanGameDescription(game)+"\n[[LEO_CONFIG:"+JSON.stringify(cfg)+"]] ").trim();
+  const saved=await db.from("store_games").update({description,updated_at:new Date().toISOString()}).eq("slug",slug);
+  if(saved.error)throw new Error("Produk sudah terhapus, tetapi urutan kategori gagal diperbarui: "+saved.error.message);
+  await loadAll();$("renameCategoryGame").value=slug;renderRenameCategoryOptions();
+  $("renameCategoryTo").value="";status.textContent="Kategori '"+category+"' dan "+affected.length+" produknya berhasil dihapus.";
+  say("Kategori dan "+affected.length+" produk berhasil dihapus.");
+ }catch(error){status.textContent="Penghapusan tidak selesai sepenuhnya: "+(error.message||String(error))+" Muat ulang data dan periksa hasilnya sebelum mengulangi.";say(status.textContent);await loadAll();renderRenameCategoryOptions();}
+ finally{btn.disabled=false;}
+};
 function bulkCategoryOptions(selected=""){
  const game=$("pGame").value,cats=[...new Set(products.filter(p=>p.game_slug===game).map(p=>String(p.category||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
  return '<option value="">Pilih kategori…</option>'+cats.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join("")+'<option value="__new__">＋ Buat kategori baru</option>';
