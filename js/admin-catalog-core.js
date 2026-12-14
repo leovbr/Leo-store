@@ -277,6 +277,46 @@ $("saveCategoryOrder").onclick=async()=>{
  say("Urutan kategori "+game.name+" berhasil disimpan. Game lain tidak berubah.");
  await loadAll();$("categoryOrderGame").value=game.slug;renderCategoryOrderManager();
 };
+function renderRenameCategoryOptions(){
+ const gameSelect=$("renameCategoryGame"),fromSelect=$("renameCategoryFrom");
+ if(!gameSelect||!fromSelect)return;
+ const previousGame=gameSelect.value,previousCategory=fromSelect.value;
+ gameSelect.innerHTML=games.map(g=>'<option value="'+esc(g.slug)+'">'+esc(g.name)+'</option>').join("");
+ if(games.some(g=>g.slug===previousGame))gameSelect.value=previousGame;
+ const slug=gameSelect.value;
+ const cats=[...new Set(products.filter(p=>p.game_slug===slug).map(p=>String(p.category||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ fromSelect.innerHTML=cats.length?cats.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join(""):'<option value="">Belum ada kategori</option>';
+ if(cats.includes(previousCategory))fromSelect.value=previousCategory;
+}
+$("renameCategoryGame").onchange=renderRenameCategoryOptions;
+$("renameCategoryBtn").onclick=async()=>{
+ const slug=$("renameCategoryGame").value,oldName=$("renameCategoryFrom").value,newName=$("renameCategoryTo").value.trim();
+ const game=games.find(g=>g.slug===slug);
+ if(!game||!oldName){say("Pilih game dan kategori lama terlebih dahulu.");return;}
+ if(!newName){say("Masukkan nama kategori baru.");return;}
+ if(newName===oldName){say("Nama kategori baru sama dengan nama lama.");return;}
+ const affected=products.filter(p=>p.game_slug===slug&&String(p.category||"").trim()===oldName);
+ if(!affected.length){say("Tidak ada produk pada kategori tersebut.");return;}
+ const collision=products.some(p=>p.game_slug===slug&&String(p.category||"").trim()===newName);
+ const question="Ganti nama kategori '"+oldName+"' menjadi '"+newName+"' untuk "+affected.length+" produk?"+(collision?" Kategori tujuan sudah ada; produk akan digabung ke kategori tersebut.":"")+" Pengaturan urutan kategori dan skala ikon terkait juga akan disesuaikan.";
+ if(!await leoModal.confirm(question))return;
+ const status=$("renameCategoryStatus"),btn=$("renameCategoryBtn");btn.disabled=true;status.textContent="Memperbarui kategori dan pengaturan…";
+ try{
+  const moved=await db.from("store_products").update({category:newName,updated_at:new Date().toISOString()}).eq("game_slug",slug).eq("category",oldName);
+  if(moved.error)throw new Error("Produk gagal diperbarui: "+moved.error.message);
+  const scales=await db.from("store_image_scales").update({category:newName,updated_at:new Date().toISOString()}).eq("game_slug",slug).eq("category",oldName);
+  if(scales.error)throw new Error("Produk sudah berpindah, tetapi skala ikon gagal diperbarui: "+scales.error.message);
+  const cfg=gameConfig(game),order=cfg.categoryOrder.map(c=>c===oldName?newName:c);
+  cfg.categoryOrder=[...new Set(order)];
+  const description=(cleanGameDescription(game)+"\n[[LEO_CONFIG:"+JSON.stringify(cfg)+"]] ").trim();
+  const saved=await db.from("store_games").update({description,updated_at:new Date().toISOString()}).eq("slug",slug);
+  if(saved.error)throw new Error("Produk dan skala sudah diperbarui, tetapi urutan kategori gagal disesuaikan: "+saved.error.message);
+  status.textContent="Kategori berhasil diganti. Memuat ulang data…";
+  await loadAll();$("renameCategoryGame").value=slug;$("renameCategoryTo").value="";renderRenameCategoryOptions();
+  status.textContent="Berhasil: "+affected.length+" produk dipindahkan ke kategori '"+newName+"'.";
+ }catch(error){status.textContent="Gagal: "+(error.message||String(error))+" Jika sebagian data sudah berubah, muat ulang halaman dan periksa kategori sebelum mencoba lagi.";await loadAll();renderRenameCategoryOptions();}
+ finally{btn.disabled=false;}
+};
 function bulkCategoryOptions(selected=""){
  const game=$("pGame").value,cats=[...new Set(products.filter(p=>p.game_slug===game).map(p=>String(p.category||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
  return '<option value="">Pilih kategori…</option>'+cats.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join("")+'<option value="__new__">＋ Buat kategori baru</option>';
