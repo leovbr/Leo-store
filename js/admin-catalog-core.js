@@ -147,7 +147,7 @@ function updateStudioProductMultiSummary(){
 function updateStudioControls(){
  const gameSlug=$("isGame").value,category=$("isCategory").value,selected=selectedStudioProducts(),p=selected.length===1?selected[0]:null;
  const cr=imageScaleRow(gameSlug,category,null),cs=Number(cr?.scale||100),selectedScales=selected.map(item=>{const row=imageScaleRow(gameSlug,category,item.id);return Number(row?.scale||cs);}),effective=selectedScales[0]||cs,allSame=selectedScales.every(value=>value===effective),hasProductOverride=selected.some(item=>!!imageScaleRow(gameSlug,category,item.id));
- const firstRow=p?imageScaleRow(gameSlug,category,p.id):null;
+ const firstRow=p?imageScaleRow(gameSlug,category,p.id):null;const pr=firstRow;
  $("isCategoryScale").value=String(cs);$("isCategoryValue").textContent=cs+"%";
  $("isProductScale").disabled=!selected.length;$("saveProductScale").disabled=!selected.length;$("resetProductScale").disabled=!selected.length||!hasProductOverride;
  $("isProductScale").value=String(allSame?effective:effective);
