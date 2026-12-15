@@ -20,7 +20,7 @@
         db.from("store_products").select("id,game_slug,amount,price,icon_url,category,is_active,sort_order").eq("is_active",true).order("sort_order"),
         db.from("store_image_scales").select("game_slug,category,product_id,scale,icon_url")
       ]);
-      if(gr.error)throw gr.error;if(pr.error)throw pr.error;const scales=sr.error?[]:(sr.data||[]);const categoryScales=new Map(scales.filter(x=>!x.product_id).map(x=>[x.game_slug+"::"+x.category,x]));const productScales=new Map(scales.filter(x=>x.product_id).map(x=>[x.game_slug+"::"+x.category+"::"+x.product_id,x]));const currencyScales=new Map((gr.data||[]).map(g=>{const meta=String(g.description||"").match(/\\n?\\[\\[LEO_CONFIG:(.*?)\\]\\]$/);let cfg={};if(meta){try{cfg=JSON.parse(meta[1]);}catch(_){}}return [g.slug,Math.max(25,Math.min(100,Number(cfg.currencyIconScale)||100))];}));
+      if(gr.error)throw gr.error;if(pr.error)throw pr.error;const scales=sr.error?[]:(sr.data||[]);const categoryScales=new Map(scales.filter(x=>!x.product_id).map(x=>[x.game_slug+"::"+x.category,x]));const productScales=new Map(scales.filter(x=>x.product_id).map(x=>[x.game_slug+"::"+x.category+"::"+x.product_id,x]));const currencyScales=new Map((gr.data||[]).map(g=>{const desc=String(g.description||"");const marker=desc.lastIndexOf("[[LEO_CONFIG:");let cfg={};if(marker>=0){try{cfg=JSON.parse(desc.slice(marker+13,desc.lastIndexOf("]]")));}catch(_){}}return [g.slug,Math.max(25,Math.min(100,Number(cfg.currencyIconScale)||100))];}));
       if(!gr.data||!gr.data.length)return [];
       const itemsByGame=new Map();
       (pr.data||[]).forEach(p=>{
