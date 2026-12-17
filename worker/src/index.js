@@ -21,6 +21,48 @@ const json = (data,status=200,origin=ALLOWED_ORIGIN)=>new Response(JSON.stringif
 
 const corsOrigin=request=>{const origin=request.headers.get("Origin")||"";return origin===ALLOWED_ORIGIN?origin:ALLOWED_ORIGIN;};
 
+async function handleMeloProfile(request,env){
+  const user=await verifyPushUser(request);
+  if(!user)return json({ok:false,error:"Sesi tidak valid. Login kembali."},401);
+  if(user.id!==PUSH_ADMIN_UID)return json({ok:false,error:"Akses khusus admin."},403);
+  const apiKey=String(env.MELO_API_KEY||"").trim();
+  const secretKey=String(env.MELO_SECRET_KEY||"").trim();
+  if(!apiKey||!secretKey)return json({ok:false,error:"Melo API credentials belum lengkap di Cloudflare Secrets."},503);
+  try{
+    const response=await fetch("https://api.melostore.id/api/v1/h2h/profile",{
+      method:"GET",
+      headers:{"Accept":"application/json","X-API-Key":apiKey,"X-Secret-Key":secretKey},
+      signal:AbortSignal.timeout(12000),
+      cache:"no-store"
+    });
+    const payload=await response.json().catch(()=>null);
+    if(!response.ok||payload?.success!==true){
+      const status=Number(response.status)||502;
+      const message=status===401?"Melo menolak kredensial (401). Periksa API Key dan Secret Key."
+        :status===403?"Akses Melo ditolak (403). Periksa status akun dan IP whitelist."
+        :status===429?"Batas request Melo tercapai (429). Coba lagi setelah jeda."
+        :"Melo profile gagal diakses (HTTP "+status+").";
+      return json({ok:false,error:message,upstreamStatus:status},502);
+    }
+    const data=payload.data||{};
+    return json({ok:true,provider:"Melo H2H",connected:true,profile:{
+      name:data.name||null,
+      tier:data.tier?.name||null,
+      tierCode:data.tier?.code||null,
+      rateLimit:data.tier?.rate_limit??null,
+      maxIps:data.tier?.max_ips??null,
+      balance:data.h2h_balance??null,
+      sandboxMode:data.is_sandbox_mode??null,
+      active:data.is_active??null
+    }});
+  }catch(error){
+    const timedOut=String(error?.name||"")==="TimeoutError";
+    console.error("Melo profile request failed",timedOut?"timeout":String(error?.message||error));
+    return json({ok:false,error:timedOut?"Koneksi ke Melo timeout. Coba lagi.":"Worker gagal menghubungi Melo API."},502);
+  }
+}
+
+
 const normalizeOrderId=value=>{const id=String(value||"").trim();return /^[A-Za-z0-9._~-]{1,50}$/.test(id)?id:null;};
 
 async function getLiveCatalog(){
@@ -691,7 +733,7 @@ if(url.pathname==="/api/admin/push/history"&&request.method==="GET")return handl
 if(url.pathname==="/api/admin/push/diagnostics"&&request.method==="GET")return handleAdminPushDiagnostics(request,env);
 if(url.pathname==="/api/push/unsubscribe"&&request.method==="POST")return handlePushUnsubscribe(request,env);
 if(url.pathname==="/api/push/event"&&request.method==="POST")return handlePushEvent(request,env);
-if(url.pathname==="/health"&&request.method==="GET")return json({ok:true,service:"LEOOSTORE Payment API",environment:MIDTRANS_ENVIRONMENT});if(url.pathname==="/api/orders"&&request.method==="GET")return json({ok:true,service:"LEOOSTORE Payment API",endpoint:"orders",method:"POST",message:"Endpoint aktif. Gunakan POST untuk membuat pembayaran."});if(url.pathname==="/api/leaderboard"&&request.method==="GET")return handleLeaderboard(env,url);if(url.pathname==="/api/reviews"&&request.method==="GET")return handlePublicReviews(env,url);
+if(url.pathname==="/api/admin/melo/profile"&&request.method==="GET")return handleMeloProfile(request,env);if(url.pathname==="/health"&&request.method==="GET")return json({ok:true,service:"LEOOSTORE Payment API",environment:MIDTRANS_ENVIRONMENT});if(url.pathname==="/api/orders"&&request.method==="GET")return json({ok:true,service:"LEOOSTORE Payment API",endpoint:"orders",method:"POST",message:"Endpoint aktif. Gunakan POST untuk membuat pembayaran."});if(url.pathname==="/api/leaderboard"&&request.method==="GET")return handleLeaderboard(env,url);if(url.pathname==="/api/reviews"&&request.method==="GET")return handlePublicReviews(env,url);
 
 
 if(url.pathname==="/api/admin/roblox-credentials/reveal"&&request.method==="POST")return handleRevealRobloxCredential(request,env);if(url.pathname==="/api/admin/orders/reset"&&request.method==="POST")return handleAdminOrderReset(request,env);if(url.pathname==="/api/admin/reviews"&&request.method==="GET")return handleAdminReviews(request,env);if(url.pathname==="/api/admin/reviews/delete"&&request.method==="POST")return handleAdminReviewDelete(request,env);if(url.pathname==="/api/admin/orders"&&request.method==="GET")return handleAdminOrders(request,env);if(url.pathname==="/api/orders"&&request.method==="POST")return handleCreateOrder(request,env);if(url.pathname==="/api/midtrans/webhook"&&request.method==="POST")return handleWebhook(request,env);const reviewMatch=url.pathname.match(/^\/api\/orders\/([^/]+)\/review$/);if(reviewMatch&&request.method==="POST")return handleSubmitOrderReview(request,env,decodeURIComponent(reviewMatch[1]));const qrisMatch=url.pathname.match(/^\/api\/orders\/([^/]+)\/qris$/);if(qrisMatch&&request.method==="GET")return handleGetQrisImage(request,env,decodeURIComponent(qrisMatch[1]));const m=url.pathname.match(/^\/api\/orders\/([^/]+)$/);if(m&&request.method==="GET")return handleGetOrder(env,decodeURIComponent(m[1]));return json({ok:false,error:"Endpoint tidak ditemukan."},404);}catch(error){console.error("Worker error",error);return json({ok:false,error:"Terjadi kesalahan server."},500);}}};
