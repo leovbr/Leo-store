@@ -349,7 +349,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             });
           }
         };
-        option.addEventListener("click", (event)=>{if(event.target.closest(".denomination-info-button")){event.stopPropagation();const modal=document.getElementById("productInfoModal"),title=modal?.querySelector("[data-info-title]"),body=modal?.querySelector("[data-info-body]");if(modal&&title&&body){title.textContent=item.amount;body.textContent=item.infoText;modal.hidden=false;}return;}choose();});
+        option.addEventListener("click", (event)=>{if(event.target.closest(".denomination-info-button")){event.stopPropagation();const modal=document.getElementById("productInfoModal"),title=modal?.querySelector("[data-info-title]"),body=modal?.querySelector("[data-info-body]"),image=modal?.querySelector("[data-info-image]");if(modal&&title&&body){title.textContent=item.amount;body.textContent=item.infoText;if(image){if(item.image){image.src=item.image;image.alt=item.amount;image.hidden=false;}else{image.removeAttribute("src");image.alt="";image.hidden=true;}}modal.hidden=false;}return;}choose();});
         option.addEventListener("keydown", (event) => {
           if (event.key === "Enter" || event.key === " ") {
             event.preventDefault();
