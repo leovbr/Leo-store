@@ -70,7 +70,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   const quantityMinus = $("quantityMinus");
   const quantityPlus = $("quantityPlus");
   const gameName = $("gameName");
-  const gameDescription = $("gameDescription");\n  const gameSalesProof = $("gameSalesProof");\n  const gameSalesCount = $("gameSalesCount");\n  let gameSalesRequest = 0;
+  const gameDescription = $("gameDescription");
+  const gameSalesProof = $("gameSalesProof");\n  const gameSalesCount = $("gameSalesCount");
+  let gameSalesRequest = 0;
   const gameImage = $("gameImage");
   const gameHeroBanner = $("gameHeroBanner");
   const gameIconFallback = $("gameIconFallback");
