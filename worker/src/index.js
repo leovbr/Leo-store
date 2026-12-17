@@ -731,7 +731,7 @@ async function handlePublicGameSales(env){
   const rows=await env.DB.prepare("SELECT product_id AS gameSlug,COUNT(*) AS count FROM orders WHERE status IN ('Pembayaran Berhasil','Pesanan Diproses','Top Up Berhasil') GROUP BY product_id").all();
   const counts={};
   for(const row of rows.results||[])counts[String(row.gameSlug||"")]=Number(row.count)||0;
-  return json({ok:true,counts},{headers:{"cache-control":"public, max-age=60, s-maxage=60"}});
+  return new Response(JSON.stringify({ok:true,counts}),{status:200,headers:{...corsHeaders(ALLOWED_ORIGIN),"cache-control":"public, max-age=60, s-maxage=60"}});
 }
 \nexport default {async fetch(request,env){const origin=corsOrigin(request);if(request.method==="OPTIONS")return new Response(null,{status:204,headers:{"access-control-allow-origin":origin,"access-control-allow-methods":"GET,POST,OPTIONS","access-control-allow-headers":"Content-Type, Authorization","access-control-max-age":"86400","vary":"Origin"}});const url=new URL(request.url);try{if(url.pathname==="/api/push/public-key"&&request.method==="GET")return handlePushPublicKey(env);
 if(url.pathname==="/api/push/subscribe"&&request.method==="POST")return handlePushSubscribe(request,env);
