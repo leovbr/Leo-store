@@ -69,7 +69,7 @@ async function getLiveCatalog(){
   const headers={"apikey":SUPABASE_PUBLISHABLE_KEY,"Accept":"application/json","Cache-Control":"no-store"};
   const [gamesResponse,productsResponse]=await Promise.all([
     fetch(SUPABASE_URL+"/rest/v1/store_games?select=slug,name,publisher,icon_url,banner_url,description,is_active&is_active=eq.true",{headers}),
-    fetch(SUPABASE_URL+"/rest/v1/store_products?select=id,game_slug,amount,price,category,is_active&is_active=eq.true",{headers})
+    fetch(SUPABASE_URL+"/rest/v1/store_products?select=id,game_slug,amount,price,category,is_active,discount_type,discount_value,discount_active&is_active=eq.true",{headers})
   ]);
   if(!gamesResponse.ok||!productsResponse.ok)throw new Error("Supabase catalog lookup failed: games="+gamesResponse.status+", products="+productsResponse.status);
   const [games,products]=await Promise.all([gamesResponse.json(),productsResponse.json()]);
@@ -81,7 +81,7 @@ async function getLiveCatalog(){
     const id=String(item.id??"").trim(),price=Number(item.price);
     if(!game||!id||!Number.isSafeInteger(price)||price<1)continue;
     if(!catalog.has(String(game.slug))){let accountConfig={useId:true,useServer:true,idLabel:"Player ID",idRequired:true,serverMode:null,serverOptions:[],serverRequired:true};const meta=String(game.description||"").match(/\n?\[\[LEO_CONFIG:(.*?)\]\]$/);if(meta){try{accountConfig={...accountConfig,...JSON.parse(meta[1])};}catch(_){}}if(!["none","manual","select"].includes(accountConfig.serverMode))accountConfig.serverMode=accountConfig.useServer===false||["pubg-mobile","free-fire","freefire","valorant","roblox-via-login","roblox-via-username"].includes(String(game.slug).toLowerCase())?"none":"manual";if(!Array.isArray(accountConfig.serverOptions))accountConfig.serverOptions=[];catalog.set(String(game.slug),{id:String(game.slug),slug:String(game.slug),name:String(game.name||game.slug),publisher:game.publisher||"Publisher",icon:game.icon_url||"",image:game.icon_url||"",banner:game.banner_url||"",accountConfig,denominations:[]});}
-    catalog.get(String(game.slug)).denominations.push({id,amount:String(item.amount||id),price,category:item.category||"Top Up"});
+    const discountType=item.discount_type==="fixed"?"fixed":"percent",discountValue=Math.max(0,Number(item.discount_value)||0),discountActive=item.discount_active===true;const discountAmount=discountActive?(discountType==="percent"?Math.round(price*Math.min(100,discountValue)/100):Math.min(price,discountValue)):0;const salePrice=Math.max(0,price-discountAmount);catalog.get(String(game.slug)).denominations.push({id,amount:String(item.amount||id),price:salePrice,originalPrice:price,discountActive:discountActive&&salePrice<price,category:item.category||"Top Up"});
   }
   return catalog;
 }
