@@ -211,8 +211,21 @@ document.addEventListener("DOMContentLoaded", async () => {
       .then(data => {
         if (salesRequestId !== gameSalesRequest || !gameSalesProof || !gameSalesCount) return;
         const count = Math.max(0, Number(data?.counts?.[String(product.slug || product.id || "")]) || 0);
-        gameSalesCount.textContent = count.toLocaleString("id-ID") + "+";
         gameSalesProof.hidden = false;
+        const startedAt = Date.now();
+        const duration = 850;
+        const animateSalesCount = () => {
+          if (salesRequestId !== gameSalesRequest || !gameSalesCount.isConnected) return;
+          const progress = Math.min(1, (Date.now() - startedAt) / duration);
+          if (progress < 1) {
+            const randomValue = count > 0 ? Math.floor(Math.random() * (count + 1)) : Math.floor(Math.random() * 10);
+            gameSalesCount.textContent = randomValue.toLocaleString("id-ID") + "+";
+            requestAnimationFrame(animateSalesCount);
+          } else {
+            gameSalesCount.textContent = count.toLocaleString("id-ID") + "+";
+          }
+        };
+        requestAnimationFrame(animateSalesCount);
       })
       .catch(error => {
         if (salesRequestId === gameSalesRequest) console.warn("[LEOOSTORE] Statistik penjualan game tidak tersedia.", error);
