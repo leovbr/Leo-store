@@ -6570,3 +6570,12 @@ body.home-page #homeTrendingSection .home-game-card.is-launching .trending-borde
     stroke-dashoffset:-22.5!important;
   }
 }
+
+
+/* Keep long game names on one line; JS scales the font to fit. */
+.checkout-page .game-hero-text h1{
+  white-space:nowrap!important;
+  max-width:100%!important;
+  min-width:0!important;
+  overflow:visible!important;
+}
