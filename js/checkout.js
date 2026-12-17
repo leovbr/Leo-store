@@ -181,6 +181,20 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
 
+  function fitGameTitle() {
+    if (!gameName) return;
+    gameName.style.whiteSpace = "nowrap";
+    gameName.style.fontSize = "";
+    const baseSize = parseFloat(getComputedStyle(gameName).fontSize) || 36;
+    let size = baseSize;
+    while (gameName.scrollWidth > gameName.clientWidth && size > 13) {
+      size -= 0.5;
+      gameName.style.fontSize = size + "px";
+    }
+  }
+
+  window.addEventListener("resize", fitGameTitle, {passive:true});
+
   function updateHero(product) {
     if (!product) {
       ++gameSalesRequest;
@@ -231,6 +245,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (salesRequestId === gameSalesRequest) console.warn("[LEOOSTORE] Statistik penjualan game tidak tersedia.", error);
       });
     if (gameName) gameName.textContent = product.name || "Game";
+    requestAnimationFrame(fitGameTitle);
     if (gameDescription) gameDescription.textContent = product.publisher || "Publisher";
     if (gameImage) {
       gameImage.src = image;
