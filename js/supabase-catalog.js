@@ -17,7 +17,7 @@
       const db=await client();
       const [gr,pr,sr]=await Promise.all([
         db.from("store_games").select("slug,name,publisher,description,icon_url,currency_icon_url,banner_url,is_active,sort_order").eq("is_active",true).order("sort_order"),
-        db.from("store_products").select("id,game_slug,amount,price,icon_url,category,is_active,sort_order,discount_type,discount_value,discount_active").eq("is_active",true).order("sort_order"),
+        db.from("store_products").select("id,game_slug,amount,price,icon_url,category,is_active,sort_order,discount_type,discount_value,discount_active,info_text").eq("is_active",true).order("sort_order"),
         db.from("store_image_scales").select("game_slug,category,product_id,scale,icon_url")
       ]);
       if(gr.error)throw gr.error;if(pr.error)throw pr.error;const scales=sr.error?[]:(sr.data||[]);const categoryScales=new Map(scales.filter(x=>!x.product_id).map(x=>[x.game_slug+"::"+x.category,x]));const productScales=new Map(scales.filter(x=>x.product_id).map(x=>[x.game_slug+"::"+x.category+"::"+x.product_id,x]));
@@ -25,7 +25,7 @@
       const itemsByGame=new Map();
       (pr.data||[]).forEach(p=>{
         if(!itemsByGame.has(p.game_slug))itemsByGame.set(p.game_slug,[]);
-        itemsByGame.get(p.game_slug).push({id:String(p.id),amount:String(p.amount||p.id),price:(()=>{const base=Number(p.price)||0,value=Math.max(0,Number(p.discount_value)||0),cut=p.discount_type==="fixed"?Math.min(base,value):Math.round(base*Math.min(100,value)/100);return p.discount_active===true?Math.max(0,base-cut):base;})(),originalPrice:Number(p.price)||0,discountType:p.discount_type||"percent",discountValue:Number(p.discount_value)||0,discountActive:p.discount_active===true,category:p.category||"Top Up",image:String(p.icon_url||""),imageScale:Number(productScales.get(p.game_slug+"::"+(p.category||"Top Up")+"::"+p.id)?.scale||categoryScales.get(p.game_slug+"::"+(p.category||"Top Up"))?.scale||100),image:String(productScales.get(p.game_slug+"::"+(p.category||"Top Up")+"::"+p.id)?.icon_url||categoryScales.get(p.game_slug+"::"+(p.category||"Top Up"))?.icon_url||p.icon_url||"")});
+        itemsByGame.get(p.game_slug).push({id:String(p.id),amount:String(p.amount||p.id),price:(()=>{const base=Number(p.price)||0,value=Math.max(0,Number(p.discount_value)||0),cut=p.discount_type==="fixed"?Math.min(base,value):Math.round(base*Math.min(100,value)/100);return p.discount_active===true?Math.max(0,base-cut):base;})(),originalPrice:Number(p.price)||0,discountType:p.discount_type||"percent",discountValue:Number(p.discount_value)||0,discountActive:p.discount_active===true,infoText:String(p.info_text||""),category:p.category||"Top Up",image:String(p.icon_url||""),imageScale:Number(productScales.get(p.game_slug+"::"+(p.category||"Top Up")+"::"+p.id)?.scale||categoryScales.get(p.game_slug+"::"+(p.category||"Top Up"))?.scale||100),image:String(productScales.get(p.game_slug+"::"+(p.category||"Top Up")+"::"+p.id)?.icon_url||categoryScales.get(p.game_slug+"::"+(p.category||"Top Up"))?.icon_url||p.icon_url||"")});
       });
       const catalog=gr.data.map(g=>{
         let description=String(g.description||"");
