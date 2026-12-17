@@ -26,7 +26,7 @@ function renderDiscounts(){
  rows.map(p=>{
   const type=p.discount_type==="fixed"?"fixed":"percent",value=Number(p.discount_value||0),active=p.discount_active===true;
   const cut=type==="percent"?Math.round(Number(p.price||0)*Math.min(100,value)/100):Math.min(Number(p.price||0),value);
-  const final=Math.max(0,Number(p.price||0)-cut);
+  const final=active?Math.max(0,Number(p.price||0)-cut):Number(p.price||0);
   return '<tr data-discount-id="'+esc(p.id)+'"><td><b>'+esc(p.amount)+'</b><br><small class="muted">'+esc(p.game_slug)+' · '+esc(p.id)+'</small></td><td>'+price(p.price)+'</td><td><select data-discount-type><option value="percent" '+(type==="percent"?"selected":"")+'>Persentase (%)</option><option value="fixed" '+(type==="fixed"?"selected":"")+'>Potongan (Rp)</option></select></td><td><input data-discount-value type="number" min="0" step="1" value="'+value+'" style="width:110px"></td><td><b>'+price(final)+'</b></td><td><select data-discount-active><option value="false" '+(!active?"selected":"")+'>Nonaktif</option><option value="true" '+(active?"selected":"")+'>Aktif</option></select></td><td><button type="button" data-save-discount>Simpan</button></td></tr>';
  }).join("")+'</tbody></table><p class="muted">Menampilkan '+rows.length+' dari '+products.length+' produk.</p>';
  table.querySelectorAll("[data-save-discount]").forEach(button=>button.addEventListener("click",async()=>{
