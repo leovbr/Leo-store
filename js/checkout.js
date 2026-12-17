@@ -70,7 +70,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const quantityMinus = $("quantityMinus");
   const quantityPlus = $("quantityPlus");
   const gameName = $("gameName");
-  const gameDescription = $("gameDescription");
+  const gameDescription = $("gameDescription");\n  const gameSalesProof = $("gameSalesProof");\n  const gameSalesCount = $("gameSalesCount");\n  let gameSalesRequest = 0;
   const gameImage = $("gameImage");
   const gameHeroBanner = $("gameHeroBanner");
   const gameIconFallback = $("gameIconFallback");
@@ -198,6 +198,20 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     const image = product.image || "";
+    if (gameSalesProof) gameSalesProof.hidden = true;
+    if (gameSalesCount) gameSalesCount.textContent = "0+";
+    const salesRequestId = ++gameSalesRequest;
+    fetch("https://spring-surf-a6a7.leovbriansyh791.workers.dev/api/game-sales", {cache:"no-store"})
+      .then(response => { if (!response.ok) throw new Error("Sales stats unavailable"); return response.json(); })
+      .then(data => {
+        if (salesRequestId !== gameSalesRequest || !gameSalesProof || !gameSalesCount) return;
+        const count = Math.max(0, Number(data?.counts?.[String(product.slug || product.id || "")]) || 0);
+        gameSalesCount.textContent = count.toLocaleString("id-ID") + "+";
+        gameSalesProof.hidden = false;
+      })
+      .catch(error => {
+        if (salesRequestId === gameSalesRequest) console.warn("[LEOOSTORE] Statistik penjualan game tidak tersedia.", error);
+      });
     if (gameName) gameName.textContent = product.name || "Game";
     if (gameDescription) gameDescription.textContent = product.publisher || "Publisher";
     if (gameImage) {
