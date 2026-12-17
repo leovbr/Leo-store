@@ -218,7 +218,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const image = product.image || "";
     if (gameSalesProof) gameSalesProof.hidden = true;
-    if (gameSalesCount) gameSalesCount.textContent = "0+";
+    if (gameSalesCount) { gameSalesCount.textContent = "0+"; gameSalesCount.classList.remove("is-pulsing"); }
     const salesRequestId = ++gameSalesRequest;
     fetch("https://spring-surf-a6a7.leovbriansyh791.workers.dev/api/game-sales", {cache:"no-store"})
       .then(response => { if (!response.ok) throw new Error("Sales stats unavailable"); return response.json(); })
@@ -237,6 +237,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             requestAnimationFrame(animateSalesCount);
           } else {
             gameSalesCount.textContent = count.toLocaleString("id-ID") + "+";
+            gameSalesCount.classList.add("is-pulsing");
           }
         };
         requestAnimationFrame(animateSalesCount);
