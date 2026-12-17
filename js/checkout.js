@@ -71,7 +71,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   const quantityPlus = $("quantityPlus");
   const gameName = $("gameName");
   const gameDescription = $("gameDescription");
-  const gameSalesProof = $("gameSalesProof");\n  const gameSalesCount = $("gameSalesCount");
+  const gameSalesProof = $("gameSalesProof");
+  const gameSalesCount = $("gameSalesCount");
   let gameSalesRequest = 0;
   const gameImage = $("gameImage");
   const gameHeroBanner = $("gameHeroBanner");
@@ -182,6 +183,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function updateHero(product) {
     if (!product) {
+      ++gameSalesRequest;
+      if (gameSalesProof) gameSalesProof.hidden = true;
       if (gameName) gameName.textContent = "Pilih Game";
       if (gameDescription) gameDescription.textContent = "Pilih publisher";
       if (gameImage) {
