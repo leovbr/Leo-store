@@ -136,6 +136,7 @@
 <button type="button" class="catalog-menu-item" data-tab="promos">％　Event & Promo</button>
 <button type="button" class="catalog-menu-item" data-tab="images">▧　Gambar</button>
 <button type="button" class="catalog-menu-item" data-tab="image-studio">✦　Image Studio</button>
+<button type="button" class="catalog-menu-item" data-tab="discounts">％　Diskon Produk</button>
 <button type="button" class="catalog-menu-item" data-tab="reviews">★　Ulasan Pelanggan</button>
 </nav></div></header><main class="shell">
 <section id="loginPanel" class="panel"><h2>Login Admin</h2><div class="grid"><div class="field"><label>Email admin</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password"></div></div><div class="actions"><button id="login">Login</button></div><p id="authStatus" class="muted">Login dengan akun admin Supabase yang sudah diizinkan.</p></section>
@@ -235,6 +236,7 @@
 </div>
 </section>
 <section id="tab-images" class="panel hidden"><h2>Perpustakaan gambar</h2><p class="muted">Upload gambar atau salin URL publiknya. Gunakan URL ini untuk ikon game atau gambar banner; URL tujuan klik banner diatur terpisah pada tab Event & Promo.</p><div class="grid"><div class="field"><label>Pilih foto</label><input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><small class="muted">Nama/kunci gambar dibuat otomatis. Kamu cukup pilih foto.</small></div></div><div class="actions"><button id="uploadImage">Upload gambar</button></div><div id="imagesTable" class="tablewrap"></div></section>
+<section id="tab-discounts" class="panel hidden"><h2>Diskon Produk</h2><p class="muted">Atur diskon setiap produk. Harga normal tetap tersimpan dan tidak tertimpa sinkronisasi supplier.</p><div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(160px,220px)"><div class="field"><label>Cari produk / game</label><input id="discountSearch" placeholder="Cari nama produk atau game…"></div><div class="field"><label>Filter game</label><select id="discountGameFilter"><option value="">Semua game</option></select></div></div><div id="discountsTable" class="tablewrap"></div></section>
 <section id="tab-reviews" class="panel hidden"><h2>Ulasan Pelanggan</h2><p class="muted">Kelola ulasan transaksi pelanggan. Menghapus ulasan akan menghilangkannya dari halaman publik dan perhitungan rating.</p><div id="adminReviewsStatus" class="status">Memuat ulasan…</div><div id="adminReviewsTable" class="tablewrap"></div></section>
 <div class="panel"><h2>Status</h2><div id="status" class="status">Menunggu login.</div></div>
 </section></main>
