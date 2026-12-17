@@ -3950,11 +3950,11 @@ body.shop-page .product-info::before{
     radial-gradient(circle,rgba(235,218,255,.86) 0 1px,transparent 2px)!important;
 }
 body.shop-page .product-info::after{
-  opacity:.88!important;
+  opacity:.72!important;
   background:
-    radial-gradient(ellipse 80% 128% at 4% 120%,rgba(176,129,255,.48),transparent 73%),
-    radial-gradient(ellipse 70% 112% at 100% -15%,rgba(151,132,255,.40),transparent 75%),
-    linear-gradient(112deg,transparent 20%,rgba(235,220,255,.13) 49%,transparent 73%)!important;
+    radial-gradient(ellipse 80% 128% at 4% 120%,rgba(176,129,255,.42),transparent 73%),
+    radial-gradient(ellipse 70% 112% at 100% -15%,rgba(151,132,255,.34),transparent 75%)!important;
+  animation:none!important;
 }
 
 
