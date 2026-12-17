@@ -21,25 +21,26 @@ function renderDiscounts(){
  const search=$("discountSearch"),filter=$("discountGameFilter"),table=$("discountsTable");
  if(!search||!filter||!table)return;
  const q=search.value.trim().toLowerCase(),game=filter.value;
- const rows=products.filter(p=>(!game||p.game_slug===game)&&(!q||(p.id+" "+p.amount+" "+p.game_slug).toLowerCase().includes(q)));
+ const rows=products.filter(p=>{
+  const gameName=games.find(g=>g.slug===p.game_slug)?.name||"";
+  const haystack=(p.id+" "+p.amount+" "+p.game_slug+" "+gameName).toLowerCase();
+  return (!game||p.game_slug===game)&&(!q||haystack.includes(q));
+ });
  table.innerHTML='<table><thead><tr><th>Produk</th><th>Harga normal</th><th>Jenis diskon</th><th>Nilai</th><th>Harga promo</th><th>Status</th><th>Aksi</th></tr></thead><tbody>'+
  rows.map(p=>{
   const type=p.discount_type==="fixed"?"fixed":"percent",value=Number(p.discount_value||0),active=p.discount_active===true;
-  const cut=type==="percent"?Math.round(Number(p.price||0)*Math.min(100,value)/100):Math.min(Number(p.price||0),value);
-  const final=active?Math.max(0,Number(p.price||0)-cut):Number(p.price||0);
-  return '<tr data-discount-id="'+esc(p.id)+'"><td><b>'+esc(p.amount)+'</b><br><small class="muted">'+esc(p.game_slug)+' · '+esc(p.id)+'</small></td><td>'+price(p.price)+'</td><td><select data-discount-type><option value="percent" '+(type==="percent"?"selected":"")+'>Persentase (%)</option><option value="fixed" '+(type==="fixed"?"selected":"")+'>Potongan (Rp)</option></select></td><td><input data-discount-value type="number" min="0" step="1" value="'+value+'" style="width:110px"></td><td><b>'+price(final)+'</b></td><td><select data-discount-active><option value="false" '+(!active?"selected":"")+'>Nonaktif</option><option value="true" '+(active?"selected":"")+'>Aktif</option></select></td><td><button type="button" data-save-discount>Simpan</button></td></tr>';
+  const base=Number(p.price||0),cut=type==="percent"?Math.round(base*Math.min(100,value)/100):Math.min(base,value);
+  const final=active?Math.max(0,base-cut):base;
+  const gameName=games.find(g=>g.slug===p.game_slug)?.name||p.game_slug;
+  return '<tr data-discount-id="'+esc(p.id)+'" data-discount-normal="'+base+'"><td><b>'+esc(p.amount)+'</b><br><small class="muted">'+esc(gameName)+' · '+esc(p.id)+'</small></td><td>'+price(base)+'</td><td><select data-discount-type><option value="percent" '+(type==="percent"?"selected":"")+'>Persentase (%)</option><option value="fixed" '+(type==="fixed"?"selected":"")+'>Potongan (Rp)</option></select></td><td><input data-discount-value type="number" min="0" step="1" value="'+value+'" style="width:110px"></td><td><b data-discount-preview>'+price(final)+'</b></td><td><select data-discount-active><option value="false" '+(!active?"selected":"")+'>Nonaktif</option><option value="true" '+(active?"selected":"")+'>Aktif</option></select></td><td><button type="button" data-save-discount>Simpan</button></td></tr>';
  }).join("")+'</tbody></table><p class="muted">Menampilkan '+rows.length+' dari '+products.length+' produk.</p>';
- table.querySelectorAll("[data-save-discount]").forEach(button=>button.addEventListener("click",async()=>{
-  const row=button.closest("tr"),id=row?.dataset.discountId,p=products.find(x=>x.id===id);if(!p)return;
-  const type=row.querySelector("[data-discount-type]").value,value=Number(row.querySelector("[data-discount-value]").value),active=row.querySelector("[data-discount-active]").value==="true";
-  if(!Number.isSafeInteger(value)||value<0||(type==="percent"&&value>100)){say("Nilai diskon tidak valid. Persentase harus 0–100 dan nominal harus Rupiah positif.");return;}
-  if(type==="fixed"&&value>Number(p.price)){say("Potongan tidak boleh melebihi harga normal produk.");return;}
-  button.disabled=true;
-  const {error}=await db.from("store_products").update({discount_type:type,discount_value:value,discount_active:active,updated_at:new Date().toISOString()}).eq("id",id);
-  button.disabled=false;
-  if(error){say("Gagal menyimpan diskon "+id+": "+error.message);return;}
-  say("Pengaturan diskon "+id+" berhasil disimpan.");await loadAll();
- }));
+}
+function updateDiscountPreview(row){
+ if(!row)return;
+ const base=Number(row.dataset.discountNormal||0),type=row.querySelector("[data-discount-type]")?.value||"percent",value=Number(row.querySelector("[data-discount-value]")?.value||0),active=row.querySelector("[data-discount-active]")?.value==="true";
+ const cut=type==="percent"?Math.round(base*Math.min(100,Math.max(0,value))/100):Math.min(base,Math.max(0,value));
+ const final=active?Math.max(0,base-cut):base;
+ const preview=row.querySelector("[data-discount-preview]");if(preview)preview.textContent=price(final);
 }
 
 function renderProducts(){const q=$("productSearch").value.toLowerCase();const selectedGame=$("productGameFilter").value;const rows=products.filter(p=>(!selectedGame||p.game_slug===selectedGame)&&(p.id+" "+p.amount+" "+p.game_slug).toLowerCase().includes(q));$("productsTable").innerHTML='<table><thead><tr><th>ID</th><th>Game</th><th>Nominal</th><th>Ikon produk</th><th>Harga Rp</th><th>Status</th><th>Aksi</th></tr></thead><tbody>'+rows.map(p=>'<tr data-id="'+esc(p.id)+'"><td>'+esc(p.id)+'</td><td>'+esc(p.game_slug)+'</td><td><input data-field="amount" value="'+esc(p.amount)+'"></td><td>'+(p.icon_url?'<img src="'+esc(p.icon_url)+'" alt="Ikon '+esc(p.amount)+'" style="width:42px;height:42px;object-fit:contain;border-radius:8px;background:#0b1220">':'<span class="muted">Ikon default game</span>')+'<input data-field="icon_url" value="'+esc(p.icon_url||"")+'" placeholder="URL ikon produk" style="width:170px;max-width:170px"><input type="file" data-product-icon-file accept="image/jpeg,image/png,image/webp" style="display:block;max-width:180px;margin-top:6px"><button type="button" data-action="uploadProductIcon" class="secondary" style="margin-top:5px">Upload ikon</button></td><td><input data-field="price" type="number" min="0" value="'+Number(p.price)+'"></td><td><select data-field="is_active"><option value="true" '+(p.is_active?'selected':'')+'>Aktif</option><option value="false" '+(!p.is_active?'selected':'')+'>Nonaktif</option></select></td><td><button data-action="saveProduct">Simpan</button> <button class="secondary" data-action="toggleProduct">'+(p.is_active?'Nonaktifkan':'Aktifkan')+'</button> <button class="danger" data-action="deleteProduct">Hapus</button></td></tr>').join("")+'</tbody></table><p class="muted">Menampilkan '+rows.length+' dari '+products.length+' produk.</p>';}
@@ -545,6 +546,22 @@ $("adminReviewsTable").addEventListener("click",async event=>{
   if(!response.ok||!data.ok)throw new Error(data.error||"Gagal menghapus ulasan.");
   await loadAdminReviews();
  }catch(error){button.disabled=false;$("adminReviewsStatus").textContent="Gagal menghapus: "+(error.message||String(error));}
+});
+$("discountSearch").addEventListener("input",renderDiscounts);
+$("discountGameFilter").addEventListener("change",renderDiscounts);
+$("discountsTable").addEventListener("input",event=>{const row=event.target.closest("tr[data-discount-id]");if(row)updateDiscountPreview(row);});
+$("discountsTable").addEventListener("change",event=>{const row=event.target.closest("tr[data-discount-id]");if(row)updateDiscountPreview(row);});
+$("discountsTable").addEventListener("click",async event=>{
+ const button=event.target.closest("[data-save-discount]");if(!button)return;
+ const row=button.closest("tr[data-discount-id]"),id=row?.dataset.discountId,p=products.find(x=>String(x.id)===String(id));if(!p)return;
+ const type=row.querySelector("[data-discount-type]").value,value=Number(row.querySelector("[data-discount-value]").value),active=row.querySelector("[data-discount-active]").value==="true";
+ if(!Number.isSafeInteger(value)||value<0||(type==="percent"&&value>100)){say("Nilai diskon tidak valid. Persentase harus 0–100 dan potongan Rupiah harus bilangan bulat positif.");return;}
+ if(type==="fixed"&&value>Number(p.price)){say("Potongan tidak boleh melebihi harga normal produk.");return;}
+ button.disabled=true;
+ const {error}=await db.from("store_products").update({discount_type:type,discount_value:value,discount_active:active,updated_at:new Date().toISOString()}).eq("id",id);
+ button.disabled=false;
+ if(error){say("Gagal menyimpan diskon "+id+": "+error.message);return;}
+ say("Diskon "+p.amount+" berhasil disimpan.");await loadAll();
 });
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));["products","games","add-game","homepage","popup","promos","images","image-studio","discounts","reviews"].forEach(t=>$("tab-"+t).classList.toggle("hidden",t!==b.dataset.tab));b.scrollIntoView({behavior:"smooth",block:"nearest",inline:"center"});if(b.dataset.tab==="reviews")loadAdminReviews();if(b.dataset.tab==="discounts")renderDiscounts();});
 // Restore the shared admin session before loading catalog data.
