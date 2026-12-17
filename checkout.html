@@ -247,6 +247,12 @@ body.checkout-description-mode .checkout-scroll-spacer{display:none!important}
 .checkout-page .denomination-original-price{font:inherit;font-size:.85em;line-height:1.1;text-decoration:line-through;opacity:.93;white-space:nowrap;}
 .checkout-page .denomination-current-price{font:inherit;white-space:nowrap;}
 </style>
+<style id="leo-game-sales-proof">
+.checkout-page .game-sales-proof{display:flex;align-items:center;gap:5px;margin-top:7px;color:rgba(232,237,250,.78);font:600 11px/1.35 "Plus Jakarta Sans",sans-serif;letter-spacing:.005em;}
+.checkout-page .game-sales-proof-count{color:#c4a5ff;font-weight:800;font-size:12px;text-shadow:0 0 12px rgba(167,139,250,.24);font-variant-numeric:tabular-nums;}
+.checkout-page .game-sales-proof[hidden]{display:none!important;}
+@media(min-width:601px){.checkout-page .game-sales-proof{font-size:12px;margin-top:8px;}}
+</style>
 </head>
 <body class="checkout-page checkout-catalog-loading">
 <header class="site-header home-header">
@@ -308,7 +314,7 @@ body.checkout-description-mode .checkout-scroll-spacer{display:none!important}
   <path class="game-hero-melt-base" d="M20 3 H80 C91 3 97 10 97 20 V70 C97 80 91 83 83 84 C74 85 77 97 65 97 C53 97 55 85 45 86 C36 87 37 91 27 90 C13 89 3 82 3 70 V20 C3 10 9 3 20 3 Z"/>
   <path class="game-hero-melt-flow" d="M20 3 H80 C91 3 97 10 97 20 V70 C97 80 91 83 83 84 C74 85 77 97 65 97 C53 97 55 85 45 86 C36 87 37 91 27 90 C13 89 3 82 3 70 V20 C3 10 9 3 20 3 Z"/>
 </svg>
-</div><div class="game-hero-text"><h1 id="gameName">Pilih Game</h1><p id="gameDescription">Pilih publisher</p></div></div><div class="game-hero-benefits"><div class="hero-benefit hero-benefit-fast"><span class="hero-benefit-icon">⚡</span><span>Proses Cepat</span></div><div class="game-hero-divider"></div><div class="hero-benefit hero-benefit-chat"><span class="hero-benefit-icon">💬</span><span>Chat 24/7</span></div><div class="game-hero-divider"></div><div class="hero-benefit hero-benefit-safe"><span class="hero-benefit-icon">🔒</span><span>Pembayaran Aman</span></div></div></div></div></div>
+</div><div class="game-hero-text"><h1 id="gameName">Pilih Game</h1><p id="gameDescription">Pilih publisher</p><div class="game-sales-proof" id="gameSalesProof" hidden><span class="game-sales-proof-count" id="gameSalesCount">0+</span><span>item telah terjual</span></div></div></div><div class="game-hero-benefits"><div class="hero-benefit hero-benefit-fast"><span class="hero-benefit-icon">⚡</span><span>Proses Cepat</span></div><div class="game-hero-divider"></div><div class="hero-benefit hero-benefit-chat"><span class="hero-benefit-icon">💬</span><span>Chat 24/7</span></div><div class="game-hero-divider"></div><div class="hero-benefit hero-benefit-safe"><span class="hero-benefit-icon">🔒</span><span>Pembayaran Aman</span></div></div></div></div></div>
 <div class="game-info-tabs" id="gameInfoTabs" role="tablist" aria-label="Informasi game" hidden>
 <button type="button" class="game-info-tab active" id="gameTopupTab" role="tab" aria-selected="true">Top Up</button>
 <button type="button" class="game-info-tab" id="gameDescriptionTab" role="tab" aria-selected="false">Deskripsi</button>
