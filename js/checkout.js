@@ -315,7 +315,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         option.setAttribute("tabindex", "0");
         option.innerHTML = `
           <div class="denomination-main">
-            <div class="denomination-title"><span>${escapeHTML(item.amount)}</span></div>
+            <div class="denomination-title"><span>${escapeHTML(item.amount)}</span>${item.infoText ? '<button type="button" class="denomination-info-button" aria-label="Informasi '+escapeHTML(item.amount)+'" title="Informasi produk">i</button>' : ""}</div>
             <div class="denomination-price-row">
               ${item.image ? '<img src="' + escapeHTML(item.image) + '" alt="" class="denomination-product-icon" loading="lazy" style="transform:scale(' + (Math.max(25,Math.min(250,Number(item.imageScale)||100))/100) + ')">' : ""}
               <div class="denomination-price-box"><span class="denomination-price-content">${item.logo ? `<img src="${escapeHTML(item.logo)}" alt="" class="denomination-logo">` : ""}<span class="denomination-price-values">${item.discountActive && Number(item.price)<Number(item.originalPrice||item.price) ? `<small class="denomination-original-price">${rupiah(item.originalPrice)}</small>` : ""}<span class="denomination-current-price">${rupiah(item.price)}</span></span></span></div>
@@ -349,7 +349,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             });
           }
         };
-        option.addEventListener("click", choose);
+        option.addEventListener("click", (event)=>{if(event.target.closest(".denomination-info-button")){event.stopPropagation();const modal=document.getElementById("productInfoModal"),title=modal?.querySelector("[data-info-title]"),body=modal?.querySelector("[data-info-body]");if(modal&&title&&body){title.textContent=item.amount;body.textContent=item.infoText;modal.hidden=false;}return;}choose();});
         option.addEventListener("keydown", (event) => {
           if (event.key === "Enter" || event.key === " ") {
             event.preventDefault();
