@@ -250,6 +250,9 @@ body.checkout-description-mode .checkout-scroll-spacer{display:none!important}
 <style id="leo-game-sales-proof">
 .checkout-page .game-sales-proof{display:inline-flex;align-items:center;gap:5px;margin-top:7px;padding:5px 10px;border:1px solid rgba(167,139,250,.22);border-radius:999px;background:rgba(139,92,246,.10);color:rgba(232,237,250,.86);font:600 11px/1.2 "Plus Jakarta Sans",sans-serif;letter-spacing:.005em;}
 .checkout-page .game-sales-proof-count{color:#c4a5ff;font-weight:800;font-size:12px;text-shadow:0 0 12px rgba(167,139,250,.24);font-variant-numeric:tabular-nums;}
+.checkout-page .game-sales-proof-count.is-pulsing{transform-origin:center;animation:game-sales-count-pulse 2.2s ease-in-out infinite;}
+@keyframes game-sales-count-pulse{0%,100%{transform:scale(1);text-shadow:0 0 12px rgba(167,139,250,.24);}50%{transform:scale(1.10);text-shadow:0 0 17px rgba(167,139,250,.48);}}
+@media(prefers-reduced-motion:reduce){.checkout-page .game-sales-proof-count.is-pulsing{animation:none;}}
 .checkout-page .game-sales-proof[hidden]{display:none!important;}
 @media(min-width:601px){.checkout-page .game-sales-proof{font-size:12px;margin-top:8px;}}
 </style>
@@ -410,7 +413,7 @@ body.checkout-description-mode .checkout-scroll-spacer{display:none!important}
 
 <script src="js/products.js?v=20261018-catalog2"></script>
 <script src="js/supabase-catalog.js?v=20261217-product-info1"></script>
-<script src="js/checkout.js?v=20261217-title-fit1"></script>
+<script src="js/checkout.js?v=20261217-title-fit1-pulse"></script>
 
 <a class="leo-floating-admin" href="https://wa.me/628975278685?text=Halo%20Admin%20LEOOSTORE.id%2C%20saya%20ingin%20bertanya%20mengenai%20produk%20dan%20layanan%20yang%20tersedia." aria-label="Hubungi Admin via WhatsApp" title="WhatsApp Admin" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><path d="M4 13v4a2 2 0 0 0 2 2h1v-6H6a2 2 0 0 0-2 2Z"/><path d="M20 13v4a2 2 0 0 1-2 2h-1v-6h1a2 2 0 0 1 2 2Z"/><path d="M15 19c-.7 1-1.7 1.5-3 1.5"/></svg></a>
 <div id="google_translate_element" style="display:none!important"></div><script src="js/language-selector.js?v=20261017-languages3" defer></script>
