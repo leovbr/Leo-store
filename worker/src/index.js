@@ -197,6 +197,12 @@ async function encryptRobloxPassword(password,env){
 async function ensureRobloxCredentialTable(db){
   await db.prepare("CREATE TABLE IF NOT EXISTS roblox_order_credentials (order_id TEXT PRIMARY KEY, iv TEXT NOT NULL, ciphertext TEXT NOT NULL, expires_at TEXT NOT NULL, consumed_at TEXT, created_at TEXT NOT NULL)").run();
 }
+async function cleanupExpiredRobloxCredentials(db){
+  if(!db)return {deleted:0};
+  await ensureRobloxCredentialTable(db);
+  const result=await db.prepare("DELETE FROM roblox_order_credentials WHERE expires_at<=?").bind(new Date().toISOString()).run();
+  return {deleted:Number(result?.meta?.changes||0)};
+}
 async function handleRevealRobloxCredential(request,env){
   const user=await verifyPushUser(request);
   if(!user)return json({ok:false,error:"Sesi tidak valid atau sudah berakhir. Login kembali."},401);
@@ -218,12 +224,19 @@ async function handleRevealRobloxCredential(request,env){
   }
   const credential=await env.DB.prepare("SELECT iv,ciphertext FROM roblox_order_credentials WHERE order_id=?").bind(orderId).first();
   if(!credential)return json({ok:false,error:"Kredensial tidak ditemukan."},404);
+  let password;
   try{
     const key=await getRobloxCryptoKey(env);
     const plaintext=await crypto.subtle.decrypt({name:"AES-GCM",iv:robloxUnbase64(credential.iv)},key,robloxUnbase64(credential.ciphertext));
-    return json({ok:true,password:new TextDecoder().decode(plaintext)});
-  }catch(error){console.error("Roblox credential decryption failed",String(error?.message||error));return json({ok:false,error:"Password gagal dibuka. Hubungi teknis."},500);}
-}
+    password=new TextDecoder().decode(plaintext);
+  }catch(error){
+    await env.DB.prepare("DELETE FROM roblox_order_credentials WHERE order_id=?").bind(orderId).run().catch(()=>{});
+    console.error("Roblox credential decryption failed",String(error?.message||error));
+    return json({ok:false,error:"Password gagal dibuka. Kredensial telah dinonaktifkan. Hubungi teknis."},500);
+  }
+  const deleted=await env.DB.prepare("DELETE FROM roblox_order_credentials WHERE order_id=? AND consumed_at IS NOT NULL").bind(orderId).run();
+  if(Number(deleted?.meta?.changes||0)!==1)return json({ok:false,error:"Kredensial tidak dapat dihapus dengan aman. Hubungi teknis."},500);
+  return json({ok:true,password});
 
 async function notifyOrderEmail(env,order,type){
   if(typeof sendOrderEmail!=="function"){
@@ -745,4 +758,4 @@ if(url.pathname==="/api/push/event"&&request.method==="POST")return handlePushEv
 if(url.pathname==="/api/admin/melo/profile"&&request.method==="GET")return handleMeloProfile(request,env);if(url.pathname==="/health"&&request.method==="GET")return json({ok:true,service:"LEOOSTORE Payment API",environment:MIDTRANS_ENVIRONMENT});if(url.pathname==="/api/orders"&&request.method==="GET")return json({ok:true,service:"LEOOSTORE Payment API",endpoint:"orders",method:"POST",message:"Endpoint aktif. Gunakan POST untuk membuat pembayaran."});if(url.pathname==="/api/leaderboard"&&request.method==="GET")return handleLeaderboard(env,url);if(url.pathname==="/api/game-sales"&&request.method==="GET")return handlePublicGameSales(env);if(url.pathname==="/api/reviews"&&request.method==="GET")return handlePublicReviews(env,url);
 
 
-if(url.pathname==="/api/admin/roblox-credentials/reveal"&&request.method==="POST")return handleRevealRobloxCredential(request,env);if(url.pathname==="/api/admin/orders/reset"&&request.method==="POST")return handleAdminOrderReset(request,env);if(url.pathname==="/api/admin/reviews"&&request.method==="GET")return handleAdminReviews(request,env);if(url.pathname==="/api/admin/reviews/delete"&&request.method==="POST")return handleAdminReviewDelete(request,env);if(url.pathname==="/api/admin/orders"&&request.method==="GET")return handleAdminOrders(request,env);if(url.pathname==="/api/orders"&&request.method==="POST")return handleCreateOrder(request,env);if(url.pathname==="/api/midtrans/webhook"&&request.method==="POST")return handleWebhook(request,env);const reviewMatch=url.pathname.match(/^\/api\/orders\/([^/]+)\/review$/);if(reviewMatch&&request.method==="POST")return handleSubmitOrderReview(request,env,decodeURIComponent(reviewMatch[1]));const qrisMatch=url.pathname.match(/^\/api\/orders\/([^/]+)\/qris$/);if(qrisMatch&&request.method==="GET")return handleGetQrisImage(request,env,decodeURIComponent(qrisMatch[1]));const m=url.pathname.match(/^\/api\/orders\/([^/]+)$/);if(m&&request.method==="GET")return handleGetOrder(env,decodeURIComponent(m[1]));return json({ok:false,error:"Endpoint tidak ditemukan."},404);}catch(error){console.error("Worker error",error);return json({ok:false,error:"Terjadi kesalahan server."},500);}}};
+if(url.pathname==="/api/admin/roblox-credentials/reveal"&&request.method==="POST")return handleRevealRobloxCredential(request,env);if(url.pathname==="/api/admin/orders/reset"&&request.method==="POST")return handleAdminOrderReset(request,env);if(url.pathname==="/api/admin/reviews"&&request.method==="GET")return handleAdminReviews(request,env);if(url.pathname==="/api/admin/reviews/delete"&&request.method==="POST")return handleAdminReviewDelete(request,env);if(url.pathname==="/api/admin/orders"&&request.method==="GET")return handleAdminOrders(request,env);if(url.pathname==="/api/orders"&&request.method==="POST")return handleCreateOrder(request,env);if(url.pathname==="/api/midtrans/webhook"&&request.method==="POST")return handleWebhook(request,env);const reviewMatch=url.pathname.match(/^\/api\/orders\/([^/]+)\/review$/);if(reviewMatch&&request.method==="POST")return handleSubmitOrderReview(request,env,decodeURIComponent(reviewMatch[1]));const qrisMatch=url.pathname.match(/^\/api\/orders\/([^/]+)\/qris$/);if(qrisMatch&&request.method==="GET")return handleGetQrisImage(request,env,decodeURIComponent(qrisMatch[1]));const m=url.pathname.match(/^\/api\/orders\/([^/]+)$/);if(m&&request.method==="GET")return handleGetOrder(env,decodeURIComponent(m[1]));return json({ok:false,error:"Endpoint tidak ditemukan."},404);}catch(error){console.error("Worker error",error);return json({ok:false,error:"Terjadi kesalahan server."},500);}},async scheduled(controller,env){try{const result=await cleanupExpiredRobloxCredentials(env.DB);console.log("Expired Roblox credentials cleanup",result.deleted);}catch(error){console.error("Expired Roblox credentials cleanup failed",String(error?.message||error));}}};
