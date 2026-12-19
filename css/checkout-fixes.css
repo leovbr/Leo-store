@@ -6765,9 +6765,9 @@ body.home-page #homeTrendingSection .trending-card-banner{
   opacity:1!important;
   pointer-events:none!important;
 }
-body.home-page #homeTrendingSection .trending-card-surface{
+body.home-page #homeTrendingSection .home-game-card.has-checkout-banner .trending-card-surface{
   fill:rgba(7,13,27,.46)!important;
 }
-body.home-page #homeTrendingSection .home-game-card:hover .trending-card-surface{
+body.home-page #homeTrendingSection .home-game-card.has-checkout-banner:hover .trending-card-surface{
   fill:rgba(7,13,27,.38)!important;
 }
