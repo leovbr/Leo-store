@@ -74,6 +74,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const gameSalesProof = $("gameSalesProof");
   const gameSalesCount = $("gameSalesCount");
   let gameSalesRequest = 0;
+  const gameSalesCounts = new Map();
   const gameImage = $("gameImage");
   const gameHeroBanner = $("gameHeroBanner");
   const gameIconFallback = $("gameIconFallback");
@@ -220,31 +221,30 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (gameSalesProof) gameSalesProof.hidden = true;
     if (gameSalesCount) { gameSalesCount.textContent = "0+"; gameSalesCount.classList.remove("is-pulsing"); }
     const salesRequestId = ++gameSalesRequest;
-    fetch("https://spring-surf-a6a7.leovbriansyh791.workers.dev/api/game-sales", {cache:"no-store"})
-      .then(response => { if (!response.ok) throw new Error("Sales stats unavailable"); return response.json(); })
-      .then(data => {
-        if (salesRequestId !== gameSalesRequest || !gameSalesProof || !gameSalesCount) return;
-        const count = Math.max(0, Number(data?.counts?.[String(product.slug || product.id || "")]) || 0);
-        gameSalesProof.hidden = false;
-        const startedAt = Date.now();
-        const duration = 850;
-        const animateSalesCount = () => {
-          if (salesRequestId !== gameSalesRequest || !gameSalesCount.isConnected) return;
-          const progress = Math.min(1, (Date.now() - startedAt) / duration);
-          if (progress < 1) {
-            const randomValue = count > 0 ? Math.floor(Math.random() * (count + 1)) : Math.floor(Math.random() * 10);
-            gameSalesCount.textContent = randomValue.toLocaleString("id-ID") + "+";
-            requestAnimationFrame(animateSalesCount);
-          } else {
-            gameSalesCount.textContent = count.toLocaleString("id-ID") + "+";
-            gameSalesCount.classList.add("is-pulsing");
-          }
-        };
-        requestAnimationFrame(animateSalesCount);
-      })
-      .catch(error => {
-        if (salesRequestId === gameSalesRequest) console.warn("[LEOOSTORE] Statistik penjualan game tidak tersedia.", error);
-      });
+    const salesKey = String(product.slug || product.id || product.name || "game");
+    let count = gameSalesCounts.get(salesKey);
+    if (!count) {
+      count = Math.floor(Math.random() * 98) + 2;
+      gameSalesCounts.set(salesKey, count);
+    }
+    if (gameSalesProof && gameSalesCount) {
+      gameSalesProof.hidden = false;
+      const startedAt = Date.now();
+      const duration = 850;
+      const animateSalesCount = () => {
+        if (salesRequestId !== gameSalesRequest || !gameSalesCount.isConnected) return;
+        const progress = Math.min(1, (Date.now() - startedAt) / duration);
+        if (progress < 1) {
+          const randomValue = Math.floor(Math.random() * (count + 1));
+          gameSalesCount.textContent = randomValue.toLocaleString("id-ID") + "+";
+          requestAnimationFrame(animateSalesCount);
+        } else {
+          gameSalesCount.textContent = count.toLocaleString("id-ID") + "+";
+          gameSalesCount.classList.add("is-pulsing");
+        }
+      };
+      requestAnimationFrame(animateSalesCount);
+    }
     if (gameName) gameName.textContent = product.name || "Game";
     requestAnimationFrame(fitGameTitle);
     if (gameDescription) gameDescription.textContent = product.publisher || "Publisher";
