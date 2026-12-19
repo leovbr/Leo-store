@@ -6579,3 +6579,111 @@ body.home-page #homeTrendingSection .home-game-card.is-launching .trending-borde
   min-width:0!important;
   overflow:visible!important;
 }
+
+/* HOMEPAGE DESKTOP/LAPTOP — compact, balanced game catalog and trending cards.
+   Scoped above tablet width so the established mobile layouts remain untouched. */
+@media (min-width: 1100px) {
+  body.home-page #homeAllGamesSection #homeAllGames {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 18px !important;
+    align-items: start !important;
+  }
+  body.home-page #homeAllGamesSection #homeAllGames .product-card {
+    min-width: 0 !important;
+    overflow: hidden !important;
+    border-radius: 17px !important;
+  }
+  body.home-page #homeAllGamesSection #homeAllGames .product-image-wrap {
+    aspect-ratio: 16 / 10 !important;
+    overflow: hidden !important;
+  }
+  body.home-page #homeAllGamesSection #homeAllGames .product-game-image {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+  }
+  body.home-page #homeAllGamesSection #homeAllGames .product-info {
+    padding: 13px 14px 15px !important;
+  }
+  body.home-page #homeAllGamesSection #homeAllGames .product-info h3 {
+    font-size: 15px !important;
+    line-height: 1.3 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  body.home-page #homeAllGamesSection #homeAllGames .product-info .product-publisher {
+    margin-top: 5px !important;
+    font-size: 11px !important;
+  }
+
+  body.home-page #homeTrendingSection .home-game-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 18px !important;
+    align-items: stretch !important;
+  }
+  body.home-page #homeTrendingSection .home-game-card {
+    box-sizing: border-box !important;
+    height: 176px !important;
+    min-height: 176px !important;
+    padding: 12px 14px 18px !important;
+    gap: 14px !important;
+    align-items: center !important;
+  }
+  body.home-page #homeTrendingSection .home-game-image {
+    flex: 0 0 112px !important;
+    width: 112px !important;
+    height: 112px !important;
+    aspect-ratio: 1 / 1 !important;
+    align-self: center !important;
+    border-radius: 13px !important;
+  }
+  body.home-page #homeTrendingSection .home-game-image img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+  }
+  body.home-page #homeTrendingSection .home-game-info {
+    flex: 1 1 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    justify-content: center !important;
+  }
+  body.home-page #homeTrendingSection .home-game-info strong {
+    font-size: clamp(14px, 1.15vw, 17px) !important;
+    line-height: 1.25 !important;
+    overflow-wrap: anywhere !important;
+  }
+  body.home-page #homeTrendingSection .home-game-info span {
+    margin-top: 7px !important;
+    font-size: 11px !important;
+  }
+}
+@media (min-width: 901px) and (max-width: 1099px) {
+  body.home-page #homeAllGamesSection #homeAllGames {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+  }
+  body.home-page #homeAllGamesSection #homeAllGames .product-image-wrap {
+    aspect-ratio: 16 / 10 !important;
+  }
+  body.home-page #homeTrendingSection .home-game-card {
+    min-height: 154px !important;
+    padding: 10px 12px 17px !important;
+    gap: 10px !important;
+  }
+  body.home-page #homeTrendingSection .home-game-image {
+    flex: 0 0 96px !important;
+    width: 96px !important;
+    height: 96px !important;
+  }
+  body.home-page #homeTrendingSection .home-game-info {
+    height: auto !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+}
