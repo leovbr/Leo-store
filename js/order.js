@@ -559,6 +559,14 @@ function renderHistoryPage(
       <section class="order-transactions-section">
 
 
+        <form class="order-search-box" id="orderSearchForm" role="search">
+          <div class="order-search-field">
+            <svg class="order-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+            <input type="text" id="orderSearch" placeholder="Contoh: LEO-XXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Cari berdasarkan nomor order">
+            <button type="button" id="orderPasteButton" class="order-paste-button" aria-label="Tempel nomor order" title="Tempel dari clipboard"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="12" height="16" rx="2"></rect><path d="M10 4.5V3h8v1.5M5 8v12a2 2 0 0 0 2 2h9"></path></svg></button>
+          </div>
+        </form>
+
         <div class="order-transactions-heading">
 
           <h2>
@@ -569,15 +577,6 @@ function renderHistoryPage(
             Berikut ini adalah data pesanan masuk terbaru LEOOSTORE.id.
           </p>
 
-        </div>
-
-        <div class="order-search-box" role="search">
-          <div class="order-search-field">
-            <svg class="order-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
-            <input type="text" id="orderSearch" placeholder="Contoh: LEO-XXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Masukkan nomor order">
-            <button type="button" id="orderPasteButton" class="order-paste-button" aria-label="Tempel nomor order" title="Tempel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="12" height="16" rx="2"></rect><path d="M10 4.5V3h8v1.5M5 8v12a2 2 0 0 0 2 2h9"></path></svg></button>
-          </div>
-          <button type="button" id="orderSearchButton" class="order-search-button">Cari Pesanan</button>
         </div>
 
         <div class="order-transactions-divider"></div>
@@ -656,9 +655,9 @@ function renderHistoryPage(
     );
 
 
-  const searchButton =
+  const searchForm =
     document.getElementById(
-      "orderSearchButton"
+      "orderSearchForm"
     );
 
 
@@ -835,9 +834,12 @@ function renderHistoryPage(
 
   }
 
-  searchButton?.addEventListener(
-    "click",
-    performSearch
+  searchForm?.addEventListener(
+    "submit",
+    event => {
+      event.preventDefault();
+      performSearch();
+    }
   );
 
 
