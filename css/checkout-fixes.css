@@ -6788,95 +6788,42 @@ body.home-page .home-banner-section{
 }
 
 
-/* PAYMENT METHOD INTERACTION — flowing light travels along the selected card perimeter.
-   Uses layered backgrounds + an animated angle (no mask-composite, for Android compatibility). */
-@property --leo-payment-border-angle{
-  syntax:"<angle>";
-  inherits:false;
-  initial-value:0deg;
-}
+/* PAYMENT METHOD INTERACTION — SVG stroke travels around the actual card edge. */
 .checkout-page .payment-list .payment-option{
   position:relative!important;
   isolation:isolate!important;
   transform-origin:center!important;
-  transition:
-    transform .22s cubic-bezier(.2,.8,.2,1),
-    box-shadow .24s ease,
-    border-color .24s ease,
-    background-color .24s ease!important;
+  transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .24s ease,border-color .24s ease,background-color .24s ease!important;
   -webkit-tap-highlight-color:transparent;
-}
-.checkout-page .payment-list .payment-option::before{
-  content:"";
-  position:absolute;
-  inset:0;
-  z-index:2;
-  box-sizing:border-box;
-  border:2px solid transparent;
-  border-radius:inherit;
-  background:
-    linear-gradient(transparent,transparent) padding-box,
-    conic-gradient(
-      from var(--leo-payment-border-angle),
-      transparent 0deg 292deg,
-      rgba(103,232,249,.14) 308deg,
-      rgba(103,232,249,.95) 322deg,
-      rgba(255,255,255,1) 330deg,
-      rgba(167,139,250,1) 341deg,
-      rgba(124,92,255,.72) 350deg,
-      transparent 360deg
-    ) border-box;
-  opacity:0;
-  pointer-events:none;
-  transition:opacity .2s ease;
 }
 .checkout-page .payment-list .payment-option.selected{
   z-index:3!important;
   transform:scale(1.02)!important;
-  box-shadow:
-    0 0 0 1px rgba(167,139,250,.24),
-    0 0 13px rgba(124,92,255,.16),
-    0 10px 26px rgba(8,12,28,.22)!important;
+  box-shadow:0 0 0 1px rgba(167,139,250,.24),0 0 13px rgba(124,92,255,.16),0 10px 26px rgba(8,12,28,.22)!important;
 }
-.checkout-page .payment-list .payment-option.selected::before{
-  opacity:1;
-  animation:leoPaymentBorderFlow 2.8s linear infinite;
+.checkout-page .payment-list .payment-option .payment-border-flow{
+  position:absolute!important;inset:0!important;z-index:5!important;
+  display:block!important;width:100%!important;height:100%!important;
+  overflow:visible!important;pointer-events:none!important;opacity:0;transition:opacity .2s ease;
+}
+.checkout-page .payment-list .payment-option.selected .payment-border-flow{opacity:1}
+.checkout-page .payment-list .payment-option.selected .payment-border-flow-path{
+  animation:leoPaymentSvgDashFlow 2.8s linear infinite;
+  filter:drop-shadow(0 0 2px rgba(103,232,249,.9)) drop-shadow(0 0 5px rgba(139,92,246,.75));
 }
 .checkout-page .payment-list .payment-option:active{
   transform:scale(.975)!important;
-  box-shadow:
-    0 0 0 1px rgba(167,139,250,.4),
-    0 0 18px rgba(124,92,255,.3)!important;
+  box-shadow:0 0 0 1px rgba(167,139,250,.4),0 0 18px rgba(124,92,255,.3)!important;
 }
-.checkout-page .payment-list .payment-option:active::before{
-  opacity:.85;
-  animation-duration:1.15s;
-}
-.checkout-page .payment-list .payment-option.selected:active{
-  transform:scale(.985)!important;
-}
-.checkout-page .payment-list .payment-option > *{
-  position:relative;
-  z-index:3;
-}
-@keyframes leoPaymentBorderFlow{
-  to{--leo-payment-border-angle:360deg}
-}
+.checkout-page .payment-list .payment-option:active .payment-border-flow{opacity:1}
+.checkout-page .payment-list .payment-option:active .payment-border-flow-path{animation-duration:1.15s}
+.checkout-page .payment-list .payment-option.selected:active{transform:scale(.985)!important}
+.checkout-page .payment-list .payment-option > *:not(.payment-border-flow){position:relative;z-index:3}
+@keyframes leoPaymentSvgDashFlow{to{stroke-dashoffset:-400}}
 @media(hover:hover) and (pointer:fine){
-  .checkout-page .payment-list .payment-option:not(.selected):hover{
-    box-shadow:0 0 0 1px rgba(167,139,250,.16),0 0 12px rgba(124,92,255,.12)!important;
-  }
-  .checkout-page .payment-list .payment-option:not(.selected):hover::before{
-    opacity:.28;
-  }
+  .checkout-page .payment-list .payment-option:not(.selected):hover{box-shadow:0 0 0 1px rgba(167,139,250,.16),0 0 12px rgba(124,92,255,.12)!important}
 }
 @media(prefers-reduced-motion:reduce){
-  .checkout-page .payment-list .payment-option,
-  .checkout-page .payment-list .payment-option::before{
-    animation:none!important;
-    transition:none!important;
-  }
-  .checkout-page .payment-list .payment-option.selected{
-    transform:none!important;
-  }
+  .checkout-page .payment-list .payment-option,.checkout-page .payment-list .payment-option .payment-border-flow-path{animation:none!important;transition:none!important}
+  .checkout-page .payment-list .payment-option.selected{transform:none!important}
 }
