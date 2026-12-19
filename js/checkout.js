@@ -421,7 +421,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     svg.setAttribute("viewBox", "0 0 100 100");
     svg.setAttribute("preserveAspectRatio", "none");
     svg.setAttribute("aria-hidden", "true");
-    svg.innerHTML = '<rect class="payment-border-flow-path" x="2" y="2" width="96" height="96" rx="7" pathLength="400" fill="none" stroke="#67e8f9" stroke-width="1.45" stroke-linecap="round" stroke-dasharray="52 348" vector-effect="non-scaling-stroke"/><rect class="payment-border-flow-core" x="2" y="2" width="96" height="96" rx="7" pathLength="400" fill="none" stroke="#ffffff" stroke-width=".8" stroke-linecap="round" stroke-dasharray="18 382" vector-effect="non-scaling-stroke"/>';
+    svg.innerHTML = '<rect class="payment-border-flow-path" x="0.8" y="0.8" width="98.4" height="98.4" rx="5.5" pathLength="400" fill="none" stroke="#a5f3fc" stroke-width="1.25" stroke-linecap="round" stroke-dasharray="68 332" vector-effect="non-scaling-stroke"/>';
     element.appendChild(svg);
   }
 
