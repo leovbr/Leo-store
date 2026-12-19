@@ -416,13 +416,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function ensurePaymentBorderFlow(element) {
     if (!element || element.querySelector(":scope > .payment-border-flow")) return;
-    const gradientId = "leoPaymentFlowGradient-" + document.querySelectorAll(".payment-border-flow").length;
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("class", "payment-border-flow");
     svg.setAttribute("viewBox", "0 0 100 100");
     svg.setAttribute("preserveAspectRatio", "none");
     svg.setAttribute("aria-hidden", "true");
-    svg.innerHTML = '<defs><linearGradient id="' + gradientId + '" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#67e8f9" stop-opacity="0"/><stop offset="38%" stop-color="#67e8f9"/><stop offset="58%" stop-color="#ffffff"/><stop offset="82%" stop-color="#a78bfa"/><stop offset="100%" stop-color="#8b5cf6" stop-opacity="0"/></linearGradient></defs><rect class="payment-border-flow-path" x="2" y="2" width="96" height="96" rx="7" pathLength="400" fill="none" stroke="url(#' + gradientId + ')" stroke-width="1.35" stroke-linecap="round" stroke-dasharray="48 352"/>';
+    svg.innerHTML = '<rect class="payment-border-flow-path" x="2" y="2" width="96" height="96" rx="7" pathLength="400" fill="none" stroke="#67e8f9" stroke-width="1.45" stroke-linecap="round" stroke-dasharray="52 348" vector-effect="non-scaling-stroke"/><rect class="payment-border-flow-core" x="2" y="2" width="96" height="96" rx="7" pathLength="400" fill="none" stroke="#ffffff" stroke-width=".8" stroke-linecap="round" stroke-dasharray="18 382" vector-effect="non-scaling-stroke"/>';
     element.appendChild(svg);
   }
 
