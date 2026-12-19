@@ -344,7 +344,48 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (playerIdInput) {
       playerIdInput.placeholder = id === "roblox-via-login" || id === "roblox-via-username" ? "Masukkan Username Roblox" : "Masukkan " + (cfg.idLabel || (isValorant ? "Riot ID" : "Player ID"));
     }
+    updateAccountLookupPreview();
   }
+
+  const accountLookupPreview = $("accountLookupPreview");
+  const accountLookupName = $("accountLookupName");
+  const accountLookupRegion = $("accountLookupRegion");
+
+  function updateAccountLookupPreview() {
+    if (!accountLookupPreview || !selectedProduct || !standardAccountFields || standardAccountFields.hidden) {
+      if (accountLookupPreview) accountLookupPreview.hidden = true;
+      return;
+    }
+
+    const product = selectedProduct;
+    const cfg = product.accountConfig || {};
+    const idEnabled = product.useId !== false;
+    const isRoblox = ["roblox-via-login", "roblox-via-username"].includes(String(product.id || ""));
+    const serverMode = ["none", "manual", "select"].includes(cfg.serverMode)
+      ? cfg.serverMode
+      : (product.useServer !== false && !isRoblox && !["pubg-mobile", "free-fire", "freefire", "valorant"].includes(String(product.id || "")) ? "manual" : "none");
+    const idValue = String(playerIdInput?.value || "").trim();
+    const serverValue = serverMode === "select"
+      ? String(serverSelect?.value || "").trim()
+      : String(serverInput?.value || "").trim();
+    const needsId = idEnabled && cfg.idRequired !== false;
+    const needsServer = serverMode !== "none" && cfg.serverRequired !== false;
+    const hasInput = (idEnabled && idValue) || (serverMode !== "none" && serverValue);
+    const complete = (!needsId || Boolean(idValue)) && (!needsServer || Boolean(serverValue)) && Boolean(hasInput);
+
+    accountLookupPreview.hidden = !complete;
+    if (complete) {
+      // Deliberately do not infer a username or region from a raw ID/server value.
+      // Supplier lookup will populate these fields once the integration is connected.
+      if (accountLookupName) accountLookupName.textContent = "Menunggu verifikasi supplier";
+      if (accountLookupRegion) accountLookupRegion.textContent = "Menunggu verifikasi supplier";
+    }
+  }
+
+  [playerIdInput, serverInput, serverSelect].forEach((field) => {
+    field?.addEventListener("input", updateAccountLookupPreview);
+    field?.addEventListener("change", updateAccountLookupPreview);
+  });
 
   function renderDenominations(product) {
     if (!denominationList) return;
