@@ -415,14 +415,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   function ensurePaymentBorderFlow(element) {
-    if (!element || element.querySelector(":scope > .payment-border-flow")) return;
-    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("class", "payment-border-flow");
-    svg.setAttribute("viewBox", "0 0 100 100");
-    svg.setAttribute("preserveAspectRatio", "none");
-    svg.setAttribute("aria-hidden", "true");
-    svg.innerHTML = '<rect class="payment-border-flow-path" x="0.34" y="0.5" width="99.32" height="99" rx="5.3" ry="8" pathLength="400" fill="none" stroke="#67e8f9" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="68 332" vector-effect="non-scaling-stroke"/>';
-    element.appendChild(svg);
+    if (!element) return;
+    element.querySelectorAll(":scope > .payment-border-flow").forEach((node) => node.remove());
   }
 
   function selectPayment(element) {
