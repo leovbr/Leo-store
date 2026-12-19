@@ -112,6 +112,22 @@ body.order-page main {
 <link rel="stylesheet" href="css/site-search.css?v=20261127-glass2">
 
 <link rel="stylesheet" href="css/transaction-game-card.css?v=20261201-copy-total-icon1">
+
+<style id="order-history-search-styles">
+body.order-page .order-search-box{display:flex;gap:10px;align-items:stretch;width:100%;margin:22px 0 20px}
+body.order-page .order-search-field{display:flex;align-items:center;gap:10px;flex:1;min-width:0;min-height:52px;padding:0 12px 0 15px;border:1px solid rgba(148,163,184,.22);border-radius:14px;background:linear-gradient(145deg,rgba(17,28,47,.96),rgba(12,21,37,.96));box-shadow:inset 0 1px 0 rgba(255,255,255,.025);transition:border-color .2s,box-shadow .2s}
+body.order-page .order-search-field:focus-within{border-color:rgba(167,139,250,.72);box-shadow:0 0 0 3px rgba(139,92,246,.12),0 0 20px rgba(124,58,237,.08)}
+body.order-page .order-search-icon{width:19px;height:19px;flex:0 0 19px;fill:none;stroke:#9ba9c0;stroke-width:1.8;stroke-linecap:round}
+body.order-page .order-search-field input{width:100%;min-width:0;height:48px;padding:0;border:0;outline:0;background:transparent;color:#f3f5ff;font:600 14px/1.2 'Plus Jakarta Sans',sans-serif;box-shadow:none}
+body.order-page .order-search-field input::placeholder{color:#718099;font-weight:500;opacity:1}
+body.order-page .order-paste-button{display:grid;place-items:center;width:35px;height:35px;flex:0 0 35px;padding:0;border:1px solid rgba(167,139,250,.24);border-radius:10px;background:rgba(124,58,237,.12);color:#bba2ff;cursor:pointer}
+body.order-page .order-paste-button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+body.order-page .order-paste-button:active{background:rgba(124,58,237,.28);transform:scale(.96)}
+body.order-page .order-search-button{flex:0 0 auto;min-width:112px;padding:0 17px;border:1px solid rgba(167,139,250,.45);border-radius:13px;background:linear-gradient(135deg,#8052e8,#6338c8);color:#fff;font:700 13px 'Plus Jakarta Sans',sans-serif;box-shadow:0 5px 18px rgba(91,49,190,.2);cursor:pointer}
+body.order-page .order-search-button:active{transform:translateY(1px);filter:brightness(.94)}
+@media(max-width:520px){body.order-page .order-search-box{gap:8px;margin:20px 0 18px}body.order-page .order-search-field{min-height:50px;padding-left:12px;gap:8px}body.order-page .order-search-field input{font-size:13px}body.order-page .order-search-button{min-width:94px;padding:0 12px;font-size:12px}}
+</style>
+
 </head>
 
 
