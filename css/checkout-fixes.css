@@ -6771,3 +6771,18 @@ body.home-page #homeTrendingSection .home-game-card.has-checkout-banner .trendin
 body.home-page #homeTrendingSection .home-game-card.has-checkout-banner:hover .trending-card-surface{
   fill:rgba(7,13,27,.38)!important;
 }
+
+
+/* HOMEPAGE HERO — place the banner immediately below the sticky navbar.
+   Removing the eyebrow also lets every section below move upward naturally. */
+body.home-page main>.home-banner-section{
+  margin-top:0!important;
+  padding-top:0!important;
+}
+body.home-page .home-banner-section>.container{
+  margin-top:0!important;
+  padding-top:0!important;
+}
+body.home-page .home-banner-section{
+  padding-bottom:22px!important;
+}
