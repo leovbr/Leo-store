@@ -31,8 +31,9 @@
 .universal-social-footer .footer-closure p{margin:0;color:var(--text-soft,#aab5ca);font-size:13px;line-height:1.8;}
 @media(max-width:680px){.universal-social-footer .footer-closure{margin-bottom:24px;padding:0 18px;}.universal-social-footer .footer-closure p{font-size:12px;line-height:1.75;}}
 .banner-carousel{touch-action:pan-y;overscroll-behavior-x:contain;-webkit-user-select:none;user-select:none}.banner-track{will-change:transform}.home-banner-slide img{-webkit-user-drag:none;user-select:none;}
-/* Home hero banners use a consistent 16:9 frame on mobile and desktop */
-.home-page .banner-carousel .home-banner-slide{aspect-ratio:16/9!important;}
+/* Desktop promo artwork uses its wide native frame; mobile keeps a taller 16:9 crop. */
+.home-page .banner-carousel .home-banner-slide{aspect-ratio:2.8/1!important;}
+@media(max-width:680px){.home-page .banner-carousel .home-banner-slide{aspect-ratio:16/9!important;}}
 /* Neat, responsive banner text overlay */
 .home-page .banner-carousel .home-banner-overlay{
   display:flex!important;
