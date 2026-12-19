@@ -739,10 +739,7 @@ function renderHistoryPage(
 
     if (exactOrder) {
 
-      window.location.href =
-        `order.html?id=${encodeURIComponent(
-          exactOrder.orderId
-        )}`;
+      renderHistoryList([exactOrder]);
 
       return;
 
@@ -804,9 +801,7 @@ function renderHistoryPage(
           saveOrders(localOrders);
           saveLastOrder(remoteOrder);
 
-          window.location.href =
-            "order.html?id=" +
-            encodeURIComponent(remoteOrder.orderId);
+          renderHistoryList([remoteOrder]);
 
           return;
 
