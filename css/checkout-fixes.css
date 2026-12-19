@@ -6788,7 +6788,7 @@ body.home-page .home-banner-section{
 }
 
 
-/* PAYMENT METHOD INTERACTION — one bright traveling highlight integrated into the border. */
+/* PAYMENT METHOD INTERACTION — slim cyan border with a clearly traveling light around its full perimeter. */
 @property --payment-border-angle{syntax:"<angle>";inherits:false;initial-value:0deg}
 .checkout-page .payment-list .payment-option{
   position:relative!important;isolation:isolate!important;box-sizing:border-box!important;
@@ -6797,22 +6797,48 @@ body.home-page .home-banner-section{
   -webkit-tap-highlight-color:transparent;
 }
 .checkout-page .payment-list .payment-option.selected{
-  z-index:3!important;border:3px solid transparent!important;
-  background:
-    linear-gradient(var(--payment-card-bg, #17263b),var(--payment-card-bg, #17263b)) padding-box,
-    conic-gradient(from var(--payment-border-angle),transparent 0deg 296deg,#35dff7 303deg,#f4ffff 310deg,#35dff7 317deg,transparent 324deg 360deg) border-box,
-    linear-gradient(135deg,#42dff8,#42dff8) border-box!important;
-  animation:leoPaymentBorderRotate 2.7s linear infinite;
-  transform:scale(1.02)!important;
-  box-shadow:0 0 9px rgba(66,223,248,.24),0 0 18px rgba(66,223,248,.13),0 10px 26px rgba(8,12,28,.22)!important;
+  z-index:3!important;
+  border:2px solid rgba(53,223,247,.58)!important;
+  transform:scale(1.015)!important;
+  box-shadow:0 0 8px rgba(66,223,248,.2),0 0 16px rgba(66,223,248,.12),0 10px 26px rgba(8,12,28,.22)!important;
+  animation:leoPaymentBorderGlow 2.2s ease-in-out infinite;
+}
+.checkout-page .payment-list .payment-option.selected::before{
+  content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  padding:2px;border-radius:inherit;
+  background:conic-gradient(
+    from var(--payment-border-angle),
+    transparent 0deg 268deg,
+    rgba(53,223,247,.12) 282deg,
+    rgba(53,223,247,.72) 304deg,
+    #ffffff 316deg,
+    #35dff7 329deg,
+    rgba(53,223,247,.48) 344deg,
+    transparent 360deg
+  );
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;
+  mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  mask-composite:exclude;
+  filter:drop-shadow(0 0 3px rgba(53,223,247,.95)) drop-shadow(0 0 7px rgba(53,223,247,.62));
+  animation:leoPaymentBorderRotate 2.2s linear infinite;
 }
 .checkout-page .payment-list .payment-option .payment-border-flow{display:none!important}
-.checkout-page .payment-list .payment-option:active{transform:scale(.975)!important;box-shadow:0 0 0 1px rgba(103,232,249,.24),0 0 16px rgba(103,232,249,.2)!important}
+.checkout-page .payment-list .payment-option:active{
+  transform:scale(.975)!important;
+  box-shadow:0 0 0 1px rgba(103,232,249,.24),0 0 16px rgba(103,232,249,.2)!important
+}
 .checkout-page .payment-list .payment-option.selected:active{transform:scale(.985)!important}
 .checkout-page .payment-list .payment-option > *{position:relative;z-index:1}
 @keyframes leoPaymentBorderRotate{to{--payment-border-angle:360deg}}
-@media(hover:hover) and (pointer:fine){.checkout-page .payment-list .payment-option:not(.selected):hover{box-shadow:0 0 0 1px rgba(167,139,250,.16),0 0 12px rgba(124,92,255,.12)!important}}
+@keyframes leoPaymentBorderGlow{
+  0%,100%{box-shadow:0 0 7px rgba(66,223,248,.18),0 0 14px rgba(66,223,248,.1),0 10px 26px rgba(8,12,28,.22)}
+  50%{box-shadow:0 0 11px rgba(66,223,248,.28),0 0 21px rgba(66,223,248,.16),0 10px 26px rgba(8,12,28,.22)}
+}
+@media(hover:hover) and (pointer:fine){
+  .checkout-page .payment-list .payment-option:not(.selected):hover{box-shadow:0 0 0 1px rgba(167,139,250,.16),0 0 12px rgba(124,92,255,.12)!important}
+}
 @media(prefers-reduced-motion:reduce){
-  .checkout-page .payment-list .payment-option,.checkout-page .payment-list .payment-option.selected{animation:none!important;transition:none!important}
+  .checkout-page .payment-list .payment-option,.checkout-page .payment-list .payment-option.selected,.checkout-page .payment-list .payment-option.selected::before{animation:none!important;transition:none!important}
   .checkout-page .payment-list .payment-option.selected{transform:none!important}
 }
