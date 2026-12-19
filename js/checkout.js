@@ -74,6 +74,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const gameSalesProof = $("gameSalesProof");
   const gameSalesCount = $("gameSalesCount");
   let gameSalesRequest = 0;
+  let gameSalesRefreshTimer = null;
   const gameImage = $("gameImage");
   const gameHeroBanner = $("gameHeroBanner");
   const gameIconFallback = $("gameIconFallback");
@@ -220,6 +221,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (gameSalesProof) gameSalesProof.hidden = true;
     if (gameSalesCount) { gameSalesCount.textContent = "0+"; gameSalesCount.classList.remove("is-pulsing"); }
     const salesRequestId = ++gameSalesRequest;
+    if (gameSalesRefreshTimer) clearInterval(gameSalesRefreshTimer);
     const salesKey = String(product.id || product.slug || "");
     fetch("https://spring-surf-a6a7.leovbriansyh791.workers.dev/api/game-sales", { cache: "no-store" })
       .then(response => { if (!response.ok) throw new Error("Sales stats unavailable"); return response.json(); })
@@ -241,6 +243,20 @@ document.addEventListener("DOMContentLoaded", async () => {
           }
         };
         requestAnimationFrame(animateSalesCount);
+        gameSalesRefreshTimer = setInterval(() => {
+          fetch("https://spring-surf-a6a7.leovbriansyh791.workers.dev/api/game-sales", { cache: "no-store" })
+            .then(response => { if (!response.ok) throw new Error("Sales stats unavailable"); return response.json(); })
+            .then(latest => {
+              if (salesRequestId !== gameSalesRequest || !gameSalesCount?.isConnected) return;
+              const latestCount = Math.max(0, Number(latest?.counts?.[salesKey]) || 0);
+              const currentCount = parseInt(gameSalesCount.textContent, 10) || 0;
+              if (latestCount !== currentCount) {
+                gameSalesCount.textContent = latestCount.toLocaleString("id-ID") + "+";
+                gameSalesCount.classList.add("is-pulsing");
+              }
+            })
+            .catch(error => console.warn("[LEOOSTORE] Pembaruan statistik penjualan gagal.", error));
+        }, 30000);
       })
       .catch(error => {
         if (salesRequestId === gameSalesRequest) {
