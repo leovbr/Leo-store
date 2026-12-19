@@ -732,8 +732,8 @@ document.addEventListener("DOMContentLoaded", async () => {
                 item.getAnimations().forEach((itemAnimation) => itemAnimation.cancel());
                 item.animate(
                   [
-                    { opacity: 0, transform: "translate3d(0,-9px,0)", filter: "blur(2px)" },
-                    { opacity: 1, transform: "translate3d(0,0,0)", filter: "blur(0)" }
+                    { opacity: 0, filter: "blur(2px)" },
+                    { opacity: 1, filter: "blur(0)" }
                   ],
                   {
                     duration: 360,
@@ -767,8 +767,8 @@ document.addEventListener("DOMContentLoaded", async () => {
                 const reverseIndex = paymentItems.length - 1 - index;
                 item.animate(
                   [
-                    { opacity: 1, transform: "translate3d(0,0,0)", filter: "blur(0)" },
-                    { opacity: 0, transform: "translate3d(0,-9px,0)", filter: "blur(2px)" }
+                    { opacity: 1, filter: "blur(0)" },
+                    { opacity: 0, filter: "blur(2px)" }
                   ],
                   {
                     duration: 260,
