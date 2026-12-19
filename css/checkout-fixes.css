@@ -6900,3 +6900,30 @@ body.home-page .home-banner-section{
 @media(max-width:600px){
   .checkout-page .promo-info-note{font-size:11px;gap:8px;margin-top:10px;}
 }
+
+
+/* ACCOUNT LOOKUP PREVIEW — completed input state; supplier verification will populate the values later. */
+.checkout-page .account-lookup-preview{
+  margin:14px 0 0!important;
+  padding:14px 15px!important;
+  border:1px solid rgba(74,222,128,.22)!important;
+  border-radius:15px!important;
+  background:linear-gradient(135deg,rgba(18,48,48,.48),rgba(13,27,43,.78))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035)!important;
+  animation:accountLookupReveal .28s ease both;
+}
+.checkout-page .account-lookup-preview[hidden]{display:none!important}
+.checkout-page .account-lookup-preview-head{display:flex!important;align-items:center!important;gap:11px!important;margin-bottom:12px!important}
+.checkout-page .account-lookup-check{display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 30px!important;width:30px!important;height:30px!important;border-radius:50%!important;color:#4ade80!important;background:rgba(34,197,94,.13)!important;border:1px solid rgba(74,222,128,.28)!important}
+.checkout-page .account-lookup-check svg{width:17px!important;height:17px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.4!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+.checkout-page .account-lookup-heading{display:flex!important;flex-direction:column!important;gap:2px!important;min-width:0!important}
+.checkout-page .account-lookup-heading strong{color:#e8fff0!important;font-size:13px!important;font-weight:800!important;line-height:1.3!important}
+.checkout-page .account-lookup-heading span{color:#8da99b!important;font-size:10px!important;font-weight:650!important;line-height:1.3!important}
+.checkout-page .account-lookup-details{display:grid!important;grid-template-columns:1fr 1fr!important;gap:9px!important}
+.checkout-page .account-lookup-detail{display:flex!important;flex-direction:column!important;gap:5px!important;min-width:0!important;padding:10px 11px!important;border:1px solid rgba(148,163,184,.12)!important;border-radius:11px!important;background:rgba(7,16,30,.42)!important}
+.checkout-page .account-lookup-detail span{color:#91a0b5!important;font-size:10px!important;font-weight:750!important;letter-spacing:.035em!important;text-transform:uppercase!important}
+.checkout-page .account-lookup-detail strong{color:#c4b5fd!important;font-size:11px!important;font-weight:700!important;line-height:1.45!important;overflow-wrap:anywhere!important}
+.checkout-page .account-lookup-note{margin:10px 1px 0!important;color:#8290a6!important;font-size:10px!important;line-height:1.5!important}
+@keyframes accountLookupReveal{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:420px){.checkout-page .account-lookup-preview{padding:12px!important}.checkout-page .account-lookup-details{gap:7px!important}.checkout-page .account-lookup-detail{padding:9px!important}.checkout-page .account-lookup-detail strong{font-size:10px!important}}
+@media(prefers-reduced-motion:reduce){.checkout-page .account-lookup-preview{animation:none!important}}
