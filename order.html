@@ -155,6 +155,70 @@ body.order-page #historyList>.order-empty-state p{max-width:300px!important;marg
 }
 </style>
 
+
+<style id="order-search-unified-field-and-paste-feedback">
+/* Keep the input and paste control visually inside one continuous field. */
+body.order-page .order-search-field{
+  display:flex!important;align-items:center!important;position:relative!important;
+  overflow:hidden!important;isolation:isolate!important;
+  background:#0f1a2c!important;border:1px solid rgba(148,163,184,.24)!important;
+}
+body.order-page .order-search-field::before,
+body.order-page .order-search-field::after{content:none!important;display:none!important}
+body.order-page .order-search-field input#orderSearch{
+  display:block!important;position:relative!important;z-index:1!important;
+  flex:1 1 0!important;width:1px!important;min-width:0!important;max-width:none!important;
+  height:100%!important;margin:0!important;padding:0!important;
+  border:0!important;border-radius:0!important;outline:0!important;
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+  box-shadow:none!important;color:#eef2ff!important;
+  -webkit-appearance:none!important;appearance:none!important;
+}
+body.order-page .order-search-field input#orderSearch:focus,
+body.order-page .order-search-field input#orderSearch:focus-visible{
+  border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;
+}
+body.order-page .order-search-field input#orderSearch:-webkit-autofill,
+body.order-page .order-search-field input#orderSearch:-webkit-autofill:hover,
+body.order-page .order-search-field input#orderSearch:-webkit-autofill:focus{
+  -webkit-text-fill-color:#eef2ff!important;
+  -webkit-box-shadow:0 0 0 1000px #0f1a2c inset!important;
+  transition:background-color 99999s ease-out 0s!important;
+}
+body.order-page .order-search-field .order-paste-button{
+  position:relative!important;z-index:2!important;overflow:hidden!important;
+  display:grid!important;place-items:center!important;
+  transition:background-color .25s ease,border-color .25s ease,color .25s ease,transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s ease!important;
+}
+body.order-page .order-search-field .order-paste-button svg{overflow:visible!important}
+body.order-page .order-search-field .order-paste-button .paste-icon{
+  opacity:1;transform:scale(1) rotate(0);
+  transform-origin:center;transition:opacity .22s ease,transform .28s cubic-bezier(.2,.8,.2,1);
+}
+body.order-page .order-search-field .order-paste-button .paste-check{
+  fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;
+  opacity:0;transform:scale(.55);transform-origin:center;
+  transition:opacity .2s ease,transform .32s cubic-bezier(.18,.85,.32,1.35);
+}
+body.order-page .order-search-field .order-paste-button.is-pasted{
+  color:#86efac!important;background:rgba(34,197,94,.13)!important;
+  border-color:rgba(74,222,128,.42)!important;
+  box-shadow:0 0 16px rgba(34,197,94,.12)!important;
+  transform:scale(.96)!important;
+}
+body.order-page .order-search-field .order-paste-button.is-pasted .paste-icon{
+  opacity:0;transform:scale(.55) rotate(-12deg);
+}
+body.order-page .order-search-field .order-paste-button.is-pasted .paste-check{
+  opacity:1;transform:scale(1);
+}
+@media(prefers-reduced-motion:reduce){
+ body.order-page .order-search-field .order-paste-button,
+ body.order-page .order-search-field .order-paste-button .paste-icon,
+ body.order-page .order-search-field .order-paste-button .paste-check{transition:none!important}
+}
+</style>
+
 </head>
 
 
@@ -233,7 +297,7 @@ body.order-page #historyList>.order-empty-state p{max-width:300px!important;marg
 </div></div><style>.universal-social-footer .footer-social-column .footer-social-row{display:flex;flex-direction:row;align-items:center;justify-content:center;flex-wrap:nowrap;gap:12px;width:100%}.universal-social-footer .footer-social-column .social-link{flex:0 0 40px;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center}.universal-social-footer .footer-social-column .social-link img{width:19px;height:19px;display:block}.universal-social-footer .footer-social-column .footer-social-copyright{display:block;width:100%;margin-top:14px;text-align:center;line-height:1.5}@media(max-width:360px){.universal-social-footer .footer-social-column .footer-social-row{gap:8px}.universal-social-footer .footer-social-column .social-link{flex-basis:36px;width:36px;height:36px}}</style></footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/order.js?v=20261220-order-search4"></script>
+  <script src="js/order.js?v=20261220-order-search5"></script>
 
   <script src="js/order-review.js?v=20261130-review-layout1"></script>
   
