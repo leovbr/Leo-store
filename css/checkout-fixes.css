@@ -6842,3 +6842,32 @@ body.home-page .home-banner-section{
   .checkout-page .payment-list .payment-option,.checkout-page .payment-list .payment-option.selected,.checkout-page .payment-list .payment-option.selected::before{animation:none!important;transition:none!important}
   .checkout-page .payment-list .payment-option.selected{transform:none!important}
 }
+
+
+/* CONTACT STATUS NOTE — subtle helper text beneath the WhatsApp field. */
+.checkout-page .contact-status-note{
+  display:flex;
+  align-items:flex-start;
+  gap:9px;
+  margin:11px 0 0;
+  color:#9eacc2;
+  font:500 12px/1.65 'Plus Jakarta Sans',system-ui,sans-serif;
+  letter-spacing:.005em;
+}
+.checkout-page .contact-status-note-icon{
+  display:inline-flex;
+  flex:0 0 17px;
+  width:17px;
+  height:17px;
+  align-items:center;
+  justify-content:center;
+  margin-top:1px;
+  border:1px solid rgba(167,139,250,.58);
+  border-radius:50%;
+  color:#bda5ff;
+  background:rgba(124,92,255,.12);
+  font:700 10px/1 'Plus Jakarta Sans',sans-serif;
+}
+@media(max-width:600px){
+  .checkout-page .contact-status-note{font-size:11px;gap:8px;margin-top:10px;}
+}
