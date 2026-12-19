@@ -219,6 +219,28 @@ body.order-page .order-search-field .order-paste-button.is-pasted .paste-check{
 }
 </style>
 
+
+<style id="order-search-paste-position-fix">
+/* Anchor the paste button to the field itself; keep it vertically centered. */
+body.order-page .order-search-field{position:relative!important;display:flex!important;align-items:center!important;overflow:hidden!important}
+body.order-page .order-search-field input#orderSearch{
+  flex:1 1 auto!important;width:100%!important;min-width:0!important;
+  padding-right:54px!important;box-sizing:border-box!important;
+}
+body.order-page .order-search-field .order-paste-button{
+  position:absolute!important;top:50%!important;right:9px!important;left:auto!important;bottom:auto!important;
+  z-index:3!important;transform:translateY(-50%)!important;
+  margin:0!important;align-self:auto!important;float:none!important;
+  display:grid!important;place-items:center!important;
+}
+body.order-page .order-search-field .order-paste-button.is-pasted{
+  top:50%!important;right:9px!important;transform:translateY(-50%) scale(.96)!important;
+}
+body.order-page .order-search-field .order-paste-button:active{
+  top:50%!important;right:9px!important;transform:translateY(-50%) scale(.94)!important;
+}
+</style>
+
 </head>
 
 
@@ -297,7 +319,7 @@ body.order-page .order-search-field .order-paste-button.is-pasted .paste-check{
 </div></div><style>.universal-social-footer .footer-social-column .footer-social-row{display:flex;flex-direction:row;align-items:center;justify-content:center;flex-wrap:nowrap;gap:12px;width:100%}.universal-social-footer .footer-social-column .social-link{flex:0 0 40px;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center}.universal-social-footer .footer-social-column .social-link img{width:19px;height:19px;display:block}.universal-social-footer .footer-social-column .footer-social-copyright{display:block;width:100%;margin-top:14px;text-align:center;line-height:1.5}@media(max-width:360px){.universal-social-footer .footer-social-column .footer-social-row{gap:8px}.universal-social-footer .footer-social-column .social-link{flex-basis:36px;width:36px;height:36px}}</style></footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/order.js?v=20261220-order-search5"></script>
+  <script src="js/order.js?v=20261220-order-search6"></script>
 
   <script src="js/order-review.js?v=20261130-review-layout1"></script>
   
