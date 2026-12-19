@@ -563,7 +563,7 @@ function renderHistoryPage(
           <div class="order-search-field">
             <svg class="order-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
             <input type="text" id="orderSearch" placeholder="Masukkan nomor order · Contoh: LEO-XXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Cari berdasarkan nomor order">
-            <button type="button" id="orderPasteButton" class="order-paste-button" aria-label="Tempel nomor order"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="12" height="16" rx="2"></rect><path d="M10 4.5V3h8v1.5M5 8v12a2 2 0 0 0 2 2h9"></path></svg></button>
+            <button type="button" id="orderPasteButton" class="order-paste-button" aria-label="Tempel nomor order"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="paste-icon"><rect x="8" y="4" width="12" height="16" rx="2"></rect><path d="M10 4.5V3h8v1.5M5 8v12a2 2 0 0 0 2 2h9"></path></g><path class="paste-check" d="m5 12.5 4.2 4.2L19 7"></path></svg></button>
           </div>
         </form>
 
@@ -691,8 +691,15 @@ function renderHistoryPage(
         searchInput.value =
           text.trim();
 
-
         searchInput.focus();
+
+        pasteButton.classList.remove("is-pasted");
+        void pasteButton.offsetWidth;
+        pasteButton.classList.add("is-pasted");
+        window.clearTimeout(pasteButton._pasteFeedbackTimer);
+        pasteButton._pasteFeedbackTimer = window.setTimeout(() => {
+          pasteButton.classList.remove("is-pasted");
+        }, 1400);
 
       }
 
