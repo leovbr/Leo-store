@@ -6757,3 +6757,17 @@ body.home-page #homeTrendingSection .home-game-card.is-launching .trending-borde
     font-size: 13px !important;
   }
 }
+
+
+/* TRENDING — use the same per-game banner image configured for checkout.
+   Keep the existing card layout, icon, typography, SVG contour and border effects unchanged. */
+body.home-page #homeTrendingSection .trending-card-banner{
+  opacity:1!important;
+  pointer-events:none!important;
+}
+body.home-page #homeTrendingSection .trending-card-surface{
+  fill:rgba(7,13,27,.46)!important;
+}
+body.home-page #homeTrendingSection .home-game-card:hover .trending-card-surface{
+  fill:rgba(7,13,27,.38)!important;
+}
