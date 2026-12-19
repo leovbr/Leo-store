@@ -571,6 +571,14 @@ function renderHistoryPage(
 
         </div>
 
+        <div class="order-search-box" role="search">
+          <div class="order-search-field">
+            <svg class="order-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+            <input type="text" id="orderSearch" placeholder="Contoh: LEO-XXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Masukkan nomor order">
+            <button type="button" id="orderPasteButton" class="order-paste-button" aria-label="Tempel nomor order" title="Tempel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="12" height="16" rx="2"></rect><path d="M10 4.5V3h8v1.5M5 8v12a2 2 0 0 0 2 2h9"></path></svg></button>
+          </div>
+          <button type="button" id="orderSearchButton" class="order-search-button">Cari Pesanan</button>
+        </div>
 
         <div class="order-transactions-divider"></div>
 
@@ -821,41 +829,7 @@ function renderHistoryPage(
               order.orderId || ""
             ).toLowerCase();
 
-          const playerId =
-            String(
-              order.playerId || ""
-            ).toLowerCase();
-
-          const phone =
-            String(
-              order.phone ||
-              order.phoneNumber ||
-              order.whatsapp ||
-              order.customerPhone ||
-              ""
-            ).toLowerCase();
-
-          const game =
-            String(
-              order.gameName ||
-              order.game ||
-              ""
-            ).toLowerCase();
-
-          return (
-            orderId.includes(
-              keyword
-            ) ||
-            playerId.includes(
-              keyword
-            ) ||
-            phone.includes(
-              keyword
-            ) ||
-            game.includes(
-              keyword
-            )
-          );
+          return orderId.includes(keyword);
 
         }
       );
