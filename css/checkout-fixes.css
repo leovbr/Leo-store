@@ -6788,18 +6788,20 @@ body.home-page .home-banner-section{
 }
 
 
-/* PAYMENT METHOD INTERACTION — SVG stroke travels around the actual card edge. */
+/* PAYMENT METHOD INTERACTION — one moving highlight integrated into a thicker cyan border. */
 .checkout-page .payment-list .payment-option{
   position:relative!important;
   isolation:isolate!important;
+  box-sizing:border-box!important;
   transform-origin:center!important;
-  transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .24s ease,border-color .24s ease,background-color .24s ease!important;
+  transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .24s ease,background-color .24s ease!important;
   -webkit-tap-highlight-color:transparent;
 }
 .checkout-page .payment-list .payment-option.selected{
   z-index:3!important;
+  border:2px solid #67e8f9!important;
   transform:scale(1.02)!important;
-  box-shadow:0 0 0 1px rgba(167,139,250,.24),0 0 13px rgba(124,92,255,.16),0 10px 26px rgba(8,12,28,.22)!important;
+  box-shadow:0 0 10px rgba(103,232,249,.16),0 0 17px rgba(139,92,246,.14),0 10px 26px rgba(8,12,28,.22)!important;
 }
 .checkout-page .payment-list .payment-option .payment-border-flow{
   position:absolute!important;inset:0!important;z-index:5!important;
@@ -6809,11 +6811,11 @@ body.home-page .home-banner-section{
 .checkout-page .payment-list .payment-option.selected .payment-border-flow{opacity:1}
 .checkout-page .payment-list .payment-option.selected .payment-border-flow-path{
   animation:leoPaymentSvgDashFlow 3.4s linear infinite;
-  filter:drop-shadow(0 0 1.5px rgba(103,232,249,.95)) drop-shadow(0 0 4px rgba(139,92,246,.72));
+  filter:drop-shadow(0 0 2px rgba(103,232,249,.95)) drop-shadow(0 0 4px rgba(103,232,249,.55));
 }
 .checkout-page .payment-list .payment-option:active{
   transform:scale(.975)!important;
-  box-shadow:0 0 0 1px rgba(167,139,250,.4),0 0 18px rgba(124,92,255,.3)!important;
+  box-shadow:0 0 0 1px rgba(103,232,249,.24),0 0 16px rgba(103,232,249,.2)!important;
 }
 .checkout-page .payment-list .payment-option:active .payment-border-flow{opacity:1}
 .checkout-page .payment-list .payment-option:active .payment-border-flow-path{animation-duration:2.4s}
