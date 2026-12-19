@@ -6807,16 +6807,22 @@ body.home-page .home-banner-section{
   overflow:visible!important;pointer-events:none!important;opacity:0;transition:opacity .2s ease;
 }
 .checkout-page .payment-list .payment-option.selected .payment-border-flow{opacity:1}
-.checkout-page .payment-list .payment-option.selected .payment-border-flow-path{
+.checkout-page .payment-list .payment-option.selected .payment-border-flow-path,
+.checkout-page .payment-list .payment-option.selected .payment-border-flow-core{
   animation:leoPaymentSvgDashFlow 2.8s linear infinite;
-  filter:drop-shadow(0 0 2px rgba(103,232,249,.9)) drop-shadow(0 0 5px rgba(139,92,246,.75));
+}
+.checkout-page .payment-list .payment-option.selected .payment-border-flow-path{
+  filter:drop-shadow(0 0 2px rgba(103,232,249,.95)) drop-shadow(0 0 5px rgba(139,92,246,.8));
+}
+.checkout-page .payment-list .payment-option.selected .payment-border-flow-core{
+  filter:drop-shadow(0 0 2px rgba(255,255,255,.95));
 }
 .checkout-page .payment-list .payment-option:active{
   transform:scale(.975)!important;
   box-shadow:0 0 0 1px rgba(167,139,250,.4),0 0 18px rgba(124,92,255,.3)!important;
 }
 .checkout-page .payment-list .payment-option:active .payment-border-flow{opacity:1}
-.checkout-page .payment-list .payment-option:active .payment-border-flow-path{animation-duration:1.15s}
+.checkout-page .payment-list .payment-option:active .payment-border-flow-path,.checkout-page .payment-list .payment-option:active .payment-border-flow-core{animation-duration:1.15s}
 .checkout-page .payment-list .payment-option.selected:active{transform:scale(.985)!important}
 .checkout-page .payment-list .payment-option > *:not(.payment-border-flow){position:relative;z-index:3}
 @keyframes leoPaymentSvgDashFlow{to{stroke-dashoffset:-400}}
@@ -6824,6 +6830,6 @@ body.home-page .home-banner-section{
   .checkout-page .payment-list .payment-option:not(.selected):hover{box-shadow:0 0 0 1px rgba(167,139,250,.16),0 0 12px rgba(124,92,255,.12)!important}
 }
 @media(prefers-reduced-motion:reduce){
-  .checkout-page .payment-list .payment-option,.checkout-page .payment-list .payment-option .payment-border-flow-path{animation:none!important;transition:none!important}
+  .checkout-page .payment-list .payment-option,.checkout-page .payment-list .payment-option .payment-border-flow-path,.checkout-page .payment-list .payment-option .payment-border-flow-core{animation:none!important;transition:none!important}
   .checkout-page .payment-list .payment-option.selected{transform:none!important}
 }
