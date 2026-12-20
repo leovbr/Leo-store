@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="css/style.css?v=20261208-no-blue-tap-highlight1">
 <link rel="stylesheet" href="css/style-pages.css?v=20260918-5">
 <link rel="stylesheet" href="css/checkout-premium.css?v=20261120-currency-icons2">
-<link rel="stylesheet" href="css/checkout-fixes.css?v=20261220-account-preview1">
+<link rel="stylesheet" href="css/checkout-fixes.css?v=20261220-account-pill2">
 <link rel="stylesheet" href="css/game-hero-melted-border.css?v=20261205-melted-edge1">
 
 <style id="leoostore-text-brand-override">
@@ -344,15 +344,10 @@ body.checkout-description-mode .checkout-scroll-spacer{display:none!important}
 <section class="checkout-card"><div class="checkout-card-header"><span class="checkout-step">1</span><div><h2>Pilih Game</h2><p>Pilih game yang ingin kamu top up.</p></div></div><div class="form-group"><label for="game">Game</label><select id="game" name="game"><option value="">Pilih Game</option></select></div></section>
 <section class="checkout-card" id="accountCard"><div class="checkout-card-header"><span class="checkout-step">2</span><div class="account-heading-copy"><h2 id="accountTitle">Data Akun</h2><p id="accountDescription">Masukkan data akun untuk proses top up.</p></div><button type="button" id="robloxInfoButton" class="roblox-info-button" aria-label="Informasi Roblox Via Username" hidden>i</button></div><div class="form-grid account-fields" id="standardAccountFields"><div class="form-group"><label for="playerId">Player ID</label><input type="text" id="playerId" name="playerId" placeholder="Masukkan Player ID" autocomplete="off"></div><div class="form-group" id="serverField"><label for="server" id="serverLabel">Server</label><input type="text" id="server" name="server" placeholder="Masukkan Server" autocomplete="off"><select id="serverSelect" name="serverSelect" hidden><option value="">Pilih Server</option></select></div></div>
 <div class="account-lookup-preview" id="accountLookupPreview" hidden aria-live="polite">
-  <div class="account-lookup-preview-head">
-    <span class="account-lookup-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 7"/></svg></span>
-    <div class="account-lookup-heading"><strong>Data akun terisi</strong><span>Belum diverifikasi supplier</span></div>
-  </div>
-  <div class="account-lookup-details">
-    <div class="account-lookup-detail"><span>Nama Akun</span><strong id="accountLookupName">Menunggu verifikasi supplier</strong></div>
-    <div class="account-lookup-detail"><span>Region</span><strong id="accountLookupRegion">Menunggu verifikasi supplier</strong></div>
-  </div>
-  <p class="account-lookup-note">Informasi akun akan ditampilkan setelah koneksi supplier tersedia.</p>
+  <span class="account-lookup-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 7"/></svg></span>
+  <span class="account-lookup-value"><small>Nama</small><strong id="accountLookupName">LeoShadow</strong></span>
+  <span class="account-lookup-separator" aria-hidden="true">|</span>
+  <span class="account-lookup-value"><small>Region</small><strong id="accountLookupRegion">Indonesia</strong></span>
 </div><div id="robloxLoginFields" class="roblox-login-fields" hidden><div class="roblox-login-field form-group"><label for="robloxUsername">Username</label><input type="text" id="robloxUsername" autocomplete="username" placeholder="Masukkan Username Roblox"></div><div class="roblox-login-field form-group"><label for="robloxPassword">Password</label><input type="password" id="robloxPassword" autocomplete="current-password" placeholder="Masukkan Password"></div></div><div id="robloxInfoPanel" class="roblox-info-panel" hidden><strong>Panduan</strong><b>HARAP DI BACA SEBELUM ORDER!</b><p>Produk ini diproses VIA LOGIN, Kamu akan dihubungi oleh ADMIN Via Whatsapp setelah melakukan Pembayaran</p><button type="button" id="robloxInfoOk">Ok</button></div></section>
 <section class="checkout-card" id="denominationCard"><div class="checkout-card-header"><span class="checkout-step">3</span><div><h2>Pilih Nominal</h2><p>Pilih nominal top up yang tersedia.</p></div></div><input type="hidden" id="nominal" name="nominal"><div id="denominationList" class="denomination-list"><div class="checkout-loading">Pilih game terlebih dahulu.</div></div></section>
 <section class="checkout-card" id="quantityCard"><div class="checkout-card-header"><span class="checkout-step">4</span><div><h2>Jumlah</h2><p>Tentukan jumlah pembelian.</p></div></div><div class="quantity-control"><button type="button" id="quantityMinus" aria-label="Kurangi jumlah">−</button><input type="number" id="quantity" name="quantity" value="1" min="1" max="99" inputmode="numeric"><button type="button" id="quantityPlus" aria-label="Tambah jumlah">+</button></div></section>
