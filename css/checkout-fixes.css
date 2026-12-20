@@ -6940,3 +6940,80 @@ body.home-page .home-banner-section{
 .checkout-page .checkout-confirm-account .checkout-confirm-row strong{max-width:70%}
 .checkout-page .checkout-confirm-account-note{margin:5px 0 0;padding-top:7px;border-top:1px solid rgba(148,163,184,.12);color:#93a3bb;font-size:10px;line-height:1.5}
 .checkout-page .checkout-confirm-account-note[hidden]{display:none!important}
+
+
+/* HOMEPAGE TRENDING — enforce the intended two-card mobile grid.
+   The legacy style.css <=680px rule changes .home-game-grid to one column;
+   this scoped override restores two columns and scales each horizontal card. */
+@media (max-width: 680px) {
+  body.home-page #homeTrendingSection .home-game-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    align-items: stretch !important;
+  }
+  body.home-page #homeTrendingSection .home-game-card {
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 96px !important;
+    height: 108px !important;
+    padding: 7px !important;
+    gap: 7px !important;
+  }
+  body.home-page #homeTrendingSection .home-game-image {
+    flex: 0 0 66px !important;
+    width: 66px !important;
+    height: 66px !important;
+    min-width: 0 !important;
+    border-radius: 10px !important;
+  }
+  body.home-page #homeTrendingSection .home-game-info {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    justify-content: center !important;
+  }
+  body.home-page #homeTrendingSection .home-game-info strong {
+    display: -webkit-box !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    font-size: 11px !important;
+    line-height: 1.2 !important;
+    white-space: normal !important;
+    overflow: hidden !important;
+    overflow-wrap: anywhere !important;
+    -webkit-box-orient: vertical !important;
+    -webkit-line-clamp: 2 !important;
+  }
+  body.home-page #homeTrendingSection .home-game-info span {
+    margin-top: 4px !important;
+    font-size: 9px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+}
+@media (max-width: 360px) {
+  body.home-page #homeTrendingSection .home-game-card {
+    height: 96px !important;
+    padding: 6px !important;
+    gap: 5px !important;
+  }
+  body.home-page #homeTrendingSection .home-game-image {
+    flex-basis: 56px !important;
+    width: 56px !important;
+    height: 56px !important;
+  }
+  body.home-page #homeTrendingSection .home-game-info strong {
+    font-size: 10px !important;
+  }
+}
