@@ -6932,3 +6932,11 @@ body.home-page .home-banner-section{
  .checkout-page .account-lookup-value strong{font-size:10px!important}
 }
 @media(prefers-reduced-motion:reduce){.checkout-page .account-lookup-preview{animation:none!important}}
+
+
+/* ORDER CONFIRMATION — expanded account identity details */
+.checkout-page .checkout-confirm-account{margin:2px 0 8px;padding:9px 11px;border:1px solid rgba(148,163,184,.13);border-radius:12px;background:rgba(15,25,43,.42)}
+.checkout-page .checkout-confirm-account .checkout-confirm-row{padding:6px 0}
+.checkout-page .checkout-confirm-account .checkout-confirm-row strong{max-width:70%}
+.checkout-page .checkout-confirm-account-note{margin:5px 0 0;padding-top:7px;border-top:1px solid rgba(148,163,184,.12);color:#93a3bb;font-size:10px;line-height:1.5}
+.checkout-page .checkout-confirm-account-note[hidden]{display:none!important}
