@@ -375,10 +375,17 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     accountLookupPreview.hidden = !complete;
     if (complete) {
-      // Deliberately do not infer a username or region from a raw ID/server value.
-      // Supplier lookup will populate these fields once the integration is connected.
-      if (accountLookupName) accountLookupName.textContent = "Menunggu verifikasi supplier";
-      if (accountLookupRegion) accountLookupRegion.textContent = "Menunggu verifikasi supplier";
+      // Temporary demo-only values for layout preview; replace with supplier lookup later.
+      const demoNames = ["LeoShadow", "NightVex", "AstraLeo", "MoonRider", "NovaX"];
+      const demoRegions = ["Indonesia", "Asia", "Southeast Asia", "Global"];
+      if (accountLookupName && !accountLookupName.dataset.demoValue) {
+        accountLookupName.textContent = demoNames[Math.floor(Math.random() * demoNames.length)];
+        accountLookupName.dataset.demoValue = "true";
+      }
+      if (accountLookupRegion && !accountLookupRegion.dataset.demoValue) {
+        accountLookupRegion.textContent = demoRegions[Math.floor(Math.random() * demoRegions.length)];
+        accountLookupRegion.dataset.demoValue = "true";
+      }
     }
   }
 
