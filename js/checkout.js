@@ -19,6 +19,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   const confirmWhatsapp = $("confirmWhatsapp");
   const confirmGame = $("confirmGame");
   const confirmAccount = $("confirmAccount");
+  const confirmPlayerId = $("confirmPlayerId");
+  const confirmServer = $("confirmServer");
+  const confirmAccountName = $("confirmAccountName");
+  const confirmAccountRegion = $("confirmAccountRegion");
+  const confirmAccountNote = $("confirmAccountNote");
   const confirmProduct = $("confirmProduct");
   const confirmQuantity = $("confirmQuantity");
   const confirmPayment = $("confirmPayment");
@@ -1133,9 +1138,18 @@ document.addEventListener("DOMContentLoaded", async () => {
     setConfirmText(confirmEmail, email);
     setConfirmText(confirmWhatsapp, fullWhatsapp);
     setConfirmText(confirmGame, selectedProduct.name);
-    setConfirmText(confirmAccount, accountDetails);
-    const hasIdAndServer = !isRoblox && Boolean(playerIdInput?.value.trim() && selectedServerValue);
-    confirmAccount?.classList.toggle("is-id-server", hasIdAndServer);
+    setConfirmText(confirmPlayerId, isRoblox ? (robloxUsername?.value.trim() || "—") : (playerIdInput?.value.trim() || "—"));
+    setConfirmText(confirmServer, isRoblox ? "—" : (selectedServerValue || "—"));
+    const previewName = String(accountLookupName?.textContent || "").trim();
+    const previewRegion = String(accountLookupRegion?.textContent || "").trim();
+    const hasAccountPreview = Boolean(previewName && previewRegion && !accountLookupPreview?.hidden);
+    setConfirmText(confirmAccountName, hasAccountPreview ? previewName : "Belum diverifikasi");
+    setConfirmText(confirmAccountRegion, hasAccountPreview ? previewRegion : "Belum diverifikasi");
+    if (confirmAccountNote) {
+      confirmAccountNote.hidden = !hasAccountPreview;
+      confirmAccountNote.textContent = "Preview sementara — nama dan region belum diverifikasi supplier.";
+    }
+    confirmAccount?.classList.toggle("is-id-server", !isRoblox);
     setConfirmText(confirmProduct, selectedDenomination.amount);
     setConfirmText(confirmQuantity, getQuantity());
     setConfirmText(confirmPayment, selectedPayment.name);
