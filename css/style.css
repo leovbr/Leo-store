@@ -1787,9 +1787,10 @@ header {
 }
 
 .side-menu-login {
+  /* Keep the account action below Notifications with one separator only. */
   margin-top: 25px;
 
-  border-top: 1px solid var(--border);
+  border-top: 0;
   border-bottom: 0;
 }
 
