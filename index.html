@@ -207,8 +207,7 @@
 /* Homepage marketplace tabs */
 .marketplace-tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 0 14px;margin-bottom:14px;scrollbar-width:none}
 .marketplace-tabs::-webkit-scrollbar{display:none}
-.marketplace-tab{flex:1 0 auto;border:1px solid rgba(150,130,200,.25);border-radius:12px;padding:12px 16px;background:#0d192b;color:#cbd5e1;font:inherit;font-weight:700;cursor:pointer}
-.marketplace-tab.active{background:linear-gradient(135deg,#7c3aed,#4f46e5);border-color:#a78bfa;color:#fff;box-shadow:0 0 18px rgba(124,58,237,.22)}
+.marketplace-tab{flex:1 0 auto;border:1px solid rgba(150,130,200,.25);border-radius:12px;padding:12px 16px;background:#0d192b;color:#cbd5e1;font:inherit;font-weight:700;cursor:pointer}.marketplace-tab.active{background:linear-gradient(135deg,#7c3aed,#4f46e5);border-color:#a78bfa;color:#fff;box-shadow:0 0 18px rgba(124,58,237,.22)}
 .marketplace-panel{padding:16px;border:1px solid rgba(150,130,200,.18);border-radius:16px;background:rgba(13,25,43,.7)}
 .marketplace-panel-heading{margin-bottom:14px}.marketplace-panel-heading h2{margin:0 0 5px}.marketplace-panel-heading p{margin:0}#marketplaceGamesGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#marketplaceGamesGrid .home-game-card{min-width:0}#marketplaceGamesGrid .home-game-info strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .marketplace-panel h2{margin:0 0 10px;font-size:clamp(20px,5vw,28px)}
@@ -417,8 +416,7 @@ html body.home-page #menuOverlay{
   </nav>
 </aside>
 <main>
-<section class="home-banner-section"><div class="container">
-  <div class="banner-carousel">
+<section class="home-banner-section"><div class="container">  <div class="banner-carousel">
     <div class="banner-track">
       <!-- Banner beranda dimuat hanya dari Event & Promo yang diatur melalui Admin. -->
     </div>
@@ -627,8 +625,7 @@ document.addEventListener("DOMContentLoaded",async function(){
  };
  setStatus("Memuat pengaturan Admin dan katalog game dari Supabase…");
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- try{
-  // Recover if the primary Supabase CDN did not load on this device.
+ try{  // Recover if the primary Supabase CDN did not load on this device.
   if(!window.supabase){
    trendingGrid.innerHTML='<p class="home-data-status">Menghubungkan ke database…</p>';
    allGrid.innerHTML='<p class="home-data-status">Menghubungkan ke database…</p>';
@@ -776,13 +773,15 @@ document.addEventListener("DOMContentLoaded",async function(){
 <style id="home-cascade-reveal">
 /* Homepage-only sequential reveal. Existing component animations remain untouched. */
 @keyframes homeCascadeDrop{
-  from{opacity:0;transform:translate3d(0,-22px,0) scale(.99);clip-path:inset(0 0 100% 0)}
+  /* Keep the first rendered frame visible; animate only after the initial paint. */
+  from{opacity:.82;transform:translate3d(0,-10px,0) scale(.995);clip-path:inset(0 0 0 0)}
   to{opacity:1;transform:translate3d(0,0,0) scale(1);clip-path:inset(0 0 0 0)}
 }
 .home-cascade-in{
   animation:homeCascadeDrop .52s cubic-bezier(.2,.75,.25,1) both;
   animation-delay:var(--home-cascade-delay,0ms);
   transform-origin:top center;
+  will-change:transform,opacity;
 }
 @media(prefers-reduced-motion:reduce){
   .home-cascade-in{animation:none!important}
@@ -790,15 +789,37 @@ document.addEventListener("DOMContentLoaded",async function(){
 </style>
 <script id="home-cascade-reveal">
 document.addEventListener("DOMContentLoaded",function(){
+  const prefersReducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const pending=[];
+  let flushScheduled=false;
+
+  /* Wait until the browser has had two animation-frame opportunities to paint
+     the normal, fully visible homepage before starting any reveal animation. */
+  const scheduleFlush=()=>{
+    if(flushScheduled)return;
+    flushScheduled=true;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      flushScheduled=false;
+      const batch=pending.splice(0);
+      batch.forEach(({element,delay})=>{
+        if(!element||element.dataset.homeCascadeDone==="true")return;
+        element.dataset.homeCascadeDone="true";
+        if(prefersReducedMotion)return;
+        element.style.setProperty("--home-cascade-delay",delay+"ms");
+        element.classList.add("home-cascade-in");
+        element.addEventListener("animationend",()=>{
+          element.classList.remove("home-cascade-in");
+          element.style.removeProperty("--home-cascade-delay");
+          element.style.removeProperty("will-change");
+        },{once:true});
+      });
+    }));
+  };
+
   const reveal=(element,delay=0)=>{
     if(!element||element.dataset.homeCascadeDone==="true")return;
-    element.dataset.homeCascadeDone="true";
-    element.style.setProperty("--home-cascade-delay",delay+"ms");
-    element.classList.add("home-cascade-in");
-    element.addEventListener("animationend",()=>{
-      element.classList.remove("home-cascade-in");
-      element.style.removeProperty("--home-cascade-delay");
-    },{once:true});
+    pending.push({element,delay});
+    scheduleFlush();
   };
 
   reveal(document.querySelector(".home-banner-section"),0);
