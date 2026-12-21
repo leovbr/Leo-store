@@ -30,6 +30,7 @@
     ".game-hero", ".game-info-tabs", ".game-description-panel",
     ".game-review-heading", ".game-review-summary", ".game-review-list > *",
     ".checkout-card", ".order-container > *", ".order-section > *",
+    ".admin-content > *", ".admin-card", ".admin-panel", ".admin-section", ".admin-stat-card", ".admin-table-wrap",
     ".site-footer > *"
   ].join(",");
 
