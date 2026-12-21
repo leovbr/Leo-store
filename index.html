@@ -814,6 +814,7 @@ document.addEventListener("DOMContentLoaded",function(){
     apply();
     new MutationObserver(apply).observe(grid,{childList:true});
   };
+  revealCards(document.querySelector(".banner-track"),0,90);
   revealCards(document.getElementById("homeTrendingGames"),300,85);
   revealCards(document.getElementById("homeAllGames"),1030,75);
 
