@@ -772,4 +772,56 @@ document.addEventListener("DOMContentLoaded",async function(){
 }
 </style>
 <script src="js/homepage-popup.js?v=20261212-popup-checkbox2" defer></script>
+
+<style id="home-cascade-reveal">
+/* Homepage-only sequential reveal. Existing component animations remain untouched. */
+@keyframes homeCascadeDrop{
+  from{opacity:0;transform:translate3d(0,-22px,0) scale(.99);clip-path:inset(0 0 100% 0)}
+  to{opacity:1;transform:translate3d(0,0,0) scale(1);clip-path:inset(0 0 0 0)}
+}
+.home-cascade-in{
+  animation:homeCascadeDrop .52s cubic-bezier(.2,.75,.25,1) both;
+  animation-delay:var(--home-cascade-delay,0ms);
+  transform-origin:top center;
+}
+@media(prefers-reduced-motion:reduce){
+  .home-cascade-in{animation:none!important}
+}
+</style>
+<script id="home-cascade-reveal">
+document.addEventListener("DOMContentLoaded",function(){
+  const reveal=(element,delay=0)=>{
+    if(!element||element.dataset.homeCascadeDone==="true")return;
+    element.dataset.homeCascadeDone="true";
+    element.style.setProperty("--home-cascade-delay",delay+"ms");
+    element.classList.add("home-cascade-in");
+    element.addEventListener("animationend",()=>{
+      element.classList.remove("home-cascade-in");
+      element.style.removeProperty("--home-cascade-delay");
+    },{once:true});
+  };
+
+  reveal(document.querySelector(".home-banner-section"),0);
+  reveal(document.querySelector("#homeTrendingSection .section-heading"),150);
+  reveal(document.querySelector(".marketplace-tabs"),720);
+  reveal(document.querySelector("#homeAllGamesSection .section-heading"),880);
+
+  const revealCards=(grid,baseDelay,step)=>{
+    if(!grid)return;
+    const apply=()=>{
+      [...grid.children].forEach((item,index)=>reveal(item,baseDelay+Math.min(index,9)*step));
+    };
+    apply();
+    new MutationObserver(apply).observe(grid,{childList:true});
+  };
+  revealCards(document.getElementById("homeTrendingGames"),300,85);
+  revealCards(document.getElementById("homeAllGames"),1030,75);
+
+  const footer=document.querySelector(".site-footer");
+  if(footer){
+    reveal(footer.querySelector(".footer-closure"),1750);
+    reveal(footer.querySelector(".footer-links"),1880);
+  }
+});
+</script>
 </body></html>
