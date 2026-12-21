@@ -3473,9 +3473,14 @@ html body .side-menu .side-menu-header a.header-brand > span.header-brand-text{
 html body .side-menu .side-menu-header{
   box-sizing:border-box!important;
   display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
   align-items:center!important;
   justify-content:space-between!important;
   gap:16px!important;
+  flex:0 0 70px!important;
+  width:100%!important;
+  height:70px!important;
   min-height:70px!important;
   padding:0 25px!important;
 }
@@ -3488,8 +3493,9 @@ html body .side-menu .side-menu-header a.header-brand{
   flex:0 1 auto!important;
   width:max-content!important;
   min-width:0!important;
-  max-width:calc(100% - 60px)!important;
+  max-width:calc(100% - 56px)!important;
   height:auto!important;
+  align-self:center!important;
   margin:0!important;
   padding:0!important;
   overflow:visible!important;
@@ -3518,6 +3524,7 @@ html body .side-menu .side-menu-header .side-menu-close{
   flex:0 0 40px!important;
   width:40px!important;
   height:40px!important;
+  align-self:center!important;
   margin:0!important;
   padding:0!important;
   border-radius:14px!important;
