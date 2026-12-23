@@ -7072,3 +7072,20 @@ body.home-page #homeTrendingSection .trending-card-surface{
 body.home-page #homeTrendingSection .home-game-card:hover .trending-card-surface{
   fill:url(#trendingCardFill)!important;
 }
+
+
+/* Performance: pause decorative motion on cards that are outside the viewport. */
+body.home-page .leo-home-offscreen,
+body.home-page .leo-home-offscreen::before,
+body.home-page .leo-home-offscreen::after,
+body.home-page .leo-home-offscreen .home-game-info::before,
+body.home-page .leo-home-offscreen .home-game-info::after{
+  animation-play-state:paused!important;
+}
+@media(prefers-reduced-motion:reduce){
+  body.home-page .leo-home-offscreen,
+  body.home-page .leo-home-offscreen::before,
+  body.home-page .leo-home-offscreen::after,
+  body.home-page .leo-home-offscreen .home-game-info::before,
+  body.home-page .leo-home-offscreen .home-game-info::after{animation:none!important;}
+}
