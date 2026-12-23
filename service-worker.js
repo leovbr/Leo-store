@@ -1,9 +1,9 @@
 /* LEOOSTORE service worker — Web Push + persistent public asset cache */
-const CACHE_NAME = "leoostore-public-v1";
+const CACHE_NAME = "leoostore-public-v2";
 const STATIC_DESTINATIONS = new Set(["style", "script", "image", "font"]);
 
 self.addEventListener("install", event => {
-  self.skipWaiting();
+  event.waitUntil(self.skipWaiting());
 });
 
 self.addEventListener("activate", event => {
@@ -38,7 +38,7 @@ self.addEventListener("notificationclick", event => {
   })());
 });
 
-/* Cache only public same-origin GET resources. Never cache API/POST/payment data. */
+/* Cache public same-origin GET pages/assets only; never API or POST requests. */
 self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET") return;
@@ -46,7 +46,7 @@ self.addEventListener("fetch", event => {
   if (url.origin !== self.location.origin) return;
 
   const isPage = request.mode === "navigate" || /\.html?$/i.test(url.pathname);
-  const isStatic = STATIC_DESTINATIONS.has(request.destination) || /\\.(?:css|js|mjs|woff2?|ttf|otf|png|jpe?g|webp|svg|avif)$/i.test(url.pathname);
+  const isStatic = STATIC_DESTINATIONS.has(request.destination) || /\.(?:css|js|mjs|woff2?|ttf|otf|png|jpe?g|webp|svg|avif)$/i.test(url.pathname);
   if (!isPage && !isStatic) return;
 
   event.respondWith((async () => {
