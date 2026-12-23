@@ -1,83 +1,96 @@
-/* LEOOSTORE — idle-time background preparation for public pages/assets. */
+/* LEOOSTORE — low-priority preparation of public pages and assets. */
 (() => {
   "use strict";
   if (!("serviceWorker" in navigator) || location.protocol !== "https:" || window.__LEO_BACKGROUND_CACHE__) return;
   window.__LEO_BACKGROUND_CACHE__ = true;
 
   const root = new URL("./", location.href);
+  const priorityPages = ["index.html", "shop.html", "checkout.html", "order.html", "payment.html"];
   const isLocal = value => {
-    try { const url = new URL(value, location.href); return url.origin === location.origin && url.pathname.startsWith(root.pathname); }
-    catch (_) { return false; }
-  };
-  const isHtml = value => {
-    try { return /\.html?$/i.test(new URL(value, location.href).pathname); } catch (_) { return false; }
+    try {
+      const url = new URL(value, location.href);
+      return url.origin === location.origin && url.pathname.startsWith(root.pathname);
+    } catch (_) { return false; }
   };
   const idle = callback => {
-    if ("requestIdleCallback" in window) requestIdleCallback(callback, { timeout: 2500 });
-    else setTimeout(() => callback({ timeRemaining: () => 8 }), 900);
+    if ("requestIdleCallback" in window) requestIdleCallback(callback, { timeout: 4000 });
+    else setTimeout(() => callback({ timeRemaining: () => 8 }), 1200);
   };
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-  async function fetchPublicResource(url) {
+  let queue = [];
+  let running = false;
+  let lastInteraction = Date.now();
+  const noteInteraction = () => { lastInteraction = Date.now(); };
+  ["pointerdown", "touchstart", "keydown", "wheel", "scroll"].forEach(type =>
+    window.addEventListener(type, noteInteraction, { passive: true })
+  );
+
+  async function fetchOne(task) {
     try {
-      const response = await fetch(url, { credentials: "same-origin" });
-      return response.ok ? response : null;
-    } catch (_) { return null; }
+      const response = await fetch(task.url, { credentials: "same-origin" });
+      if (!response.ok) return;
+      if (task.type !== "page") return;
+      const html = await response.text();
+      const parsed = new DOMParser().parseFromString(html, "text/html");
+      const refs = [
+        ...[...parsed.querySelectorAll('link[rel~="stylesheet"][href]')].map(node => node.getAttribute("href")),
+        ...[...parsed.querySelectorAll("script[src]")].map(node => node.getAttribute("src"))
+      ];
+      refs.forEach(ref => {
+        if (!ref) return;
+        const absolute = new URL(ref, task.url).href;
+        if (isLocal(absolute) && !seenAssets.has(absolute)) {
+          seenAssets.add(absolute);
+          queue.push({ type: "asset", url: absolute });
+        }
+      });
+    } catch (_) {}
   }
 
-  async function run() {
+  const seenAssets = new Set();
+  function scheduleNext() {
+    if (running || !queue.length) return;
+    if (document.visibilityState !== "visible" || navigator.connection?.saveData ||
+        /(^|-)2g$/.test(navigator.connection?.effectiveType || "")) return;
+    if (Date.now() - lastInteraction < 1400) {
+      setTimeout(scheduleNext, 900);
+      return;
+    }
+    idle(async deadline => {
+      if (running || document.visibilityState !== "visible") return;
+      if (Date.now() - lastInteraction < 1200) { setTimeout(scheduleNext, 900); return; }
+      running = true;
+      const task = queue.shift();
+      if (task && isLocal(task.url)) await fetchOne(task);
+      running = false;
+      if (queue.length) setTimeout(scheduleNext, 500);
+    });
+  }
+
+  async function start() {
     try {
-      const registration = await navigator.serviceWorker.register(new URL("service-worker.js", root).href, { scope: root.pathname });
+      await wait(3500);
+      if (document.visibilityState !== "visible" || navigator.connection?.saveData ||
+          /(^|-)2g$/.test(navigator.connection?.effectiveType || "")) return;
+      await navigator.serviceWorker.register(new URL("service-worker.js", root).href, { scope: root.pathname });
       await navigator.serviceWorker.ready;
       try { if (navigator.storage?.persist) await navigator.storage.persist(); } catch (_) {}
 
-      // Only prepare the storefront's five high-traffic journey pages.
-      // Informational/admin pages are intentionally excluded.
-      const priorityPages = ["index.html", "shop.html", "checkout.html", "order.html", "payment.html"];
-      const pages = new Set(priorityPages.map(path => new URL(path, root).href));
-      pages.delete(location.href.split("#")[0]);
-
-      const queue = [...pages].map(url => ({ type: "page", url }));
-      const seenAssets = new Set();
-      let cursor = 0;
-
-      while (cursor < queue.length) {
-        if (navigator.connection?.saveData || /(^|-)2g$/.test(navigator.connection?.effectiveType || "")) break;
-        if (document.visibilityState === "hidden") break;
-        const task = queue[cursor++];
-        if (!isLocal(task.url)) continue;
-
-        if (task.type === "page") {
-          const response = await fetchPublicResource(task.url);
-          if (response) {
-            try {
-              const html = await response.text();
-              const parsed = new DOMParser().parseFromString(html, "text/html");
-              const refs = [
-                ...[...parsed.querySelectorAll('link[rel~="stylesheet"][href]')].map(node => node.getAttribute("href")),
-                ...[...parsed.querySelectorAll('script[src]')].map(node => node.getAttribute("src"))
-              ];
-              refs.forEach(ref => {
-                if (!ref) return;
-                const absolute = new URL(ref, task.url).href;
-                if (isLocal(absolute) && !seenAssets.has(absolute)) {
-                  seenAssets.add(absolute);
-                  queue.push({ type: "asset", url: absolute });
-                }
-              });
-            } catch (_) {}
-          }
-        } else {
-          await fetchPublicResource(task.url);
-        }
-        await wait(180);
-      }
+      const currentPath = new URL(location.href).pathname;
+      queue = priorityPages
+        .map(path => new URL(path, root).href)
+        .filter(url => new URL(url).pathname !== currentPath)
+        .map(url => ({ type: "page", url }));
+      scheduleNext();
     } catch (error) {
       console.warn("[LEOOSTORE] Background cache preparation skipped:", error);
     }
   }
 
-  const start = () => idle(() => { run(); });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") scheduleNext();
+  });
+  window.addEventListener("load", start, { once: true });
   if (document.readyState === "complete") start();
-  else window.addEventListener("load", start, { once: true });
 })();
