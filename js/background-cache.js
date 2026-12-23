@@ -59,6 +59,7 @@
     }
     idle(async deadline => {
       if (running || document.visibilityState !== "visible") return;
+      if (!deadline.didTimeout && deadline.timeRemaining() < 8) { setTimeout(scheduleNext, 700); return; }
       if (Date.now() - lastInteraction < 1200) { setTimeout(scheduleNext, 900); return; }
       running = true;
       const task = queue.shift();
@@ -71,8 +72,7 @@
   async function start() {
     try {
       await wait(3500);
-      if (document.visibilityState !== "visible" || navigator.connection?.saveData ||
-          /(^|-)2g$/.test(navigator.connection?.effectiveType || "")) return;
+      if (navigator.connection?.saveData || /(^|-)2g$/.test(navigator.connection?.effectiveType || "")) return;
       await navigator.serviceWorker.register(new URL("service-worker.js", root).href, { scope: root.pathname });
       await navigator.serviceWorker.ready;
       try { if (navigator.storage?.persist) await navigator.storage.persist(); } catch (_) {}
