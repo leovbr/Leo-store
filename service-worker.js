@@ -46,7 +46,7 @@ self.addEventListener("fetch", event => {
   if (url.origin !== self.location.origin) return;
 
   const isPage = request.mode === "navigate" || /\.html?$/i.test(url.pathname);
-  const isStatic = STATIC_DESTINATIONS.has(request.destination);
+  const isStatic = STATIC_DESTINATIONS.has(request.destination) || /\\.(?:css|js|mjs|woff2?|ttf|otf|png|jpe?g|webp|svg|avif)$/i.test(url.pathname);
   if (!isPage && !isStatic) return;
 
   event.respondWith((async () => {
@@ -64,12 +64,7 @@ self.addEventListener("fetch", event => {
     }
 
     const cached = await cache.match(request);
-    if (cached) {
-      event.waitUntil(fetch(request).then(response => {
-        if (response.ok && response.type === "basic") return cache.put(request, response);
-      }).catch(() => {}));
-      return cached;
-    }
+    if (cached) return cached;
     const fresh = await fetch(request);
     if (fresh.ok && fresh.type === "basic") await cache.put(request, fresh.clone());
     return fresh;
