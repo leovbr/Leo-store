@@ -31,16 +31,10 @@
       await navigator.serviceWorker.ready;
       try { if (navigator.storage?.persist) await navigator.storage.persist(); } catch (_) {}
 
-      const pages = new Set();
-      document.querySelectorAll('a[href]').forEach(link => {
-        const href = link.getAttribute("href");
-        if (href && isLocal(href) && isHtml(href)) {
-          const url = new URL(href, location.href);
-          url.hash = "";
-          pages.add(url.href);
-        }
-      });
-      ["index.html", "shop.html", "checkout.html"].forEach(path => pages.add(new URL(path, root).href));
+      // Only prepare the storefront's five high-traffic journey pages.
+      // Informational/admin pages are intentionally excluded.
+      const priorityPages = ["index.html", "shop.html", "checkout.html", "order.html", "payment.html"];
+      const pages = new Set(priorityPages.map(path => new URL(path, root).href));
       pages.delete(location.href.split("#")[0]);
 
       const queue = [...pages].map(url => ({ type: "page", url }));
