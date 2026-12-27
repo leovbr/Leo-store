@@ -747,7 +747,50 @@ async function handlePublicGameSales(env){
   return new Response(JSON.stringify({ok:true,counts}),{status:200,headers:{...corsHeaders(ALLOWED_ORIGIN),"cache-control":"public, max-age=60, s-maxage=60"}});
 }
 
-export default {async fetch(request,env){const origin=corsOrigin(request);if(request.method==="OPTIONS")return new Response(null,{status:204,headers:{"access-control-allow-origin":origin,"access-control-allow-methods":"GET,POST,OPTIONS","access-control-allow-headers":"Content-Type, Authorization","access-control-max-age":"86400","vary":"Origin"}});const url=new URL(request.url);try{if(url.pathname==="/api/push/public-key"&&request.method==="GET")return handlePushPublicKey(env);
+const ASSET_ALLOWED_FOLDERS=new Set(["library","product-icons","currency-icons","game-icons","game-banners","banners"]);
+const ASSET_ALLOWED_TYPES=new Map([["image/jpeg","jpg"],["image/png","png"],["image/webp","webp"],["image/gif","gif"]]);
+const ASSET_MAX_BYTES=50*1024*1024;
+async function handleAdminAssetUpload(request,env,url){
+ const user=await verifyPushUser(request);
+ if(!user)return json({ok:false,error:"Login tidak valid. Masuk kembali."},401);
+ if(user.id!==PUSH_ADMIN_UID)return json({ok:false,error:"Akses khusus admin."},403);
+ if(!env.ASSETS_BUCKET)return json({ok:false,code:"ASSET_STORAGE_NOT_CONFIGURED",error:"Bucket R2 belum dikonfigurasi."},503);
+ let base=String(env.R2_PUBLIC_BASE_URL||"").trim();
+ while(base.endsWith("/"))base=base.slice(0,-1);
+ let parsedBase;try{parsedBase=new URL(base);}catch{return json({ok:false,code:"ASSET_STORAGE_NOT_CONFIGURED",error:"R2_PUBLIC_BASE_URL belum dikonfigurasi."},503);}
+ if(parsedBase.protocol!=="https:")return json({ok:false,code:"ASSET_STORAGE_NOT_CONFIGURED",error:"R2_PUBLIC_BASE_URL harus menggunakan HTTPS."},503);
+ const folder=String(url.searchParams.get("folder")||"");
+ if(!ASSET_ALLOWED_FOLDERS.has(folder))return json({ok:false,error:"Folder aset tidak diizinkan."},400);
+ const type=String(request.headers.get("Content-Type")||"").split(";")[0].trim().toLowerCase();
+ const ext=ASSET_ALLOWED_TYPES.get(type);
+ if(!ext)return json({ok:false,error:"Format gambar harus JPG, PNG, WebP, atau GIF."},415);
+ const declared=Number(request.headers.get("Content-Length")||0);
+ if(declared>ASSET_MAX_BYTES)return json({ok:false,error:"Ukuran gambar maksimal 50 MB."},413);
+ const body=await request.arrayBuffer();
+ if(!body.byteLength||body.byteLength>ASSET_MAX_BYTES)return json({ok:false,error:"Ukuran gambar tidak valid atau melebihi 50 MB."},413);
+ const key="assets/"+folder+"/"+Date.now()+"-"+crypto.randomUUID()+"."+ext;
+ try{
+  await env.ASSETS_BUCKET.put(key,body,{httpMetadata:{contentType:type,cacheControl:"public, max-age=31536000, immutable"},customMetadata:{uploadedBy:user.id}});
+  return json({ok:true,key,url:base+"/"+key,bytes:body.byteLength});
+ }catch(error){
+  console.error("R2 asset upload failed",String(error?.message||error));
+  return json({ok:false,error:"Gagal menyimpan gambar ke R2."},502);
+ }
+}
+async function handleAdminAssetDelete(request,env){
+ const user=await verifyPushUser(request);
+ if(!user)return json({ok:false,error:"Login tidak valid. Masuk kembali."},401);
+ if(user.id!==PUSH_ADMIN_UID)return json({ok:false,error:"Akses khusus admin."},403);
+ if(!env.ASSETS_BUCKET)return json({ok:false,error:"Bucket R2 belum dikonfigurasi."},503);
+ let body;try{body=await request.json();}catch{return json({ok:false,error:"JSON tidak valid."},400);}
+ const key=String(body?.key||""),parts=key.split("/");
+ const name=parts[2]||"";
+ const safe=parts.length===3&&parts[0]==="assets"&&ASSET_ALLOWED_FOLDERS.has(parts[1])&&/^[A-Za-z0-9._-]+$/.test(name)&&[".jpg",".png",".webp",".gif"].some(ext=>name.toLowerCase().endsWith(ext))&&!key.includes("..");
+ if(!safe)return json({ok:false,error:"Key aset tidak valid."},400);
+ try{await env.ASSETS_BUCKET.delete(key);return json({ok:true,key});}
+ catch(error){console.error("R2 asset delete failed",String(error?.message||error));return json({ok:false,error:"Gagal menghapus gambar dari R2."},502);}
+}
+export default {async fetch(request,env){const origin=corsOrigin(request);if(request.method==="OPTIONS")return new Response(null,{status:204,headers:{"access-control-allow-origin":origin,"access-control-allow-methods":"GET,POST,OPTIONS","access-control-allow-headers":"Content-Type, Authorization","access-control-max-age":"86400","vary":"Origin"}});const url=new URL(request.url);try{if(url.pathname==="/api/admin/assets/upload"&&request.method==="POST")return handleAdminAssetUpload(request,env,url);if(url.pathname==="/api/admin/assets/delete"&&request.method==="POST")return handleAdminAssetDelete(request,env);if(url.pathname==="/api/push/public-key"&&request.method==="GET")return handlePushPublicKey(env);
 if(url.pathname==="/api/push/subscribe"&&request.method==="POST")return handlePushSubscribe(request,env);
 if(url.pathname==="/api/push/test"&&request.method==="POST")return handlePushTest(request,env);
 if(url.pathname==="/api/admin/push/broadcast"&&request.method==="POST")return handleAdminPushBroadcast(request,env);
