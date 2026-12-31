@@ -12,6 +12,22 @@ window.addEventListener("unhandledrejection",event=>{
 const API="https://spring-surf-a6a7.leovbriansyh791.workers.dev";
 const URL="https://tvdbrqskvuukxvqaqjom.supabase.co", KEY="sb_publishable_2f-IadmcnaYzoCb_8Iko0w_pFp9u8eF", ADMIN_UID="3939553f-ef8d-4295-8f2f-39c86ce9ed20";
 const db=window.LEOAdminAuth.db, $=id=>document.getElementById(id); let games=[],products=[],promos=[],images=[],homepageSettings=null,editingPromoId=null,imageScales=[];
+const catalogTabs=["products","games","add-game","homepage","popup","promos","images","image-studio","discounts","product-info","reviews"];
+const catalogMenu=$("adminMenu");
+if(catalogMenu)catalogMenu.addEventListener("click",event=>{
+ const button=event.target.closest("button[data-tab]");
+ if(!button||!catalogMenu.contains(button))return;
+ const tab=button.dataset.tab;
+ if(!catalogTabs.includes(tab))return;
+ const panel=$("tab-"+tab);
+ if(!panel){say("Panel "+tab+" tidak ditemukan. Navigasi dibatalkan.");return;}
+ document.querySelectorAll("#adminMenu [data-tab]").forEach(item=>item.classList.toggle("active",item===button));
+ catalogTabs.forEach(name=>{const section=$("tab-"+name);if(section)section.classList.toggle("hidden",name!==tab);});
+ if(tab==="reviews")loadAdminReviews();
+ if(tab==="discounts")renderDiscounts();
+ if(tab==="product-info")renderProductInfo();
+});
+
 const say=m=>$("status").textContent=m; const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const price=n=>"Rp"+Number(n||0).toLocaleString("id-ID");
 function auth(user){const ok=!!user&&user.id===ADMIN_UID;const loginPanel=$("loginPanel"),app=$("app"),signout=$("signout"),authStatus=$("authStatus");if(loginPanel)loginPanel.classList.toggle("hidden",ok);if(app)app.classList.toggle("hidden",!ok);if(signout)signout.classList.toggle("hidden",!ok);if(user&&!ok){if(authStatus)authStatus.textContent="Akun ini bukan UID admin yang diizinkan.";db.auth.signOut();return;}if(ok)loadAll();}
@@ -602,6 +618,6 @@ $("discountsTable").addEventListener("click",async event=>{
  if(error){say("Gagal menyimpan diskon "+id+": "+error.message);return;}
  say("Diskon "+p.amount+" berhasil disimpan.");await loadAll();
 });
-document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));["products","games","add-game","homepage","popup","promos","images","image-studio","discounts","product-info","reviews"].forEach(t=>$("tab-"+t).classList.toggle("hidden",t!==b.dataset.tab));b.scrollIntoView({behavior:"smooth",block:"nearest",inline:"center"});if(b.dataset.tab==="reviews")loadAdminReviews();if(b.dataset.tab==="discounts")renderDiscounts();if(b.dataset.tab==="product-info")renderProductInfo();});
+
 // Restore the shared admin session before loading catalog data.
 })();
