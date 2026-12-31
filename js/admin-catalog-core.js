@@ -33,7 +33,61 @@ const price=n=>"Rp"+Number(n||0).toLocaleString("id-ID");
 function auth(user){const ok=!!user&&user.id===ADMIN_UID;const loginPanel=$("loginPanel"),app=$("app"),signout=$("signout"),authStatus=$("authStatus");if(loginPanel)loginPanel.classList.toggle("hidden",ok);if(app)app.classList.toggle("hidden",!ok);if(signout)signout.classList.toggle("hidden",!ok);if(user&&!ok){if(authStatus)authStatus.textContent="Akun ini bukan UID admin yang diizinkan.";db.auth.signOut();return;}if(ok)loadAll();}
 // Handle a successful login that happens after the initial session check has completed.
 window.addEventListener("leo-admin-ready",event=>{const session=event.detail?.session;if(session)auth(session.user);});
-async function loadAll(){say("Memuat katalog…");const results=await Promise.all([db.from("store_games").select("*").order("sort_order"),db.from("store_products").select("*").order("sort_order"),db.from("store_promos").select("*").order("sort_order"),db.from("store_images").select("*").order("id"),db.from("store_image_scales").select("*")]);for(let i=0;i<results.length;i++)if(results[i].error){say("Gagal memuat data: "+results[i].error.message);return;}[games,products,promos,images]=results.slice(0,4).map(r=>r.data||[]);imageScales=results[4].data||[];const hs=await db.from("store_homepage_settings").select("*").eq("id",1).maybeSingle();homepageSettings=hs.error?null:hs.data;window.homepageSettingsReadError=hs.error?{message:hs.error.message,code:hs.error.code,details:hs.error.details,hint:hs.error.hint}:null;$("gameCount").textContent=games.length;$("productCount").textContent=products.length;$("pGame").innerHTML=games.map(g=>'<option value="'+esc(g.slug)+'">'+esc(g.name)+'</option>').join("");syncProductCategoryOptions();$("productGameFilter").innerHTML='<option value="">Semua game</option>'+games.map(g=>'<option value="'+esc(g.slug)+'">'+esc(g.name)+'</option>').join("");renderProducts();$("infoGameFilter").innerHTML='<option value="">Semua game</option>'+games.map(g=>'<option value="'+esc(g.slug)+'">'+esc(g.name)+'</option>').join("");renderProductInfo();$("discountGameFilter").innerHTML='<option value="">Semua game</option>'+games.map(g=>'<option value="'+esc(g.slug)+'">'+esc(g.name)+'</option>').join("");renderDiscounts();renderCategoryOrderManager();renderRenameCategoryOptions();renderGames();renderPromos();renderImages();renderHomepage();refreshImagePickers();renderImageStudio();say("Data katalog dimuat.");}
+async function loadAll(){
+ say("Memuat katalog dari Supabase…");
+ const failures=[];
+ const readTable=async(name,request)=>{
+  try{
+   const result=await request();
+   if(result.error){
+    const error=result.error;
+    failures.push(name+": "+(error.message||"Query gagal")+(error.code?" [kode "+error.code+"]":"")+(error.details?" — "+error.details:"")+(error.hint?" — Petunjuk: "+error.hint:""));
+    console.error("[LEOOSTORE admin] Supabase "+name,error);
+    return [];
+   }
+   return result.data||[];
+  }catch(error){
+   failures.push(name+": "+(error?.message||String(error)));
+   console.error("[LEOOSTORE admin] Supabase "+name,error);
+   return [];
+  }
+ };
+ const [nextGames,nextProducts,nextPromos,nextImages,nextScales]=await Promise.all([
+  readTable("store_games",()=>db.from("store_games").select("*").order("sort_order")),
+  readTable("store_products",()=>db.from("store_products").select("*").order("sort_order")),
+  readTable("store_promos",()=>db.from("store_promos").select("*").order("sort_order")),
+  readTable("store_images",()=>db.from("store_images").select("*").order("id")),
+  readTable("store_image_scales",()=>db.from("store_image_scales").select("*"))
+ ]);
+ games=nextGames;products=nextProducts;promos=nextPromos;images=nextImages;imageScales=nextScales;
+ try{
+  const hs=await db.from("store_homepage_settings").select("*").eq("id",1).maybeSingle();
+  homepageSettings=hs.error?null:hs.data;
+  window.homepageSettingsReadError=hs.error?{message:hs.error.message,code:hs.error.code,details:hs.error.details,hint:hs.error.hint}:null;
+  if(hs.error){failures.push("store_homepage_settings: "+hs.error.message+(hs.error.code?" [kode "+hs.error.code+"]":""));console.error("[LEOOSTORE admin] Supabase store_homepage_settings",hs.error);}
+ }catch(error){
+  homepageSettings=null;
+  window.homepageSettingsReadError={message:error?.message||String(error)};
+  failures.push("store_homepage_settings: "+window.homepageSettingsReadError.message);
+  console.error("[LEOOSTORE admin] Supabase store_homepage_settings",error);
+ }
+ $("gameCount").textContent=games.length;$("productCount").textContent=products.length;
+ $("pGame").innerHTML=games.map(g=>'<option value="'+esc(g.slug)+'">'+esc(g.name)+'</option>').join("");
+ syncProductCategoryOptions();
+ $("productGameFilter").innerHTML='<option value="">Semua game</option>'+games.map(g=>'<option value="'+esc(g.slug)+'">'+esc(g.name)+'</option>').join("");
+ renderProducts();
+ $("infoGameFilter").innerHTML='<option value="">Semua game</option>'+games.map(g=>'<option value="'+esc(g.slug)+'">'+esc(g.name)+'</option>').join("");
+ renderProductInfo();
+ $("discountGameFilter").innerHTML='<option value="">Semua game</option>'+games.map(g=>'<option value="'+esc(g.slug)+'">'+esc(g.name)+'</option>').join("");
+ renderDiscounts();renderCategoryOrderManager();renderRenameCategoryOptions();renderGames();renderPromos();renderImages();renderHomepage();refreshImagePickers();renderImageStudio();
+ if(failures.length){
+  const message="Diagnostik Supabase — sebagian data gagal dimuat:\\n"+failures.join("\\n");
+  say(message);
+  const status=$("bulkProductStatus");if(status)status.textContent=message;
+ }else{
+  say("Data katalog dimuat. Game: "+games.length+" · Produk: "+products.length+" · Promo: "+promos.length+" · Gambar: "+images.length+".");
+ }
+}
 
 function renderProductInfo(){
  const search=$("infoSearch"),filter=$("infoGameFilter"),table=$("infoProductsTable");if(!search||!filter||!table)return;
