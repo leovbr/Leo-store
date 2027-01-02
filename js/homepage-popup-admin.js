@@ -2,7 +2,7 @@
   const db = window.LEOAdminAuth && window.LEOAdminAuth.db;
   const ADMIN_UID = "3939553f-ef8d-4295-8f2f-39c86ce9ed20";
   const $ = id => document.getElementById(id);
-  const say = message => { const el = $("status"); if (el) el.textContent = message; };
+  const say = message => { const el = $("popupAdminStatus") || $("status"); if (el) el.textContent = message; };
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const ratios = ["16:9", "1:1", "3:4"];
   let config = null;
