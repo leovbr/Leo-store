@@ -11,16 +11,23 @@ window.addEventListener("unhandledrejection",event=>{
 });
 const API="https://spring-surf-a6a7.leovbriansyh791.workers.dev";
 const URL="https://tvdbrqskvuukxvqaqjom.supabase.co", KEY="sb_publishable_2f-IadmcnaYzoCb_8Iko0w_pFp9u8eF", ADMIN_UID="3939553f-ef8d-4295-8f2f-39c86ce9ed20";
-if(!window.LEOAdminAuth?.db){const status=document.getElementById("status");if(status)status.textContent="Autentikasi admin belum siap. Periksa pemuatan js/admin-auth.js dan Supabase SDK.";console.error("[LEOOSTORE admin] LEOAdminAuth.db tidak tersedia; katalog dihentikan.");return;}const db=window.LEOAdminAuth.db, $=id=>document.getElementById(id); let games=[],products=[],promos=[],images=[],homepageSettings=null,editingPromoId=null,imageScales=[];
 const catalogTabs=["products","games","add-game","homepage","popup","promos","images","image-studio","discounts","product-info","reviews"];
-const catalogMenu=$("adminMenu");
-if(catalogMenu)catalogMenu.addEventListener("click",event=>{
+const catalogMenu=document.getElementById("adminMenu");
+if(catalogMenu&&!catalogMenu.dataset.catalogNavigationBound){catalogMenu.addEventListener("click",event=>{
  const button=event.target.closest("button[data-tab]");
  if(!button||!catalogMenu.contains(button))return;
  const tab=button.dataset.tab;
  if(!catalogTabs.includes(tab))return;
- const panel=$("tab-"+tab);
- if(!panel){say("Panel "+tab+" tidak ditemukan. Navigasi dibatalkan.");return;}
+ const panel=document.getElementById("tab-"+tab);
+ if(!panel){const status=document.getElementById("status");if(status)status.textContent="Panel "+tab+" tidak ditemukan.";return;}
+ document.querySelectorAll("#adminMenu [data-tab]").forEach(item=>item.classList.toggle("active",item===button));
+ catalogTabs.forEach(name=>{const section=document.getElementById("tab-"+name);if(section)section.classList.toggle("hidden",name!==tab);});
+ if(tab==="reviews"&&typeof loadAdminReviews==="function")loadAdminReviews();
+ if(tab==="discounts"&&typeof renderDiscounts==="function")renderDiscounts();
+ if(tab==="product-info"&&typeof renderProductInfo==="function")renderProductInfo();
+});catalogMenu.dataset.catalogNavigationBound="1";}
+if(!window.LEOAdminAuth?.db){const status=document.getElementById("status");if(status)status.textContent="Autentikasi belum siap. Periksa pemuatan Supabase SDK / admin-auth.js. Navigasi menu tetap aktif.";console.error("[LEOOSTORE admin] LEOAdminAuth.db tidak tersedia; katalog dihentikan.");return;}
+const db=window.LEOAdminAuth.db, $=id=>document.getElementById(id); let games=[],products=[],promos=[],images=[],homepageSettings=null,editingPromoId=null,imageScales=[];
  document.querySelectorAll("#adminMenu [data-tab]").forEach(item=>item.classList.toggle("active",item===button));
  catalogTabs.forEach(name=>{const section=$("tab-"+name);if(section)section.classList.toggle("hidden",name!==tab);});
  if(tab==="reviews")loadAdminReviews();
