@@ -30,7 +30,7 @@ if(catalogMenu)catalogMenu.addEventListener("click",event=>{
 
 const say=m=>$("status").textContent=m; const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const price=n=>"Rp"+Number(n||0).toLocaleString("id-ID");
-function auth(user){const ok=!!user&&user.id===ADMIN_UID;const loginPanel=$("loginPanel"),app=$("app"),signout=$("signout"),authStatus=$("authStatus");if(loginPanel)loginPanel.classList.toggle("hidden",ok);if(app)app.classList.toggle("hidden",!ok);if(signout)signout.classList.toggle("hidden",!ok);if(user&&!ok){if(authStatus)authStatus.textContent="Akun ini bukan UID admin yang diizinkan.";db.auth.signOut();return;}if(ok)loadAll();}
+let activeAdminId=null;function auth(user){const ok=!!user&&user.id===ADMIN_UID;const loginPanel=$("loginPanel"),app=$("app"),signout=$("signout"),authStatus=$("authStatus");if(loginPanel)loginPanel.classList.toggle("hidden",ok);if(app)app.classList.toggle("hidden",!ok);if(signout)signout.classList.toggle("hidden",!ok);if(!ok){activeAdminId=null;if(user){if(authStatus)authStatus.textContent="Akun ini bukan UID admin yang diizinkan.";db.auth.signOut();}return;}if(activeAdminId!==user.id){activeAdminId=user.id;loadAll().catch(error=>{console.error("[LEOOSTORE admin] Inisialisasi katalog gagal",error);say("Gagal menginisialisasi katalog: "+(error?.message||String(error)));});}}
 // Handle a successful login that happens after the initial session check has completed.
 window.addEventListener("leo-admin-ready",event=>{const session=event.detail?.session;if(session)auth(session.user);});
 async function loadAll(){
@@ -673,5 +673,6 @@ $("discountsTable").addEventListener("click",async event=>{
  say("Diskon "+p.amount+" berhasil disimpan.");await loadAll();
 });
 
-// Restore the shared admin session before loading catalog data.
+// Recover the session even if leo-admin-ready fired before this file attached its listener.
+window.LEOAdminAuth.ready.then(session=>{if(session?.user)auth(session.user);}).catch(error=>{console.error("[LEOOSTORE admin] Session bootstrap failed",error);say("Gagal memulihkan sesi admin: "+(error?.message||String(error)));});
 })();
