@@ -28,12 +28,6 @@ if(catalogMenu&&!catalogMenu.dataset.catalogNavigationBound){catalogMenu.addEven
 });catalogMenu.dataset.catalogNavigationBound="1";}
 if(!window.LEOAdminAuth?.db){const status=document.getElementById("status");if(status)status.textContent="Autentikasi belum siap. Periksa pemuatan Supabase SDK / admin-auth.js. Navigasi menu tetap aktif.";console.error("[LEOOSTORE admin] LEOAdminAuth.db tidak tersedia; katalog dihentikan.");return;}
 const db=window.LEOAdminAuth.db, $=id=>document.getElementById(id); let games=[],products=[],promos=[],images=[],homepageSettings=null,editingPromoId=null,imageScales=[];
- document.querySelectorAll("#adminMenu [data-tab]").forEach(item=>item.classList.toggle("active",item===button));
- catalogTabs.forEach(name=>{const section=$("tab-"+name);if(section)section.classList.toggle("hidden",name!==tab);});
- if(tab==="reviews")loadAdminReviews();
- if(tab==="discounts")renderDiscounts();
- if(tab==="product-info")renderProductInfo();
-});
 
 const say=m=>$("status").textContent=m; const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const price=n=>"Rp"+Number(n||0).toLocaleString("id-ID");
