@@ -54,10 +54,10 @@ async function loadAll(){
   }
  };
  const [nextGames,nextProducts,nextPromos,nextImages,nextScales]=await Promise.all([
-  readTable("store_games",()=>db.from("store_games").select("*")),
-  readTable("store_products",()=>db.from("store_products").select("*")),
-  readTable("store_promos",()=>db.from("store_promos").select("*")),
-  readTable("store_images",()=>db.from("store_images").select("*")),
+  readTable("store_games",()=>db.from("store_games").select("*").order("sort_order")),
+  readTable("store_products",()=>db.from("store_products").select("*").order("sort_order")),
+  readTable("store_promos",()=>db.from("store_promos").select("*").order("sort_order")),
+  readTable("store_images",()=>db.from("store_images").select("*").order("id")),
   readTable("store_image_scales",()=>db.from("store_image_scales").select("*"))
  ]);
  games=nextGames;products=nextProducts;promos=nextPromos;images=nextImages;imageScales=nextScales;
