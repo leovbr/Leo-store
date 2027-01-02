@@ -1,17 +1,17 @@
 
 (() => {
 window.addEventListener("error",event=>{
- const status=document.getElementById("bulkProductStatus");
+ const status=document.getElementById("status")||document.getElementById("bulkProductStatus");
  if(status)status.textContent="JavaScript error: "+(event.message||"Terjadi kesalahan saat memuat admin katalog.")+". Muat ulang halaman; jika berulang, kirim pesan ini.";
 });
 window.addEventListener("unhandledrejection",event=>{
- const status=document.getElementById("bulkProductStatus");
+ const status=document.getElementById("status")||document.getElementById("bulkProductStatus");
  const reason=event.reason;
  if(status)status.textContent="Proses admin gagal: "+(reason?.message||String(reason||"Promise ditolak"))+".";
 });
 const API="https://spring-surf-a6a7.leovbriansyh791.workers.dev";
 const URL="https://tvdbrqskvuukxvqaqjom.supabase.co", KEY="sb_publishable_2f-IadmcnaYzoCb_8Iko0w_pFp9u8eF", ADMIN_UID="3939553f-ef8d-4295-8f2f-39c86ce9ed20";
-const db=window.LEOAdminAuth.db, $=id=>document.getElementById(id); let games=[],products=[],promos=[],images=[],homepageSettings=null,editingPromoId=null,imageScales=[];
+if(!window.LEOAdminAuth?.db){const status=document.getElementById("status");if(status)status.textContent="Autentikasi admin belum siap. Periksa pemuatan js/admin-auth.js dan Supabase SDK.";console.error("[LEOOSTORE admin] LEOAdminAuth.db tidak tersedia; katalog dihentikan.");return;}const db=window.LEOAdminAuth.db, $=id=>document.getElementById(id); let games=[],products=[],promos=[],images=[],homepageSettings=null,editingPromoId=null,imageScales=[];
 const catalogTabs=["products","games","add-game","homepage","popup","promos","images","image-studio","discounts","product-info","reviews"];
 const catalogMenu=$("adminMenu");
 if(catalogMenu)catalogMenu.addEventListener("click",event=>{
