@@ -53,10 +53,10 @@ async function loadAll(){
   }
  };
  const [nextGames,nextProducts,nextPromos,nextImages,nextScales]=await Promise.all([
-  readTable("store_games",()=>db.from("store_games").select("*").order("sort_order")),
-  readTable("store_products",()=>db.from("store_products").select("*").order("sort_order")),
-  readTable("store_promos",()=>db.from("store_promos").select("*").order("sort_order")),
-  readTable("store_images",()=>db.from("store_images").select("*").order("id")),
+  readTable("store_games",()=>db.from("store_games").select("*")),
+  readTable("store_products",()=>db.from("store_products").select("*")),
+  readTable("store_promos",()=>db.from("store_promos").select("*")),
+  readTable("store_images",()=>db.from("store_images").select("*")),
   readTable("store_image_scales",()=>db.from("store_image_scales").select("*"))
  ]);
  games=nextGames;products=nextProducts;promos=nextPromos;images=nextImages;imageScales=nextScales;
@@ -81,7 +81,7 @@ async function loadAll(){
  $("discountGameFilter").innerHTML='<option value="">Semua game</option>'+games.map(g=>'<option value="'+esc(g.slug)+'">'+esc(g.name)+'</option>').join("");
  renderDiscounts();renderCategoryOrderManager();renderRenameCategoryOptions();renderGames();renderPromos();renderImages();renderHomepage();refreshImagePickers();renderImageStudio();
  if(failures.length){
-  const message="Diagnostik Supabase — sebagian data gagal dimuat:\\n"+failures.join("\\n");
+  const message="Diagnostik Supabase — sebagian data gagal dimuat:\\n"+failures.join("\n");
   say(message);
   const status=$("bulkProductStatus");if(status)status.textContent=message;
  }else{
